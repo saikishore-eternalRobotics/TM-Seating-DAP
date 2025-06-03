@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""
+ * @file plcNode.py
+ * @author Jay Kumar Verma (jverma@eternalrobotics.com)
+ * @brief  The PLCNode class is a ROS node that subscribes to sensor input, triggers image capture, and publishes OK/NG signal back to PLC.
+ * @version 1.0.0
+ * @date 2025-06-02
+ * 
+ * @copyright Copyright (c) 2024
+"""
+
+import sys, os
+from std_msgs.msg import String, Bool, Empty
+import json
+import time
+import threading
+from std_msgs.msg import Bool
+import rospy
+from include.modbusPlcComm import ModbusClient
+import PLC_Register as PLC_Reg
+import threading
+
+class PlcNode():
+    
+
+        def __init__(self):
+            
+            self.ip = rospy.get_param("~ip")
+            self.port = rospy.get_param("~port")
+            self.simultation_mode = rospy.get_param("~simulation_mode", True)
+            self.modbus_client  = None
+            self.connected = self.connect_to_plc(self.ip, self.port)
+
+            self.start_inspection = False
+            self.image_captured = False
+
+            self.gui_start = rospy.Subscriber("gui/start_inspection", Bool, self.gui_start_callback)
+            self.inspection_result = rospy.Subscriber("plc/inspection_result", Bool, self.inspection_result_callback)
+
+
+            self.logger = rospy.Publisher("plc/logger", String, queue_size=10)
+            self.camera_capture_pub  = rospy.Publisher("plc/camera_capture", Bool, queue_size=10)
+            
+            self.processing_thread = threading.Thread(target=self.processing_loop)
+            self.processing_thread.daemon = True
+            self.processing_thread.start()
+            self.health_thread = threading.Thread(target=self.systemHealthcheck)
+            self.health_thread.daemon = True
+            self.health_thread.start()
+
+
+
+        def connect_to_plc(self,ip, port):
+                """
+                Connect to the PLC using Modbus TCP.
+                
+                Args:
+                    ip (str): IP address of the PLC.
+                    port (int): Port number of the PLC.
+                
+                Returns:
+                    bool: True if connection is successful, False otherwise.
+                """
+                try:
+                    self.modbus_client = ModbusClient(ip, port)
+                    return True
+                except Exception as e:
+                    rospy.logerr(f"Failed to connect to PLC at {ip}:{port} - {e}")
+                    return False
+                
+        def gui_start_callback(self, msg):
+                """
+                Callback function for the GUI start inspection message.
+                """
+                if msg.data:
+                        rospy.loginfo("Received start inspection signal from GUI.")
+                        self.start_inspection = True
+                        if not self.simultation_mode:
+                            # Write to PLC to start inspection
+                            self.modbus_client.writeHoldingRegister(PLC_Reg.START_INSPECTION_REG, 1)
+                            rospy.loginfo("PLC inspection started.")
+                        else:
+                            rospy.loginfo("Simulation mode: PLC inspection started.")
+                else:
+                        if not self.simultation_mode:
+                            # Write to PLC to start inspection
+                            self.modbus_client.writeHoldingRegister(PLC_Reg.START_INSPECTION_REG, 0)
+                            rospy.loginfo("PLC inspection started.")
+                        else:
+                            rospy.loginfo("Simulation mode: PLC inspection started.")
+                        rospy.loginfo("Received stop inspection signal from GUI.")
+                        self.start_inspection= False
+
+        def inspection_result_callback(self, msg):
+                """ Callback write ok or ng signal to plc Resgister
+
+                Args:
+                    msg (Bool): ok true and ng false 
+                """
+                
+                if msg.data:
+                    if not self.simultation_mode:
+                        rospy.loginfo("Received inspection result from PLC.")
+                        rospy.loginfo("Received OK signal from inspection result.")
+                        self.modbus_client.writeHoldingRegister(PLC_Reg.RESULT_REG, 1)
+                    else:
+                          rospy.loginfo("Simulation mode: Received OK signal from inspection result.")
+                else:
+                    if not self.simuulation_mode:
+                        rospy.loginfo("Received NG signal from inspection result.")
+                        self.modbus_client.writeHoldingRegister(PLC_Reg.RESULT_REG, 0)
+                    else:
+                        rospy.loginfo("Simulation mode: Received NG signal from inspection result.")
+
+        def emergencyFromPLC(self):
+                """
+                Check for emergency stop signal from PLC.
+                
+                Returns:
+                    bool: True if emergency stop is triggered, False otherwise.
+                """
+                if not self.simultation_mode:
+                    emergency_signal = self.modbus_client.readHoldingRegister(PLC_Reg.EMERGENCY_REG)
+                    if emergency_signal == 1:
+                        rospy.loginfo("Emergency stop signal received from PLC.")
+                        return True
+                return False
+        
+        def processing_loop(self):
+                """
+                Main processing loop that checks for start inspection signal and captures images.
+                """
+                while not rospy.is_shutdown():
+                    
+                    #check for emergency from plc 
+                    if self.emergencyFromPLC():
+                        rospy.loginfo("Emergency stop triggered. Stopping processing loop.")
+                        break
+                    
+                    if self.start_inspection:
+                        if not self.simultation_mode:
+                        #     rospy.loginfo("Starting inspection process.")
+                             if self.modbus_client.readHoldingRegister(PLC_Reg.CAM_CAPTURE_REG) == 1:
+                                rospy.loginfo("Camera capture signal received from PLC.")
+                                self.camera_capture_pub.publish(True)
+                        else:
+                            rospy.loginfo("Simulation mode: Camera capture signal received from PLC.")
+                            self.camera_capture_pub.publish(True)
+
+        def systemHealthcheck(self):
+                """check the system Health of plc camera 
+                   plc byreading health register if it was 1 then system is healthy also 
+                   Also check the camera health by three flag if flag are true then camera is healthy
+                   Publish the health status to the logger topic.and also to health topic 
+
+                """
+                rate = rospy.Rate(1)
+                while not rospy.is_shutdown():
+                        health_json = {}
+                        if not self.simultation_mode:
+                                health_status = self.modbus_client.readHoldingRegister(PLC_Reg.HEALTH_REG)
+                                if health_status == 1:
+                                        health_json["plc_health"] = "True"
+                                else:
+                                        health_json["plc_health"] = "False"
+                        else:
+                                health_json["plc_health"] = "True"
+
+                        health_json["camera_one"] = self.camera_health_1
+                        health_json["camera_two"] = self.camera_health_2  
+                        health_json["camera_three"] = self.camera_health_3 
+                        rate.sleep()
+                        
+
+                        
+                            
+def main():
+    plc_node = PlcNode()
+    rospy.spin()
+
+
+if __name__ == "__main__":
+    main()
