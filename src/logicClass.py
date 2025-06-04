@@ -1,0 +1,136 @@
+from include.Box_mathcing import BoxMatching
+class LogicClass:
+    def __init__(self,pos_plate_threshold,):
+        self.pos_plate_threshold = self.pos_plate_threshold
+        self.boxmathcing = BoxMatching()
+        self.is_horizontal = False 
+        self.master_json = {}
+    def master_json(self, json_data):
+        """Store the master json data."""
+        self.master_json = json_data
+        self.is_horizontal = self.master_json.get("is_horizontal", False)
+    def check_all_param(self,all_dection):
+        """Check 
+
+        Args:
+            all_dection (_type_): _description_
+        """
+        ok_ng_result = True
+        final_result = {}
+        mark_detection = []
+
+        camera_1 = all_dection.get("camera_1", {})
+        camera_2 = all_dection.get("camera_2", {})
+        camera_3 = all_dection.get("camera_3", {})
+
+        mark_detection.append(camera_1.get("marking_point"))
+        mark_detection.append(camera_2.get("marking_point"))
+        mark_detection.append(camera_3.get("marking_point"))
+
+        mark_result = self.check_marking_point(mark_detection)
+        final_result["marking_point"] = mark_result
+        ok_ng_result &= mark_result
+
+        result_camera_1 = {}_
+        cell_1, cell_2 = self.boxmathcing.cell_separator(camera_1)
+        count_json = self.boxmathcing.count_all_labels(cell_1,cell_2,["pos_plate","separator"])
+        match_count,count_result = self.matchCounting(count_json, "camera_1")
+        ok_ng_result &= count_result
+        result_camera_1["count"] = match_count
+
+        pos_separation_result = self.boxmathcing.distance_btw_object(self.pos_plate_threshold,cell_1,key="pos_plate")
+        ok_ng_result &= pos_separation_result
+        result_camera_1["pos_plate_separation"] &= pos_separation_result
+        pos_separation_result = self.boxmathcing.distance_btw_object(self.pos_plate_threshold,cell_2,key="pos_plate")
+        ok_ng_result &= pos_separation_result
+        result_camera_1["pos_plate_separation"] &= pos_separation_result
+        final_result["camera_1"] = result_camera_1
+
+        result_camera_2 = {}
+        cell_1, cell_2 = self.boxmathcing.cell_separator(camera_2)
+        count_json = self.boxmathcing.count_all_labels(cell_1,cell_2,["pos_plate","separator"])
+        match_count,count_result = self.matchCounting(count_json, "camera_2")
+        ok_ng_result &= count_result
+        result_camera_2["count"] = match_count
+        pos_separation_result = self.boxmathcing.distance_btw_object(self.pos_plate_threshold,cell_1,key="pos_plate")
+        ok_ng_result &= pos_separation_result
+        result_camera_2["pos_plate_separation"] = pos_separation_result
+        pos_separation_result = self.boxmathcing.distance_btw_object(self.pos_plate_threshold,cell_2,key="pos_plate")
+        ok_ng_result &= pos_separation_result
+        result_camera_2["pos_plate_separation"] = pos_separation_result
+        final_result["camera_2"] = result_camera_2
+
+        result_camera_3 = {}    
+        cell_1, cell_2 = self.boxmathcing.cell_separator(camera_3)
+        count_json = self.boxmathcing.count_all_labels(cell_1,cell_2,["pos_plate","separator"])
+        match_count,count_result = self.matchCounting(count_json, "camera_3")
+        ok_ng_result &= count_result
+        result_camera_3["count"] = match_count
+        pos_separation_result = self.boxmathcing.distance_btw_object(self.pos_plate_threshold,cell_1,key="pos_plate")
+        ok_ng_result &= pos_separation_result
+        result_camera_3["pos_plate_separation"] = pos_separation_result
+        pos_separation_result = self.boxmathcing.distance_btw_object(self.pos_plate_threshold,cell_2,key="pos_plate")
+        ok_ng_result &= pos_separation_result
+        result_camera_3["pos_plate_separation"] = pos_separation_result
+        final_result["camera_3"] = result_camera_3
+        final_result["overall_result"] = ok_ng_result
+
+        return final_result, ok_ng_result
+    
+    def matchCounting(self, count_json,camera_id):
+        """Count the number of pos plates and separators in two cells.
+
+        Args:
+            cell_1 (dict): Labels inside cell 1.
+            cell_2 (dict): Labels inside cell 2.
+
+        Returns:
+            dict: Count of pos plates and separators in both cells.
+        """
+        return_json = {}
+        final_result = True
+        label_list = ["pos_plate", "separator"]
+        mater__json = self.master_json.get(camera_id, {})
+        for label in label_list:
+            infer_count = count_json.get(label, 0)
+            master_count = mater__json.get(label, 0)
+            if master_count == infer_count:            
+                return_json[label] = "ok"
+
+            else:
+                return_json[label] = "ng"
+                final_result &= False
+        return_json["final_result"] = final_result
+        return return_json, final_result
+    
+    def check_marking_point(self,mark_detection,threshold=1000):
+        """Check the marking point detection.
+
+        Args:
+            mark_detection (list): List of marking point detections from different cameras.
+
+        Returns:
+            bool: True if all marking points are detected, False otherwise.
+        """
+        if self.is_horizontal:
+            key = "x"
+        else:
+            key = "y"
+        overall_result = True
+        flattened = [item for sublist in mark_detection for item in sublist]
+        for i in range(len(flattened-1)):
+            if  abs(flattened[i].get(key, 0) - flattened[i+1].get(key, 0)) > threshold:
+                overall_result &= True
+            else:
+                overall_result &= False
+        return overall_result
+
+
+
+
+            
+
+
+
+
+    
