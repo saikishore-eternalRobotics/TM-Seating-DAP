@@ -1,6 +1,3 @@
-import cv2
-import threading
-import time
 #!/usr/bin/env python3
 """
  * @file dbHandler.py
@@ -11,68 +8,78 @@ import time
  * 
  * @copyright Copyright (c) 2024
 """
+import cv2
+import threading
+import time
+import subprocess
+import platform
+import requests
+from requests.auth import HTTPDigestAuth
+import cv2
+import numpy as np
+import time
 
 class IPCamera:
-    def __init__(self, rtsp_url, reconnect_interval=5):
-        self.rtsp_url = rtsp_url
-        self.reconnect_interval = reconnect_interval
-        self.cap = None
-        self.is_connected = False
-        self.lock = threading.Lock()
+    def __init__(self,url,id,password,ip,port):
+        self.image_url = url
+        self.ip = ip
+        self.port = port
+        self.id = id
+        self.password = password
 
-    def connect(self):
-        """Attempt to connect to the RTSP camera."""
-        self.disconnect()  # Cleanup any previous session
-        self.cap = cv2.VideoCapture(self.rtsp_url)
+    def ping_ip(self,ip_address, count=1, timeout=1000):
+        """
+        Ping an IP address to check connectivity.
 
-        # Check if connection is successful
-        if self.cap.isOpened():
-            self.is_connected = True
-            print("[INFO] Camera connected.")
-        else:
-            self.is_connected = False
-            print("[ERROR] Failed to connect to camera.")
+        Args:
+            ip_address (str): The IP address to ping.
+            count (int): Number of echo requests to send.
+            timeout (int): Timeout in milliseconds for each request.
 
-    def disconnect(self):
-        """Release the camera if connected."""
-        with self.lock:
-            if self.cap:
-                self.cap.release()
-                self.cap = None
-            self.is_connected = False
+        Returns:
+            bool: True if ping is successful, False otherwise.
+        """
+        param_count = '-n' if platform.system().lower() == 'windows' else '-c'
+        param_timeout = '-w' if platform.system().lower() == 'windows' else '-W'
 
-    def reconnect(self):
-        """Try reconnecting the camera."""
-        print("[INFO] Attempting to reconnect...")
-        self.connect()
+        try:
+            result = subprocess.run(
+                ['ping', param_count, str(count), param_timeout, str(timeout), ip_address],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL
+            )
+            return result.returncode == 0
+        except Exception as e:
+            print(f"Error: {e}")
+            return False
+    def camera_concetivity(self):
 
-    def grab_frame(self):
-        """Grab a frame if connected."""
-        with self.lock:
-            if self.cap and self.is_connected:
-                ret, frame = self.cap.read()
-                if ret:
-                    return frame
-                else:
-                    print("[WARNING] Failed to grab frame. Reconnecting...")
-                    self.reconnect()
-        return None
+        return self.ping_ip(self.ip,count=1,timeout=200)
+    def captureImage(self):
 
-    def __del__(self):
-        """Destructor to clean up."""
-        self.disconnect()
-
-
-if __name__ == "__main__":
-    camera = IPCamera("rtsp://admin:eternaler4444@192.168.29.185:554/cam/realmonitor?")
-
-    camera.connect()
+        response = requests.get(self.image_url, auth=HTTPDigestAuth(self.id, self.password))
+        # print(type(response.content))
+        img_array = np.frombuffer(response.content, np.uint8)
+        image_cv2 = cv2.imdecode(img_array, cv2.IMREAD_COLOR)
+        return image_cv2
+if __name__ =="__main__":
+    url = "http://192.168.1.13:85/images/snapshot.jpg"
+    ip = "192.168.1.13"
+    port = "85"
+    id = "admin"
+    password = "Admin#123"
+    camera_obj = IPCamera(url,id,password,ip,port)
 
     while True:
-        frame = camera.grab_frame()
-        if frame is not None:
-            cv2.imshow("RTSP Stream", frame)
-        if cv2.waitKey(1) == 27:
-            break  # Exit on ESC
-
+        if camera_obj.camera_concetivity():
+            print("camera is connected")
+            image_cv2 = camera_obj.captureImage()
+            cv2.imshow("Camera Snapshot", image_cv2)
+            if cv2.waitKey(1) & 0xFF == ord('q'):
+                break
+        else:
+            print("camera is not connected")
+        time.sleep(2)
+                
     cv2.destroyAllWindows()
+        
