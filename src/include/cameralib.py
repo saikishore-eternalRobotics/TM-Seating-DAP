@@ -26,7 +26,7 @@ class IPCamera:
         self.port = port
         self.id = id
         self.password = password
-
+        self.camera_connect()
     def ping_ip(self,ip_address, count=1, timeout=1000):
         """
         Ping an IP address to check connectivity.
@@ -52,6 +52,10 @@ class IPCamera:
         except Exception as e:
             print(f"Error: {e}")
             return False
+    def camera_connect(self):
+
+        return self.ping_ip(self.ip,count=1,timeout=200)
+    
     def camera_concetivity(self):
 
         return self.ping_ip(self.ip,count=1,timeout=200)

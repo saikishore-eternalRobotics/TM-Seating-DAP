@@ -25,18 +25,29 @@ from std_msgs.msg import Header
 
 class CameraNode:
     def __init__(self):
-        self.camera_ip = rospy.get_param("~ip")
+        rospy.init_node("camera_node", anonymous=True) # missing
+
+        self.camera_id = rospy.get_param("~camera_id")
         self.simulation_mode = rospy.get_param("~simulation_mode")
         self.camera_port = rospy.get_param("~port")
-        self.id = rospy.get_param("~id")
         self.password = rospy.get_param("~password")
-        self.image_url = "http://"+str(self.camera_ip)+"/images/snapshot.jpg"
-        self.simulation_image_path = rospy.get_param("~simulation_image_path")
-        self.camera_id = rospy.get_param("~camera_id")
-        
+        self.camera_ip = rospy.get_param("~ip")
+        self.id = rospy.get_param("~id")
+        self.simulation_image_path = rospy.get_param("~simulation_image_base_path")
 
-        self.ip_camera = IPCamera(self.image_url,self.id,self.password,self.camera_ip,self.camera_port)
-        self.simulation_camera = SimulatedCamera
+        print("Simulation Mode: ", self.simulation_mode)
+        print("Camera Port: ", self.camera_port)
+        print("Camera Password: ", self.password)
+        print("Camera IP: ", self.camera_ip)
+        print("Camera ID: ", self.id)
+        print("Simulation Image Path: ", self.simulation_image_path)
+
+        self.image_url = "http://"+str(self.camera_ip)+"/images/snapshot.jpg"
+       
+        if self.simulation_mode:
+            self.simulation_camera = SimulatedCamera(self.simulation_image_path)
+        else:
+            self.ip_camera = IPCamera(self.image_url,self.id,self.password,self.camera_ip,self.camera_port)
 
         self.cam_capture_sub = rospy.Subscriber("plc/camera_capture",Bool,self.captureCallback)
 
@@ -49,10 +60,13 @@ class CameraNode:
         self.camera_health_thread.start()
 
     def captureCallback(self,msg):
-
+        print("captureCallback called with msg: ", msg.data)
         if msg.data:
             if self.simulation_mode:
                 image = self.simulation_camera.grab_frame()
+                
+                # cv2.imshow("simulation_camera", image)
+                # cv2.waitKey(1)
             else:
                 image = self.ip_camera.captureImage()
             if image is not None:
@@ -64,6 +78,7 @@ class CameraNode:
                 success, encoded_image = cv2.imencode('.jpg', image)
 
                 if success:
+                    print("encoded_image shape: ", encoded_image.shape)
                     compressed_msg.data = np.array(encoded_image).tobytes()
                     self.image_publisher.publish(compressed_msg)
                     self.grab_done_pub.publish(self.camera_id)
@@ -90,7 +105,10 @@ class CameraNode:
             rate.sleep()
 
 def main():
+    time.sleep(0.4)
     CameNode = CameraNode()
+    rospy.on_shutdown(lambda: rospy.loginfo("Shutting down camera node..."))
+    rospy.loginfo("Camera Node is running...")
     rospy.spin()
 
 

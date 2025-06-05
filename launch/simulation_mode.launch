@@ -1,0 +1,61 @@
+<launch>
+
+    <param name="save_image_base_path" value="$(find vguard)/images/" />
+    
+	<!-- Launch rosbridge -->
+	<node name="rosbridge_websocket" pkg="rosbridge_server" type="rosbridge_websocket" output="screen" />
+    <param name="port" value="85" />
+
+
+    <!--  defining camera node Cam_1 -->
+	<node name="camera_node_1" pkg="vguard" type="cameraNode.py" output="screen">
+        <param name="serial_number" value="24940176" />
+        <param name="simulation_mode" value="True" />
+        <param name="camera_id" value="camera_1" />
+        <param name="port" value="85" />
+        <param name="ip" value="192.168.1.13" />
+        <param name="id" value="admin" />
+        <param name="password" value="Admin#123" />
+        <param name="simulation_image_base_path" value="$(find vguard)/data/simulation_images/camera_1/" />
+	</node>
+
+    <node name="camera_node_2" pkg="vguard" type="cameraNode.py" output="screen">
+        <param name="simulation_mode" value="True" />
+		<param name="camera_id" value="camera_2" />
+		<param name="ip" value="192.168.1.14" />
+		<param name="port" value="85" />
+		<param name="id" value="admin" />
+		<param name="password" value="Admin#123" />
+		<param name="simulation_image_base_path" value="$(find vguard)/images/simulation_images/camera_2/" />
+	</node>
+
+    <node name="camera_node_3" pkg="vguard" type="cameraNode.py" output="screen">
+        <param name="simulation_mode" value="True" />
+		<param name="camera_id" value="camera_3" />
+		<param name="ip" value="192.168.1.15" />
+		<param name="port" value="85" />
+		<param name="id" value="admin" />
+		<param name="password" value="Admin#123" />
+		<param name="simulation_image_base_path" value="$(find vguard)/images/simulation_images/camera_3/" />
+	</node>
+
+	<!-- Launch inspection node -->
+	<node name="inspection_node" pkg="vguard" type="inferenceNode.py" output="screen">
+        <param name="simulation_mode" value="True" />
+        <param name="model_path" value="$(find vguard)/nn/box/best.pt" />
+        <param name="confidence_threshold" value="0.5" />
+        <param name="image_size" value="[640, 640]" />
+
+    </node>
+
+	<!-- Launch the plc_node -->
+	<!-- <node name="plc_node" pkg="vguard" type="plcNode.py" output="screen">
+        <param name="simulation_mode" value="True" />
+        <param name="plc_ip" value="192.168.250.1" />
+		<param name="plc_port" value="502" />
+		<param name="plc_model" value="Mitsubishi" />
+	</node> -->
+	<!-- Conditionally launch the node only if laser_profile_mode is true -->
+
+	<!-- Launch the reporting_node -->
+</launch>

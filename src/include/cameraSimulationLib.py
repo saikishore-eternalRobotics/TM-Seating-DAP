@@ -21,6 +21,7 @@ class SimulatedCamera:
         self.current_index = 0
         self.is_connected = False
         self.lock = threading.Lock()
+        self.connect()  # Automatically connect on initialization
 
     def connect(self):
         """Load images from folder and initialize state."""
@@ -52,10 +53,12 @@ class SimulatedCamera:
         print("[INFO] Reconnecting simulated camera...")
         self.connect()
 
-    def grab_frame(self):
+    def grab_frame(self,):
         """Return the next image from the folder."""
         with self.lock:
+            print("image path: ", self.image_paths)
             if self.is_connected and self.image_paths:
+                print("[INFO] Grabbing frame from simulated camera...")
                 img_path = self.image_paths[self.current_index]
                 frame = cv2.imread(img_path)
 
@@ -69,7 +72,7 @@ class SimulatedCamera:
     def __del__(self):
         self.disconnect()
 if __name__ == "__main__":
-    camera = SimulatedCamera("/home/jay/Documents/Vguard/V_guard_ng_data2404/ng_data2404/one_varient")
+    camera = SimulatedCamera("/home/jay/catkin_ws/src/vguard/data/simulation_images/camera_1")
     camera.connect()
 
     while True:
