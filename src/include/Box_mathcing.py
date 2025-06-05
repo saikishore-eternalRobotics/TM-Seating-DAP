@@ -11,17 +11,20 @@ class BoxMatching:
             is_plate_horizontal (bool): _description_
             cell_json (_type_): _description_
         """
+        final_result = True
         box_list = cell_json.get(key, [])
         for i in range(len(box_list) - 1):
+            
             box_1 = box_list[i]
             box_2 = box_list[i + 1]
 
             distance = abs(box_1['x'] - box_2['x']) + abs(box_1['y'] - box_2['y'])
 
-            if distance < threshold:
-                return False
+            if distance > threshold:
+                final_result &= False
             else: 
-                return True
+                final_result &= True
+        return final_result
                     
     def count_all_labels(self,cell_1, cell_2, label_list):
         """Count the occurrences of each label in two cells.
@@ -40,7 +43,7 @@ class BoxMatching:
         return label_count_json
             
 
-    def is_inside(reference_box, object_box):
+    def is_inside(self,reference_box, object_box):
         """
         Check if the object box is fully inside the reference box.
 
@@ -86,8 +89,12 @@ class BoxMatching:
             for box in value:
                 temp_box_1 = []
                 temp_box_2 = []
+                print(box)
 
-                box_coor = tuple(box.get(k) for k in key)
+                box_coor = tuple(box.get(k) for k in coor_key)
+                print(f"coor_cell_1: {coor_cell_1},")
+                print(f"coor_cell_2: {coor_cell_2},")
+                print(f"box_coor: {box_coor}")
                 if self.is_inside(coor_cell_1, box_coor):
                     temp_box_1.append(box)
 

@@ -1,11 +1,11 @@
 from include.Box_mathcing import BoxMatching
 class LogicClass:
     def __init__(self,pos_plate_threshold,):
-        self.pos_plate_threshold = self.pos_plate_threshold
+        self.pos_plate_threshold = pos_plate_threshold
         self.boxmathcing = BoxMatching()
         self.is_horizontal = False 
         self.master_json = {}
-    def master_json(self, json_data):
+    def set_master_recipe(self, json_data):
         """Store the master json data."""
         self.master_json = json_data
         self.is_horizontal = self.master_json.get("is_horizontal", False)
@@ -31,7 +31,8 @@ class LogicClass:
         final_result["marking_point"] = mark_result
         ok_ng_result &= mark_result
 
-        result_camera_1 = {}_
+        result_camera_1 = {}
+        result_camera_1["pos_plate_separation"] = True
         cell_1, cell_2 = self.boxmathcing.cell_separator(camera_1)
         count_json = self.boxmathcing.count_all_labels(cell_1,cell_2,["pos_plate","separator"])
         match_count,count_result = self.matchCounting(count_json, "camera_1")
@@ -47,6 +48,7 @@ class LogicClass:
         final_result["camera_1"] = result_camera_1
 
         result_camera_2 = {}
+        result_camera_2["pos_plate_separation"] = True
         cell_1, cell_2 = self.boxmathcing.cell_separator(camera_2)
         count_json = self.boxmathcing.count_all_labels(cell_1,cell_2,["pos_plate","separator"])
         match_count,count_result = self.matchCounting(count_json, "camera_2")
@@ -60,7 +62,8 @@ class LogicClass:
         result_camera_2["pos_plate_separation"] = pos_separation_result
         final_result["camera_2"] = result_camera_2
 
-        result_camera_3 = {}    
+        result_camera_3 = {}   
+        result_camera_3["pos_plate_separation"] = True 
         cell_1, cell_2 = self.boxmathcing.cell_separator(camera_3)
         count_json = self.boxmathcing.count_all_labels(cell_1,cell_2,["pos_plate","separator"])
         match_count,count_result = self.matchCounting(count_json, "camera_3")
@@ -118,7 +121,7 @@ class LogicClass:
             key = "y"
         overall_result = True
         flattened = [item for sublist in mark_detection for item in sublist]
-        for i in range(len(flattened-1)):
+        for i in range(len(flattened)-1):
             if  abs(flattened[i].get(key, 0) - flattened[i+1].get(key, 0)) > threshold:
                 overall_result &= True
             else:

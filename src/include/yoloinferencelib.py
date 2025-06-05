@@ -84,11 +84,11 @@ class YoloInference:
             print(f"Classes: {self.names}")
         
 
-    def predict(self,image,conf,iou,classes,show_labels,show_conf,probs,apply_param = False):
+    def predict(self,image,conf = 0.5,iou =0.5,classes = [1,2,3],show_labels = True ,show_conf=True,apply_param = False):
         if apply_param:
-
-            self.model.predict(conf=conf,iou=iou,classes=classes,show_labels=show_labels,show_conf=show_conf,probs=probs)
-        results = self.model.predict(image)
+           results =  self.model.predict(image,conf=conf,iou=iou,classes=classes,show_labels=show_labels,show_conf=show_conf)
+        else:
+            results = self.model.predict(image)
 
         annotated_img = results[0].plot()
         predictions = {}
