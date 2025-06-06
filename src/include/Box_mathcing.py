@@ -92,9 +92,6 @@ class BoxMatching:
                 print(box)
 
                 box_coor = tuple(box.get(k) for k in coor_key)
-                print(f"coor_cell_1: {coor_cell_1},")
-                print(f"coor_cell_2: {coor_cell_2},")
-                print(f"box_coor: {box_coor}")
                 if self.is_inside(coor_cell_1, box_coor):
                     temp_box_1.append(box)
 
