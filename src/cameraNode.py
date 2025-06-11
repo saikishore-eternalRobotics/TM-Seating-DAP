@@ -14,6 +14,8 @@ import numpy as np
 from std_msgs.msg import String, Bool, Empty
 import json
 import time
+import random
+import string
 import threading
 from std_msgs.msg import Bool
 import rospy
@@ -22,6 +24,7 @@ from sensor_msgs.msg import CompressedImage
 from include.cameralib import IPCamera
 from include.cameraSimulationLib import SimulatedCamera
 from std_msgs.msg import Header
+from include.imageSaver import ImageSaver
 
 class CameraNode:
     def __init__(self):
@@ -34,6 +37,15 @@ class CameraNode:
         self.camera_ip = rospy.get_param("~ip")
         self.id = rospy.get_param("~id")
         self.simulation_image_path = rospy.get_param("~simulation_image_base_path")
+        
+        self.data_collection_img_path  = rospy.get_param("data_collection_image_path", "/home/jay/catkin_ws/src/vguard/data/data_collection")
+        self.ng_image_save_path =  rospy.get_param("ng_image_save_path", "/home/jay/catkin_ws/src/vguard/data/NG_images_data")
+        
+        os.makedirs(self.data_collection_img_path, exist_ok=True)
+        os.makedirs(self.ng_image_save_path, exist_ok=True)
+        
+        self.data_collection_flag = False
+        self.image_saving_path = self.ng_image_save_path
 
         print("Simulation Mode: ", self.simulation_mode)
         print("Camera Port: ", self.camera_port)
@@ -43,21 +55,57 @@ class CameraNode:
         print("Simulation Image Path: ", self.simulation_image_path)
 
         self.image_url = "http://"+str(self.camera_ip)+"/images/snapshot.jpg"
+        
        
         if self.simulation_mode:
             self.simulation_camera = SimulatedCamera(self.simulation_image_path)
         else:
             self.ip_camera = IPCamera(self.image_url,self.id,self.password,self.camera_ip,self.camera_port)
-
+        
+        
+        
         self.cam_capture_sub = rospy.Subscriber("plc/camera_capture",Bool,self.captureCallback)
+        self.data_collection_flag_sub = rospy.Subscriber("/data_collection",Bool,self.dataCollectionFlagCallback)
+        self.master_recipe = rospy.Subscriber("/master_data",String, self.masterRecipeCallback)
 
         self.image_publisher = rospy.Publisher("camera/raw_image",CompressedImage,queue_size=5)
         self.grab_done_pub = rospy.Publisher("camera/grab_done", String, queue_size=10)
         self.camera_health_pub = rospy.Publisher("camera/health", String, queue_size=1)
-
+        
+        self.image_path_publisher = rospy.Publisher("camera/image_path", String, queue_size=10)
+        
         self.camera_health_thread = threading.Thread(target=self.connectivity_checker)
         self.camera_health_thread.daemon = True 
         self.camera_health_thread.start()
+        
+    def masterRecipeCallback(self, msg):
+        """Call back recieve the master recipe from GUI.
+
+        Args:
+            msg (string): Json string containing the master recipe.
+        """
+        if msg.data:
+            try:
+                master_recipe = json.loads(msg.data)
+                # self.logic_class.set_master_recipe(master_recipe)
+                self.model_name = master_recipe.get("model_name", "default_model")
+                self.variant_name = master_recipe.get("variant_name","default_model")
+                rospy.loginfo("Master recipe updated successfully.")
+            except json.JSONDecodeError as e:
+                rospy.logerr(f"Failed to decode master recipe JSON: {e}")
+        else:
+            rospy.logwarn("Received empty master recipe message.")
+        
+    def dataCollectionFlagCallback(self,msg):
+        
+        if msg.data:
+            print("Data Collection Flag is ON")
+            self.data_collection_flag = True
+            self.image_saving_path = self.data_collection_img_path
+        else:
+            print("Data Collection Flag is OFF")
+            self.data_collection_flag = False
+            self.image_saving_path = self.ng_image_save_path
 
     def captureCallback(self,msg):
         print("captureCallback called with msg: ", msg.data)
@@ -65,17 +113,17 @@ class CameraNode:
             if self.simulation_mode:
                 image = self.simulation_camera.grab_frame()
                 
-                # cv2.imshow("simulation_camera", image)
-                # cv2.waitKey(1)
             else:
+                
                 image = self.ip_camera.captureImage()
+                
             if image is not None:
                 compressed_msg = CompressedImage()
                 compressed_msg.header = Header()
                 compressed_msg.header.stamp = rospy.Time.now()
                 compressed_msg.header.frame_id = self.camera_id
-                compressed_msg.format = "jpg"
-                success, encoded_image = cv2.imencode('.jpg', image)
+                compressed_msg.format = "png"
+                success, encoded_image = cv2.imencode('.png', image)
 
                 if success:
                     print("encoded_image shape: ", encoded_image.shape)
@@ -86,6 +134,29 @@ class CameraNode:
                 else:
                     rospy.logerr("Failed to encode image")
                     return
+                self.saveImage(image)
+
+    def uniqueId(self):
+        """
+        Generate a unique 16-character alphanumeric string using time and randomness.
+        """
+        millis = int(time.time() * 1000)
+        random_part = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+        time_part = format(millis, 'x')[-10:]  # Last 10 hex digits of timestamp
+        return (random_part + time_part).upper()
+    
+    def saveImage(self,image):
+        
+        image_name = self.uniqueId() + ".png"
+        image_folder = os.path.join(self.image_saving_path,self.model_name,self.variant_name,self.camera_id)
+        os.makedirs(image_folder, exist_ok=True)
+        image_path = os.path.join(image_folder, image_name)
+        
+        cv2.imwrite(image_path,image)
+    
+        self.image_path_publisher.publish(image_path)
+
+        
     def connectivity_checker(self):
         """
         Check the connectivity of the camera.
