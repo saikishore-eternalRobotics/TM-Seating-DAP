@@ -29,11 +29,9 @@ class ImageSaver:
             image_suffix (str): The file extension of the image (optional, default is ".png").
             save_path (str): The directory where the image should be saved (optional, default is "images").
         """
-        self.image_prefix = image_prefix
-        self.image_suffix = image_suffix
         self.save_path = save_path
         
-    def save(self,image ,name,frame_id,data_time,camera_id,is_cv2_format = True):
+    def save(self,image,name_path:str):
         """
         Save the image to the specified directory with the given name and metadata.
 
@@ -48,43 +46,13 @@ class ImageSaver:
             str: The path where the image is saved.
         """
         try:
-            if not is_cv2_format:
-                image = self.getBase64TOpencv(image)
-            path_to_save = os.path.join(self.save_path+data_time)
-            path_to_save = os.path.join(path_to_save ,camera_id)
+            # image_copy = image.copy()
+            cv2.imwrite(name_path,image)
 
-                
-            if not os.path.exists(path_to_save):
-                os.makedirs(path_to_save,exist_ok = True)
-                    
-            now = datetime.datetime.now()             
-            time_stamp = now.strftime("%Y-%m-%d") + "_" + now.strftime("%H-%M-%S")
-            file_path =  self.image_prefix + str(frame_id) +'_'+ str(name)+'_'+str(time_stamp)+self.image_suffix
-            path_to_save = os.path.join(path_to_save, file_path) 
-            image_copy = image.copy()
-            cv2.imwrite(path_to_save,image_copy)
-            
-            return path_to_save
         except Exception as e:
             print(f"Error saving image: {e}")
             return " "
             
-    def getBase64TOpencv(self, base64_str):
-        """
-        Decode a base64 string and convert it into an OpenCV image.
-
-        Args:
-            base64_str (str): The base64 encoded string representing the image.
-
-        Returns:
-            numpy.ndarray: The decoded OpenCV image.
-
-        """
-        img_data = base64.b64decode(base64_str)
-        np_arr = np.frombuffer(img_data, np.uint8)
-        img = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
-        return img
-
 if __name__ == "__main__":
     save_path = "db/Inference_Image/"
     image_saver = ImageSaver(image_suffix=".webp", save_path=save_path)
