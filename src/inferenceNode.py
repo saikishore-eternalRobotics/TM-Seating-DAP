@@ -14,14 +14,15 @@ import numpy as np
 from std_msgs.msg import String, Bool, Empty
 import json
 import time
-import threading
 from std_msgs.msg import Bool
 import rospy
 import threading
 from include.yoloinferencelib import YoloInference
 from sensor_msgs.msg import CompressedImage
-from include.Box_mathcing import BoxMatching
-from logicClass import LogicClass
+from include.logicClass import LogicClass
+import datetime
+import time
+
 
 
 class InferenceNode():
@@ -43,9 +44,13 @@ class InferenceNode():
         
         self.confi_sub = rospy.Subscriber("gui/threshold", String, self.threshold_callback)
         self.raw_image_sub = rospy.Subscriber("camera/raw_image", CompressedImage, self.raw_image_callback)
-        self.master_recipe = rospy.Subscriber("gui/master_recipe",String, self.masterRecipeCallback)
-        self.inference_pub = rospy.Publisher("inference/result", String, queue_size=10)
+        self.master_recipe = rospy.Subscriber("/master_data",String, self.masterRecipeCallback)
+        self.inference_pub = rospy.Publisher("/inspection_result", String, queue_size=10)
         
+        self.camera1_image_pub = rospy.Publisher("/inference/camera1/annotatedImage", CompressedImage, queue_size=10)
+        self.camera2_image_pub = rospy.Publisher("/inference/camera2/annotatedImage", CompressedImage, queue_size=10)
+        self.camera3_image_pub = rospy.Publisher("/inference/camera3/annotatedImage", CompressedImage, queue_size=10)
+
      
         self.logic_class = LogicClass(self.pos_plate_threshold)
         
@@ -78,35 +83,75 @@ class InferenceNode():
             rospy.loginfo(f"Updated confidence threshold: {self.confidence_threshold}")
         except ValueError:
             rospy.logerr("Invalid confidence threshold value received.")
+    def imagePublisherfun(self,camera_id, annotation_img):
+        """
+        Publish the annotated image to the respective camera topic.
+        """
+        compressed_msg = CompressedImage()
+        compressed_msg.header.stamp = rospy.Time.now()
+        compressed_msg.header.frame_id = camera_id
+        compressed_msg.format = "png"
+        success, encoded_image = cv2.imencode('.png', annotation_img)
+        rospy.logwarn(f"Publishing annotated image for camera {camera_id} with shape: {annotation_img.shape}")
+        
+        if success:
+            # b64_encoded = base64.b64encode(encoded_image)
+            # encoded_image = b64_encoded
+            rospy.logwarn(f"Encoded image size: {len(encoded_image)} bytes")
+            compressed_msg.data = np.array(encoded_image).tobytes()
+            if camera_id == "camera_1":
+                self.camera1_image_pub.publish(compressed_msg)
+            elif camera_id == "camera_2":
+                self.camera2_image_pub.publish(compressed_msg)
+            elif camera_id == "camera_3":
+                self.camera3_image_pub.publish(compressed_msg)
+        else:
+            rospy.logerr("Failed to encode image")
+
+    def generate_inspection_id(self):
+        """
+        Generate a unique inspection ID with only date and time in milliseconds.
+        Format: YYYYMMDDHHMMSSmmm
+        Example: 20250610132745123
+        """
+        now = datetime.datetime.now()
+        millis = int(round(time.time() * 1000)) % 1000
+        return str(now.strftime("%Y%m%d%H%M%S") + f"{millis:03d}")
+
 
     def raw_image_callback(self, msg):
         """
         Callback function to handle raw image messages.
         """
-        # try:
+        try:
             # Decode the compressed image
-        np_arr = np.frombuffer(msg.data, np.uint8)
-        image = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
-        camera_id = msg.header.frame_id 
-        # Perform inference
-        cv2.imwrite(f"/home/jay/catkin_ws/src/vguard/data/data_Collection/raw_image_{camera_id}.jpg", image)
-        results,annotation_img = self.inference_model.predict(image)
-        self.annotation_img_list[camera_id] = annotation_img
-        self.all_infernce_results[camera_id] = results
-        print(f"Received image from camera {camera_id} with results: {len(results)}")
-        # print(self.all_infernce_results)
-        if len(self.all_infernce_results) == 3:
-            # Perform box matching
-            print("length is three")
-            matched_results = self.logic_class.check_all_param(self.all_infernce_results)
-            print(matched_results)
-            self.annotation_img_list.clear()
-            self.all_infernce_results.clear()
+            np_arr = np.frombuffer(msg.data, np.uint8)
+            image = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
+            camera_id = msg.header.frame_id 
+          
+            results,annotation_img = self.inference_model.predict(image)
+            
+            self.imagePublisherfun(camera_id, annotation_img)
+            
+            self.annotation_img_list[camera_id] = annotation_img
+            self.all_infernce_results[camera_id] = results
+            print(f"Received image from camera {camera_id} with results: {len(results)}")
+            # print(self.all_infernce_results)
+            if len(self.all_infernce_results) == 3:
+                # Perform box matching
+                # print("length is three")
+                matched_results,ok_ng_result = self.logic_class.check_all_param(self.all_infernce_results)
+                inspection_id = self.generate_inspection_id()
+                print(type(matched_results))
+                matched_results["inspection_id"] = inspection_id
+                print(matched_results)
+                self.annotation_img_list.clear()
+                self.all_infernce_results.clear()
 
-            # Publish results
-        #     # self.inference_pub.publish(json.dumps(matched_results))
-        # except Exception as e:
-        #     rospy.logerr(f"Error processing raw image: {e}")
+                # Publish results
+                self.inference_pub.publish(json.dumps(matched_results))
+        except Exception as e:
+            rospy.logerr(f"Error processing raw image: {e}")
     def shutdown(self):
 
         rospy.loginfo("Shutting down inference node")
