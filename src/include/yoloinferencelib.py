@@ -22,6 +22,7 @@ class YoloInference:
     def __init__(self,model_path:str):
         self.model_path = model_path
         self.model = YOLO(self.model_path)
+        self.debug = False
     # def setConfi(self,
     #     names_file_path="",
     #     network_type ="pt",
