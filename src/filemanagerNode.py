@@ -11,8 +11,12 @@ from include.sharePointLib import SharePoint
 import os
 from include.dbHandler import DatabaseHandler
 import rospy
+import json
+import time
 import threading
+from queue import Queue
 from std_msgs.msg import Bool,String,Empty
+
 
 
 class FileManagerNode:
@@ -24,6 +28,7 @@ class FileManagerNode:
         self.sharepoint_lib_name = rospy.get_param("~sharepoint_lib_name", "Shared Documents")
         self.data_collection_img_path  = rospy.get_param("data_collection_image_path", "/home/jay/catkin_ws/src/vguard/data/data_collection")
         self.ng_image_save_path =  rospy.get_param("ng_image_save_path", "/home/jay/catkin_ws/src/vguard/data/NG_images_data")
+        self.inspection_result_base_path = rospy.get_param("~inspection_result_base_path", "/home/jay/catkin_ws/src/vguard/data/inspection_result")
         self.db_host = rospy.get_param("~db_host", "localhost")
         self.db_user = rospy.get_param("~db_user", "root")
         self.db_password = rospy.get_param("~db_password", "password")
@@ -41,7 +46,8 @@ class FileManagerNode:
         # self.inference_pub = rospy.Publisher("/inspection_result", String, queue_size=10)
         
         self.mutex = threading.Lock()
-        self.image_path_list = []
+        self.image_path_list = Queue()
+
         
         self.db_handler = DatabaseHandler(
             host=self.db_host,
@@ -64,10 +70,134 @@ class FileManagerNode:
         """
         Callback function to handle incoming image paths.
         """
+        
         if msg.data:
-            insert_data = {}
-        self.db_handler.insertData
+            with self.mutex:
+                self.image_path_list.put(msg.data)
+        else:
+            rospy.logwarn("Received empty image path message.")
+    def masterRecipeCallback(self, msg):
+        """
+        Callback function to handle master recipe data.
+        """
+        if msg.data:
+            try:
+                self.master_recipe_data = json.loads(msg.data)
+            except Exception as e:
+                rospy.logerr(f"Failed to decode master recipe JSON: {e}")
+    def inspectionResultCallback(self, msg):
+        """
+        Callback function to handle inspection results.
+        """
+        if msg.data:
+            try:
+                inspection_result = json.loads(msg.data)
+                self.process_inspection_result(inspection_result)
+            except Exception as e:
+                rospy.logerr(f"Failed to decode inspection result JSON: {e}")
     
+                
+    def process_inspection_result(self, inspection_result):
+        """  Process the inspection result and save images to SharePoint, DB and local storage. 
+
+        Args:
+            inspection_result (Dictioary): A dictionary containing inspection results.
+        """
+        result = bool(inspection_result.get("'overall_result", "False"))
+        inspection_id  = inspection_result.get("inspection_id", "unknown")
+        
+        image_path_1 = ""
+        image_path_2 = ""
+        image_path_3 = ""
+        
+        # if result and not self.data_collection_flag:
+        #     return
+        
+        if self.data_collection_flag:
+
+            with self.mutex:
+                image_path_1 = self.image_path_list.get()
+                image_path_2 = self.image_path_list.get()
+                image_path_3 = self.image_path_list.get()
+            new_path_1 = os.path.join("/".join(image_path_1.split("/")[:-1]), f"{inspection_id}_1.png")
+            new_path_2 = os.path.join("/".join(image_path_2.split("/")[:-1]), f"{inspection_id}_2.png")
+            new_path_3 = os.path.join("/".join(image_path_3.split("/")[:-1]), f"{inspection_id}_3.png")
+            
+            # rename images with inspection ID
+            os.rename(image_path_1, new_path_1)
+            os.rename(image_path_2, new_path_2)
+            os.rename(image_path_3, new_path_3)
+            dict_for_db = {
+                "inspection_id": inspection_id,
+                "file_path": new_path_1,
+            }
+            self.db_handler.insertData("share_point_upload", dict_for_db)
+            dict_for_db = {
+                "inspection_id": inspection_id,
+                "file_path": new_path_2,
+            }
+            self.db_handler.insertData("share_point_upload", dict_for_db)
+            dict_for_db = {
+                "inspection_id": inspection_id,
+                "file_path": new_path_3,
+            }
+            self.db_handler.insertData("share_point_upload", dict_for_db)
+        else:
+            
+            with self.mutex:
+                image_path_1 = self.image_path_list.get()
+                image_path_2 = self.image_path_list.get()
+                image_path_3 = self.image_path_list.get()
+            new_path_1 = os.path.join("/".join(image_path_1.split("/")[:-1]), f"{inspection_id}_1.png")
+            new_path_2 = os.path.join("/".join(image_path_2.split("/")[:-1]), f"{inspection_id}_2.png")
+            new_path_3 = os.path.join("/".join(image_path_3.split("/")[:-1]), f"{inspection_id}_3.png")
+            
+            # rename images with inspection ID
+            os.rename(image_path_1, new_path_1)
+            os.rename(image_path_2, new_path_2)
+            os.rename(image_path_3, new_path_3)
+            
+            dict_for_db = {
+                "inspection_id": inspection_id,
+                "file_path": new_path_1,
+            }
+            self.db_handler.insertData("share_point_upload", dict_for_db)
+            dict_for_db = {
+                "inspection_id": inspection_id,
+                "file_path": new_path_2,
+            }
+            self.db_handler.insertData("share_point_upload", dict_for_db)
+            dict_for_db = {
+                "inspection_id": inspection_id,
+                "file_path": new_path_3,
+            }
+            self.db_handler.insertData("share_point_upload", dict_for_db)
+            
+            
+            result_json_path  = os.path.join(self.inspection_result_base_path, f"{inspection_id}.json")
+            self.write_json(inspection_result,result_json_path)
+            dict_for_db = {
+                "inspection_id": inspection_id,
+                "file_path": result_json_path,
+            }
+            self.db_handler.insertData("share_point_upload", dict_for_db)
+    
+
+    def write_json(self,data, filepath):
+        """
+        Writes the given data to a JSON file at the specified filepath.
+
+        Args:
+            data (dict or list): The data to write.
+            filepath (str): Path to the output JSON file.
+        """
+        with open(filepath, 'w') as f:
+            json.dump(data, f, indent=4)
+            
+    def upload_to_sharepoint(self):
+    
+
+
         
         
         

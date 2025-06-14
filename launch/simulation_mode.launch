@@ -1,10 +1,13 @@
 <launch>
 
-    <param name="save_image_base_path" value="$(find vguard)/images/" />
+
+    <param name="data_collection_image_path" value="/home/jay/catkin_ws/src/vguard/data/data_collection" />
+    <param name="ng_image_save_path" value="/home/jay/catkin_ws/src/vguard/data/NG_images_data" />
+
     
 	<!-- Launch rosbridge -->
 	<node name="rosbridge_websocket" pkg="rosbridge_server" type="rosbridge_websocket" output="screen" />
-    <param name="port" value="85" />
+    <!-- <param name="port" value="85" /> -->
 
 
     <!--  defining camera node Cam_1 -->
@@ -47,6 +50,20 @@
         <param name="image_size" value="[640, 640]" />
 
     </node>
+
+	<!-- Launch Filemanager node -->
+	<node name="file_manager_node" pkg="vguard" type="filemanagerNode.py" output="screen">
+        <param name="sharepoint_key" value="$(find vguard)/dist/SP_KEY" />
+        <param name="sharepoint_lib_name" value="Shared Documents" />
+        <param name="db_host" value="localhost" />
+        <param name="db_user" value="root" />
+        <param name="db_password" value="Eternal@12" />
+        <param name="db_database" value="vguard" />
+        <param name="db_schema_file_path" value="$(find vguard)/db/schema.sql" />
+
+
+    </node>
+
 
 	<!-- Launch the plc_node -->
 	<!-- <node name="plc_node" pkg="vguard" type="plcNode.py" output="screen">

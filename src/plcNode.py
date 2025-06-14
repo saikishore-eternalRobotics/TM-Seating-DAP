@@ -34,6 +34,8 @@ class PlcNode():
 
         self.start_inspection = False
         self.image_captured = False
+        self.camera_key = ["camera_1", "camera_2", "camera_3"]
+        self.camera_grab_done = 0
 
         self.gui_start = rospy.Subscriber("gui/start_inspection", Bool, self.gui_start_callback)
         self.inspection_result = rospy.Subscriber("plc/inspection_result", Bool, self.inspection_result_callback)
@@ -46,11 +48,27 @@ class PlcNode():
         self.processing_thread = threading.Thread(target=self.processing_loop)
         self.processing_thread.daemon = True
         self.processing_thread.start()
-        self.health_thread = threading.Thread(target=self.systemHealthcheck)
-        self.health_thread.daemon = True
-        self.health_thread.start()
+        # self.health_thread = threading.Thread(target=self.systemHealthcheck)
+        # self.health_thread.daemon = True
+        # self.health_thread.start()
 
-
+    def camera_grab_done_callback(self,msg):
+        """
+        Callback function for the camera grab done message.
+        
+        Args:
+            msg (String): Message indicating the camera grab status.
+        """
+        if msg.data in self.camera_key:
+            self.camera_grab_done += 1
+            # rospy.loginfo(f"Camera {msg.data} has completed image capture. Total cameras captured: {self.camera_grab_done}")
+            if self.camera_grab_done == len(self.camera_key):
+                rospy.loginfo("All cameras have completed image capture.")
+                if not self.simultation_mode:
+                    # Write to PLC to indicate that all cameras have captured images
+                    self.modbus_client.writeHoldingRegister(PLC_Reg.CAM_GRAB_DONE_REG, 1)
+                    rospy.loginfo("PLC camera capture done signal sent.")
+                self.camera_grab_done = 0         
 
     def connect_to_plc(self,ip, port):
         """
@@ -110,7 +128,7 @@ class PlcNode():
         else:
             if not self.simuulation_mode:
                 rospy.loginfo("Received NG signal from inspection result.")
-                self.modbus_client.writeHoldingRegister(PLC_Reg.RESULT_REG, 0)
+                self.modbus_client.writeHoldingRegister(PLC_Reg.RESULT_REG, 2)
             else:
                 rospy.loginfo("Simulation mode: Received NG signal from inspection result.")
 
@@ -125,7 +143,7 @@ class PlcNode():
             emergency_signal = self.modbus_client.readHoldingRegister(PLC_Reg.EMERGENCY_REG)
             if emergency_signal == 1:
                 rospy.loginfo("Emergency stop signal received from PLC.")
-                return True
+                rospy.logerr()
         return False
     
     def processing_loop(self):
