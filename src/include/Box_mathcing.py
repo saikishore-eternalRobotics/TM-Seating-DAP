@@ -13,18 +13,22 @@ class BoxMatching:
         """
         final_result = True
         box_list = cell_json.get(key, [])
-        for i in range(len(box_list) - 1):
+        if len(box_list) >=2:
+            for i in range(len(box_list) - 1):
+                
+                box_1 = box_list[i]
+                box_2 = box_list[i + 1]
+
+                distance = abs(box_1['x'] - box_2['x']) + abs(box_1['y'] - box_2['y'])
+
+                if distance > threshold:
+                    final_result &= False
+                else: 
+                    final_result &= True
+            return final_result
+        else:
+            return False
             
-            box_1 = box_list[i]
-            box_2 = box_list[i + 1]
-
-            distance = abs(box_1['x'] - box_2['x']) + abs(box_1['y'] - box_2['y'])
-
-            if distance > threshold:
-                final_result &= False
-            else: 
-                final_result &= True
-        return final_result
                     
     def count_all_labels(self,cell_1, cell_2, label_list):
         """Count the occurrences of each label in two cells.
@@ -80,25 +84,28 @@ class BoxMatching:
         coor_key = ['x', 'y', 'w', 'h']
         cell_1 = {}
         cell_2 = {}
-        
-        coor_cell_1 =  tuple(data_json.get("cell")[0].get(k) for k in coor_key)        
-        coor_cell_2 =  tuple(data_json.get("cell")[1].get(k) for k in coor_key) 
-        
-        for key, value in data_json.items():
+        try:
+            coor_cell_1 =  tuple(data_json.get("cell")[0].get(k) for k in coor_key)        
+            coor_cell_2 =  tuple(data_json.get("cell")[1].get(k) for k in coor_key) 
+            
+            for key, value in data_json.items():
 
-            for box in value:
-                temp_box_1 = []
-                temp_box_2 = []
-                print(box)
+                for box in value:
+                    temp_box_1 = []
+                    temp_box_2 = []
+                    print(box)
 
-                box_coor = tuple(box.get(k) for k in coor_key)
-                if self.is_inside(coor_cell_1, box_coor):
-                    temp_box_1.append(box)
+                    box_coor = tuple(box.get(k) for k in coor_key)
+                    if self.is_inside(coor_cell_1, box_coor):
+                        temp_box_1.append(box)
 
-                elif self.is_inside(coor_cell_2, box_coor):
-                    temp_box_2.append(box)
-            cell_1[key] = temp_box_1
-            cell_2[key] = temp_box_2
+                    elif self.is_inside(coor_cell_2, box_coor):
+                        temp_box_2.append(box)
+                cell_1[key] = temp_box_1
+                cell_2[key] = temp_box_2
+        except Exception as e:
+            print(str(e))
+            return {} ,{}
 
         return cell_1, cell_2    
     

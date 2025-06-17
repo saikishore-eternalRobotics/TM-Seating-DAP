@@ -124,14 +124,18 @@ class LogicClass:
         else:
             key = "y"
         overall_result = True
-        flattened = [item for sublist in mark_detection for item in sublist]
-        for i in range(len(flattened)-1):
-            if  abs(flattened[i].get(key, 0) - flattened[i+1].get(key, 0)) > threshold:
-                overall_result &= True
-            else:
-                overall_result &= False
-        return overall_result
+        try:
+            flattened = [item for sublist in mark_detection for item in sublist]
+            for i in range(len(flattened)-1):
+                if  abs(flattened[i].get(key, 0) - flattened[i+1].get(key, 0)) > threshold:
+                    overall_result &= True
+                else:
+                    overall_result &= False
+            return overall_result
+        except Exception as e:
+            print(str(e))
 
+        return False
 
 
 

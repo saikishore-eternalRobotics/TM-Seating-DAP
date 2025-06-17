@@ -25,7 +25,7 @@
     <node name="camera_node_2" pkg="vguard" type="cameraNode.py" output="screen">
         <param name="simulation_mode" value="False" />
 		<param name="camera_id" value="camera_2" />
-		<param name="ip" value="192.168.1.14" />
+		<param name="ip" value="192.168.1.11" />
 		<param name="port" value="85" />
 		<param name="id" value="admin" />
 		<param name="password" value="Admin#123" />
@@ -35,7 +35,7 @@
     <node name="camera_node_3" pkg="vguard" type="cameraNode.py" output="screen">
         <param name="simulation_mode" value="False" />
 		<param name="camera_id" value="camera_3" />
-		<param name="ip" value="192.168.1.15" />
+		<param name="ip" value="192.168.1.12" />
 		<param name="port" value="85" />
 		<param name="id" value="admin" />
 		<param name="password" value="Admin#123" />
@@ -52,7 +52,7 @@
     </node>
 
 	<!-- Launch Filemanager node -->
-	<node name="file_manager_node" pkg="vguard" type="filemanagerNode.py" output="screen">
+	<!-- <node name="file_manager_node" pkg="vguard" type="filemanagerNode.py" output="screen">
         <param name="sharepoint_key" value="$(find vguard)/dist/SP_KEY" />
         <param name="sharepoint_lib_name" value="Shared Documents" />
         <param name="db_host" value="localhost" />
@@ -62,14 +62,14 @@
         <param name="db_schema_file_path" value="$(find vguard)/db/schema.sql" />
 
 
-    </node>
+    </node> -->
 
 
 	<!-- Launch the plc_node -->
 	<node name="plc_node" pkg="vguard" type="plcNode.py" output="screen">
         <param name="simulation_mode" value="False" />
-        <param name="plc_ip" value="192.168.3.250" />
-		<param name="plc_port" value="502" />
+        <param name="ip" value="192.168.3.250" />
+		<param name="port" value="502" />
 		<!-- <param name="plc_model" value="Mitsubishi" /> -->
 	</node>
 	

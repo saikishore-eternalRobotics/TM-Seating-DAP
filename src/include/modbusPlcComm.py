@@ -158,14 +158,21 @@ class ModbusClient:
         thread.start()
 
 if __name__ == "__main__":
-    plcIp = "192.168.3.250"  # Replace with your PLC's IP address
-
+    
+    
+    plcIp = "192.168.3.250"
+    
     modbusClient = ModbusClient(plcIp)
     reg =14
     # # Example: Read holding register at address 1
     print(modbusClient.readHoldingRegister(reg))
-    print(modbusClient.writeHoldingRegister(14,0))
-    print(modbusClient.readHoldingRegister(reg))
+    while True:
+        reg = int(input("enter the register :"))
+        print(modbusClient.readHoldingRegister(reg))
+        if int(input("for write 1 read 0 :")) == 1:
+            value = int(input("enter the value to write :"))
+            modbusClient.writeHoldingRegister(reg,value)
+            print(modbusClient.readHoldingRegister(reg))
 
 
     # # # Example: Write value 123 to holding register at address 1

@@ -46,6 +46,7 @@ class InferenceNode():
         self.raw_image_sub = rospy.Subscriber("camera/raw_image", CompressedImage, self.raw_image_callback)
         self.master_recipe = rospy.Subscriber("/master_data",String, self.masterRecipeCallback)
         self.inference_pub = rospy.Publisher("/inspection_result", String, queue_size=10)
+        self.inspection_result_pub = rospy.Publisher("plc/inspection_result",Bool,queue_size=2)
         
         self.camera1_image_pub = rospy.Publisher("/inference/camera1/annotatedImage", CompressedImage, queue_size=10)
         self.camera2_image_pub = rospy.Publisher("/inference/camera2/annotatedImage", CompressedImage, queue_size=10)
@@ -123,35 +124,36 @@ class InferenceNode():
         """
         Callback function to handle raw image messages.
         """
-        try:
-            # Decode the compressed image
-            np_arr = np.frombuffer(msg.data, np.uint8)
-            image = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
-            camera_id = msg.header.frame_id 
-          
-            results,annotation_img = self.inference_model.predict(image)
-            
-            self.imagePublisherfun(camera_id, annotation_img)
-            
-            self.annotation_img_list[camera_id] = annotation_img
-            self.all_infernce_results[camera_id] = results
-            print(f"Received image from camera {camera_id} with results: {len(results)}")
-            # print(self.all_infernce_results)
-            if len(self.all_infernce_results) == 3:
-                # Perform box matching
-                # print("length is three")
-                matched_results,ok_ng_result = self.logic_class.check_all_param(self.all_infernce_results)
-                inspection_id = self.generate_inspection_id()
-                print(type(matched_results))
-                matched_results["inspection_id"] = inspection_id
-                print(matched_results)
-                self.annotation_img_list.clear()
-                self.all_infernce_results.clear()
+    # try:
+        # Decode the compressed image
+        np_arr = np.frombuffer(msg.data, np.uint8)
+        image = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
+        camera_id = msg.header.frame_id 
+        
+        results,annotation_img = self.inference_model.predict(image)
+        
+        self.imagePublisherfun(camera_id, annotation_img)
+        
+        self.annotation_img_list[camera_id] = annotation_img
+        self.all_infernce_results[camera_id] = results
+        print(f"Received image from camera {camera_id} with results: {len(results)}")
+        # print(self.all_infernce_results)
+        if len(self.all_infernce_results) == 3:
+            # Perform box matching
+            # print("length is three")
+            matched_results,ok_ng_result = self.logic_class.check_all_param(self.all_infernce_results)
+            inspection_id = self.generate_inspection_id()
+            print(type(matched_results))
+            matched_results["inspection_id"] = inspection_id
+            print(matched_results)
+            self.annotation_img_list.clear()
+            self.all_infernce_results.clear()
+            self.inspection_result_pub.publish(ok_ng_result)
 
-                # Publish results
-                self.inference_pub.publish(json.dumps(matched_results))
-        except Exception as e:
-            rospy.logerr(f"Error processing raw image: {e}")
+            # Publish results
+            self.inference_pub.publish(json.dumps(matched_results))
+        # except Exception as e:
+        #     rospy.logerr(f"Error processing raw image: {e}")
     def shutdown(self):
 
         rospy.loginfo("Shutting down inference node")
