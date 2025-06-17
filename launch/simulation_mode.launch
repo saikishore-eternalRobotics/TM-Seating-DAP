@@ -7,8 +7,13 @@
     
 	<!-- Launch rosbridge -->
 	<node name="rosbridge_websocket" pkg="rosbridge_server" type="rosbridge_websocket" output="screen" />
-    <!-- <param name="port" value="85" /> -->
 
+    <!-- <param name="port" value="85" /> -->
+        <!-- Launch npm start node -->
+    <node pkg="exide" type="exideUI.py" name="npm_start_node" output="screen" />
+
+    <!-- Launch node server.js node -->
+    <node pkg="exide" type="nodeBackend.py" name="node_server_node" output="screen" />
 
     <!--  defining camera node Cam_1 -->
 	<node name="camera_node_1" pkg="vguard" type="cameraNode.py" output="screen">

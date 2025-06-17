@@ -1,3 +1,6 @@
 *.png
 *.jpg
 *.pt
+*.pyc
+dist/SP_KEY
+    

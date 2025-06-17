@@ -1,0 +1,81 @@
+import Loader from '../loader/Loader.jsx'
+import { EditSvg, DeleteSvg } from '../svgicons/SvgIcons.jsx'
+import './Table.css'
+
+export default function Table({page,headers,data,title,handleChangeDataPopup,loader}) {
+  return (
+    <table>
+        <thead>
+            <tr className='table_thead_tr'>
+                {
+                    headers?.map((item,index) =>(
+                        <th key={index}>{item}</th>
+                    ))
+                }
+            </tr>
+        </thead>
+        <tbody>
+            { loader ? <tr>
+                    <td colSpan={headers?.length} style={{textAlign:'center'}}>
+                        <Loader />
+                    </td>
+                </tr> : data?.length ? 
+                (data?.slice(page * 5, (page + 1) * 5).map((item,index) =>(
+                    title === "Inspections" ? <tr key={index}>
+                        <td>{item?.inspection_id}</td>
+                        <td>{item?.model_type}</td>
+                        <td>{item?.variant}</td>
+                        <td>{item?.model_number}</td>
+                        <td>{item?.date}</td>
+                        <td>{item?.shift}</td>
+                        <td>{item?.inspection_result}</td>
+                        <td>
+                            <a href={`/inspectionpage/${btoa(JSON.stringify(item))}`} target="_blank" style={{color:'#395dab',cursor:'pointer',fontWeight:'600'}}>View Details</a>
+                        </td>
+                    </tr> :
+                    title === "Users" ? <tr key={index}>
+                        <td>{index+1}</td>
+                        <td>{item?.username}</td>
+                        <td>{item?.mail}</td>
+                        <td>{item?.role}</td>
+                        <td>
+                            <div className='table_actions'>
+                                <div className='table_actions_icon edit' onClick={()=>handleChangeDataPopup('Edit User',item)}>
+                                    <EditSvg />
+                                </div>
+                                <div className='table_actions_icon delete' onClick={()=>handleChangeDataPopup('Delete User',item)}>
+                                    <DeleteSvg/>
+                                </div>
+                            </div>
+                        </td>
+                    </tr> : title === "Models" ? <tr key={index}>
+                        <td>{index+1}</td>
+                        <td>{item?.model_case}</td>
+                        <td>{item?.variant}</td>
+                        <td>{item?.model_number}</td>
+                        <td>
+                            <div className='table_actions'>
+                                <div className='table_actions_icon edit' onClick={()=>handleChangeDataPopup('Edit Model',item)}>
+                                    <EditSvg />
+                                </div>
+                                <div className='table_actions_icon delete' onClick={()=>handleChangeDataPopup('Delete Model',item)}>
+                                    <DeleteSvg/>
+                                </div>
+                            </div>
+                        </td>
+                    </tr> : title === "Inspection Page Defects" ? <tr key={index}>
+                        <td>{index+1}</td>
+                        <td>{item?.defect_type}</td>
+                        <td>{item?.status}</td>
+                    </tr> :  null
+                ))) :
+                <tr>
+                    <td colSpan={headers?.length}>
+                        <h2 style={{textAlign:'center'}}>No Data</h2>
+                    </td>
+                </tr>
+            }   
+        </tbody>
+    </table>
+  )
+}
