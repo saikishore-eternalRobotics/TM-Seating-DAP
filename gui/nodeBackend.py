@@ -27,7 +27,7 @@ def run_node_server():
     find_and_kill_process_on_port(port)
 
     # Command to run node server.js in a new terminal window or tab
-    command = "gnome-terminal -- bash -c 'cd ~/catkin_ws/src/exide/gui/backend && npm run dev ; exec bash'"
+    command = "gnome-terminal -- bash -c 'cd ~/catkin_ws/src/vguard/gui/backend && npm run dev ; exec bash'"
     subprocess.Popen(command, shell=True)
 
 if __name__ == '__main__':

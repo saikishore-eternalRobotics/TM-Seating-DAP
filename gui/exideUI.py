@@ -8,7 +8,7 @@ def run_npm_start():
     rospy.loginfo("Starting npm start...")
 
     # Command to run npm start in a new terminal window or tab
-    command = "gnome-terminal -- bash -c 'cd ~/catkin_ws/src/exide/gui/frontend/ && npm run dev; exec bash'"
+    command = "gnome-terminal -- bash -c 'cd ~/catkin_ws/src/vguard/gui/frontend/ && npm run dev; exec bash'"
     subprocess.Popen(command, shell=True)
     time.sleep(0.5)
     command = "gnome-terminal -- bash -c 'firefox http://localhost:5173/login && exit; exec bash'"
