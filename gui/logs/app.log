@@ -1,0 +1,62 @@
+[2025-06-17T10:53:17.469Z] error: Database initialization failed: Schema file not found at: /home/jay/catkin_ws/src/vguard/gui/database/schema.sql
+[2025-06-17T10:53:17.495Z] info: Free disk space: 24.55 GB
+[2025-06-17T10:53:17.496Z] info: No cleanup needed.
+[2025-06-17T10:53:17.506Z] info: Date is not present, skipping image backup.
+[2025-06-17T10:53:17.506Z] info: Date is not present, skipping image backup.
+[2025-06-17T10:53:19.178Z] info: POST /api/users/logout
+[2025-06-17T10:53:19.181Z] info: POST /api/users/logout
+[2025-06-17T10:53:47.603Z] info: POST /api/users/logout
+[2025-06-17T10:53:47.604Z] info: POST /api/users/logout
+[2025-06-17T10:53:49.130Z] info: POST /api/users/login
+[2025-06-17T10:53:49.234Z] info: GET /api/users/myprofile
+[2025-06-17T10:53:49.238Z] info: GET /api/users/myprofile
+[2025-06-17T10:53:50.151Z] info: GET /api/inspection/pastinspections/
+[2025-06-17T10:53:50.156Z] error: Global error handler caught an error: Unknown column 'defects' in 'field list',Error: Unknown column 'defects' in 'field list'
+    at Packet.asError (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/packets/packet.js:740:17)
+    at Query.execute (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/commands/command.js:29:26)
+    at PoolConnection.handlePacket (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/base/connection.js:475:34)
+    at PacketParser.onPacket (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/base/connection.js:93:12)
+    at PacketParser.executeStart (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/packet_parser.js:75:16)
+    at Socket.<anonymous> (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/base/connection.js:100:25)
+    at Socket.emit (node:events:518:28)
+    at addChunk (node:internal/streams/readable:561:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    at Readable.push (node:internal/streams/readable:392:5)
+[2025-06-17T10:53:50.157Z] info: GET /api/inspection/pastinspections/
+[2025-06-17T10:53:50.158Z] error: Global error handler caught an error: Unknown column 'defects' in 'field list',Error: Unknown column 'defects' in 'field list'
+    at Packet.asError (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/packets/packet.js:740:17)
+    at Query.execute (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/commands/command.js:29:26)
+    at PoolConnection.handlePacket (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/base/connection.js:475:34)
+    at PacketParser.onPacket (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/base/connection.js:93:12)
+    at PacketParser.executeStart (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/packet_parser.js:75:16)
+    at Socket.<anonymous> (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/base/connection.js:100:25)
+    at Socket.emit (node:events:518:28)
+    at addChunk (node:internal/streams/readable:561:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    at Readable.push (node:internal/streams/readable:392:5)
+[2025-06-17T10:53:50.159Z] info: GET /api/inspection/pastinspections/
+[2025-06-17T10:53:50.160Z] error: Global error handler caught an error: Unknown column 'defects' in 'field list',Error: Unknown column 'defects' in 'field list'
+    at Packet.asError (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/packets/packet.js:740:17)
+    at Query.execute (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/commands/command.js:29:26)
+    at PoolConnection.handlePacket (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/base/connection.js:475:34)
+    at PacketParser.onPacket (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/base/connection.js:93:12)
+    at PacketParser.executeStart (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/packet_parser.js:75:16)
+    at Socket.<anonymous> (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/base/connection.js:100:25)
+    at Socket.emit (node:events:518:28)
+    at addChunk (node:internal/streams/readable:561:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    at Readable.push (node:internal/streams/readable:392:5)
+[2025-06-17T10:54:17.273Z] info: GET /api/users/myprofile
+[2025-06-17T10:54:17.276Z] info: GET /api/users/myprofile
+[2025-06-17T13:28:24.811Z] info: GET /api/inspection/pastinspections/
+[2025-06-17T13:28:24.813Z] error: Global error handler caught an error: Unknown column 'defects' in 'field list',Error: Unknown column 'defects' in 'field list'
+    at Packet.asError (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/packets/packet.js:740:17)
+    at Query.execute (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/commands/command.js:29:26)
+    at PoolConnection.handlePacket (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/base/connection.js:475:34)
+    at PacketParser.onPacket (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/base/connection.js:93:12)
+    at PacketParser.executeStart (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/packet_parser.js:75:16)
+    at Socket.<anonymous> (/home/jay/catkin_ws/src/vguard/gui/backend/node_modules/mysql2/lib/base/connection.js:100:25)
+    at Socket.emit (node:events:518:28)
+    at addChunk (node:internal/streams/readable:561:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    at Readable.push (node:internal/streams/readable:392:5)
