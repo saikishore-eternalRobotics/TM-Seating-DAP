@@ -1,0 +1,151 @@
+.login_main{
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+.login_main_left{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 50%;
+    background-color: #1e2d5b;
+    height: 100%;
+}
+
+.login_main_left_img{
+    width: 50%;
+    height: 40%;
+    object-fit: contain;
+}
+
+.login_main_right{
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    justify-content: center;
+    align-items: center;
+    width: 50%;
+    background-color: #fff;
+    height: 100%;
+    padding: 32px;
+}
+
+.login_main_right_body{
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: 60%;
+}
+
+.login_main_right_title_text{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.login_main_right_title{
+    font-size: 32px;
+    font-weight: 700;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: 1.25;
+    letter-spacing: normal;
+    text-align: left;
+    color: #101623;
+}
+
+.login_main_right_text{
+    font-size: 16px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: 1.25;
+    letter-spacing: normal;
+    text-align: left;
+    color: #101623;
+}
+
+.login_main_right_form{
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    justify-content: flex-start;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.login_main_right_input{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: flex-start;
+    align-items: flex-start;
+    width: 100%;
+    align-self: stretch;
+}
+
+.login_main_right_input p{
+    flex-grow: 0;
+    font-family: Inter;
+    font-size: 14px;
+    font-weight: 600;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: 1.43;
+    letter-spacing: 0.14px;
+    text-align: left;
+    color: #3b4453;
+}
+
+.login_main_right_input input{
+    height: 48px;
+    align-self: stretch;
+    flex-grow: 0;
+    padding: 13px 14px;
+    border-radius: 8px;
+    box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.05);
+    background-color: #f4f5f6;
+}
+
+.login_main_right_btn{
+    width: 100%;
+    height: 48px;
+    flex-grow: 0;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 10px;
+    background-color: #395dab;
+    cursor: pointer;
+    color: #fff;
+    font-family: Inter;
+    font-size: 16px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: 1.25;
+    letter-spacing: normal;
+    text-align: center;
+}
+
+.password_icon{
+    position: absolute;
+    right: 10px;
+    transform: translateY(-60%);
+    cursor: pointer;
+    color: #3b4453;
+    font-weight: 700; 
+}
+
+.login_main_right_input_error{
+    color: #ff5630 !important;
+    font-size: 14px !important; 
+    font-weight: 500 !important;
+}

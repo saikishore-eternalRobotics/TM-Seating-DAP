@@ -1,0 +1,112 @@
+.inspection_page_main{
+    display: flex;
+    flex-direction: column;
+    padding: 32px;
+    gap: 24px;
+}
+
+.inspection_page_main_box{
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    height: 100%;
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 24px
+}
+
+.inspection_page_main_box_top{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    height: 100%;
+}
+
+.inspection_page_main_box_top_item{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: calc(25% - 9px);
+}
+
+.inspection_page_main_box_top_item_title{
+    flex-grow: 0;
+    font-size: 14px;
+    font-weight: 600;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: 1.43;
+    letter-spacing: 0.14px;
+    text-align: left;
+    color: #a0a8b0;
+}
+
+.inspection_page_main_box_top_item_value{
+    flex-grow: 0;
+    font-size: 16px;
+    font-weight: 600;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: 1.38;
+    letter-spacing: normal;
+    text-align: left;
+    color: #101623;
+}
+
+.inspection_page_main_box_images{
+    display: flex;
+    flex-direction: column;
+    gap: 8px
+}
+
+.inspection_page_main_box_images p{
+    flex-grow: 0;
+    font-size: 14px;
+    font-weight: 600;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: 1.43;
+    letter-spacing: 0.14px;
+    text-align: left;
+    color: #a0a8b0;
+}
+
+.inspection_page_main_box_images_images_title{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    width: 100%;
+}
+
+.inspection_page_main_box_images_images_title p{
+    width: calc(33% - 8px)
+}
+
+.inspection_page_main_box_images_images{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.inspection_page_main_box_images .ant-image-mask {
+    width: 100% !important;
+    border-radius: 8px !important;
+}
+
+.inspection_page_main_box_images .ant-image{
+    width: calc(33% - 8px) !important;
+}
+
+.inspection_page_main_box_images .ant-image-img{
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 8px !important;
+    background-color: rgba(0, 0, 0, 0.4) !important;
+}

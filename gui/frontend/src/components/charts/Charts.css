@@ -1,0 +1,126 @@
+.variant_summary_main{
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    height: 100%;
+    justify-content: space-between;
+}
+
+.variant_summary_main_body{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.variant_summary_main_body_item{
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 24px;
+    height: 100%;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.variant_summary_main_body_chart{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: calc(70% - 12px);
+}
+
+.variant_summary_main_body_chart_parent{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.variant_summary_main_body_key{
+    width: calc(30% - 12px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    word-wrap: break-word;
+    color: #395dab;
+    font-weight: 600;
+}
+
+.variant_summary_main_body_chart_div{
+    width: calc(90% - 6px);
+    height: 8px;
+    flex-grow: 0;
+    border-radius: 4px;
+}
+
+.ok{
+    background-color: #395dab;
+}
+
+.ng{
+    background-color: #d3d6da;
+}
+
+.variant_summary_main_body_chart_parent p{
+    width: calc(10% - 6px);
+    display: flex;
+    justify-content: flex-end;
+    font-size: 16px;
+    font-weight: 600;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: 1.25;
+    letter-spacing: normal;
+    text-align: left;
+    color: #101623;
+}
+
+.variant_summary_main_footer{
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    width: 100%;
+}
+
+.variant_summary_main_footer_line{
+    height: 1px;
+    flex-grow: 0;
+    background-color: #f4f5f6;
+}
+
+.variant_summary_main_footer_item{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 16px;
+}
+
+.variant_summary_main_footer_item_div{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+}
+
+.variant_summary_main_footer_item_div_child{
+    width: 28px;
+    height: 8px;
+    flex-grow: 0;
+    border-radius: 2px;
+}
+
+.variant_summary_main_footer_item_div p{
+    flex-grow: 0;
+    font-size: 14px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: 1.43;
+    letter-spacing: 0.14px;
+    text-align: left;
+    color: #707784;
+}

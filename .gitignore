@@ -1,6 +1,8 @@
 *.png
 *.jpg
 *.pt
+# *.bin
 *.pyc
 dist/SP_KEY
-    
+gui/frontend/node_modules/
+gui/backend/node_modules/
