@@ -3,7 +3,7 @@
 
     <param name="data_collection_image_path" value="/home/jay/catkin_ws/src/vguard/data/data_collection" />
     <param name="ng_image_save_path" value="/home/jay/catkin_ws/src/vguard/data/NG_images_data" />
-
+    <param name="log_folder" value="$(find vguard)/logs" />
     
 	<!-- Launch rosbridge -->
 	<node name="rosbridge_websocket" pkg="rosbridge_server" type="rosbridge_websocket" output="screen" />
@@ -76,7 +76,10 @@
 		<param name="port" value="502" />
 		<!-- <param name="plc_model" value="Mitsubishi" /> -->
 	</node>
-	
+
+    <node name="log_node" pkg="vguard" type="lognode.py" output="screen">
+		
+	</node>
 
 	<!-- Launch the reporting_node -->
 </launch>

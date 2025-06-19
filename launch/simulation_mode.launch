@@ -3,6 +3,7 @@
 
     <param name="data_collection_image_path" value="/home/jay/catkin_ws/src/vguard/data/data_collection" />
     <param name="ng_image_save_path" value="/home/jay/catkin_ws/src/vguard/data/NG_images_data" />
+    <param name="log_folder" value="$(find vguard)/logs" />
 
     
 	<!-- Launch rosbridge -->
@@ -74,6 +75,10 @@
         <param name="ip" value="192.168.250.1" />
 		<param name="port" value="502" />
 		<!-- <param name="model" value="Mitsubishi" /> -->
+	</node>
+    <!-- launch log node -->
+    <node name="log_node" pkg="vguard" type="lognode.py" output="screen">
+		
 	</node>
 	<!-- Conditionally launch the node only if laser_profile_mode is true -->
 
