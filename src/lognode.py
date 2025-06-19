@@ -27,7 +27,7 @@ class LogNode:
         
         if msg.data:
             
-            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            time_string = datetime.now().strftime("%Y-%m-%d %H_%M_%S_%f")[:-3] + ".json"
             file_path = os.path.join(self.log_path,time_string)            
             self.write_json(msg.data,file_path)
 
