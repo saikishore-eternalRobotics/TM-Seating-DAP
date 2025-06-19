@@ -11,7 +11,7 @@ export const AuthProvider = ({ children }) => {
     const navigate = useNavigate();
     const location = useLocation()
 
-    const fetchUser = async (accessType) => {
+    const fetchUser = async () => {
         try{
             const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
             if(token) {
@@ -32,7 +32,7 @@ export const AuthProvider = ({ children }) => {
                     if(location.pathname.includes('/') || location.pathname.includes('/inspection')){
                         setUser(res?.data[0]);
                     }
-                    else{
+                    else{                        
                         if(res?.data[0]?.access === "Super Admin"){
                             setUser(res?.data[0]);
                         }

@@ -3,17 +3,18 @@ import axios from 'axios';
 const hostname = window.location.hostname
 const ip_address = import.meta.env.VITE_IP_ADDRESS
 const backend_port = import.meta.env.VITE_BACKEND_PORT
+const baseURL = `http://${hostname ?? ip_address ?? 'localhost'}:${backend_port ?? 5000}`;
 
 export function LogoutApi() {
-  return axios.post(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/users/logout`,{},{withCredentials:true})
+  return axios.post(`${baseURL}/api/users/logout`,{},{withCredentials:true})
 }
 
 export function LoginApi(data) {
-  return axios.post(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/users/login`,data,{withCredentials:true})
+  return axios.post(`${baseURL}/api/users/login`,data,{withCredentials:true})
 }
 
 export function AuthorizeApi(token) {
-  return axios.get(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/users/myprofile`,{
+  return axios.get(`${baseURL}/api/users/myprofile`,{
     headers: {
       'x-token': token
     }
@@ -21,55 +22,119 @@ export function AuthorizeApi(token) {
 }
 
 export function RefreshTokenApi() {
-  return axios.post(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/users/refreshtoken`,{}, {
+  return axios.post(`${baseURL}/api/users/refreshtoken`,{}, {
             withCredentials: true 
         });
 }
 
 export function OverviewTotalInspectionsApi(data) {
-  return axios.post(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/overview/totalinspections`, data)
+  return axios.post(`${baseURL}/api/overview/totalinspections`, data)
 }
 
 export function OverviewRecentInspectionsApi(data) {
-  return axios.post(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/overview/recentinspections`, data)
+  return axios.post(`${baseURL}/api/overview/recentinspections`, data)
 }
 
 export function AnalyticsTotalInspectionsApi(data) {
-  return axios.post(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/analytics/totalinspections`, data)
+  return axios.post(`${baseURL}/api/analytics/totalinspections`, data)
 }
 
 export function AnalyticsModelTypewiseInspectionsApi(data){
-  return axios.post(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/analytics/modeltypewiseinspections`, data)
+  return axios.post(`${baseURL}/api/analytics/modeltypewiseinspections`, data)
 }
 
 export function AnalyticsVariantwiseInspectionsApi(data){
-  return axios.post(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/analytics/variantwiseinspections`, data)
+  return axios.post(`${baseURL}/api/analytics/variantwiseinspections`, data)
 }
 
 export function AnalyticsDefectsApi(data){
-  return axios.post(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/analytics/defects`, data)
+  return axios.post(`${baseURL}/api/analytics/defects`, data)
 }
 
 export function AnalyticsDailyInspectionsApi(data){
-  return axios.post(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/analytics/dailyinspections`, data)
+  return axios.post(`${baseURL}/api/analytics/dailyinspections`, data)
 }
 
 export function ReportsInspectionsApi(data){
-  return axios.post(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/reports/`, data)
+  return axios.post(`${baseURL}/api/reports/`, data)
 }
 
 export function ImageCamApi(cam,id){
-  return `http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/inspectionimages/${cam}/${id}`
+  return `${baseURL}/api/inspectionimages/${cam}/${id}`
 }
 
 export function InspectionResultApi(data){
-  return axios.post(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/inspection/`, data)
+  return axios.post(`${baseURL}/api/inspection/`, data)
 }
 
 export function PastInspectionsApi (){
-  return axios.get(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/inspection/pastinspections/`)
+  return axios.get(`${baseURL}/api/inspection/pastinspections/`)
 }
 
 export function UploadImagesApi(data) {
-  return axios.post(`http://${hostname || ip_address || 'localhost'}:${backend_port || 5000}/api/inspection/uploadimages/`,data);
+  return axios.post(`${baseURL}/api/inspection/uploadimages/`,data);
+}
+
+export function AddBatteryApi(data){
+  return axios.post(`${baseURL}/api/configure/addbattery/`,data)
+}
+
+export function EditBatteryApi(data){
+  return axios.post(`${baseURL}/api/configure/editbattery/`,data)
+}
+
+export function DeleteBatteryApi(data){
+  return axios.post(`${baseURL}/api/configure/deletebattery/`,data)
+}
+
+export function GetBatteriesApi(){
+  return axios.get(`${baseURL}/api/configure/getbatteries/`)
+}
+
+export function GetMasterDataApi(data){
+  return axios.post(`${baseURL}/api/inspection/getmasterdata/`,data)
+}
+
+export function GetMasterListApi(data){
+  return axios.post(`${baseURL}/api/inspection/getmasterlist/`,data)
+}
+
+export function GetShiftsApi(){
+  return axios.get(`${baseURL}/api/configure/getshifts/`)
+}
+
+export function GetUsersApi(){
+  return axios.get(`${baseURL}/api/configure/userslist/`)
+}
+
+export function AddUsersApi(data,token){
+  return axios.post(`${baseURL}/api/configure/adduser/`,data,{
+    headers: {
+      'x-token': token
+    }
+  })
+}
+
+export function EditUsersApi(data,token){
+  return axios.post(`${baseURL}/api/configure/edituser/`,data,{
+    headers: {
+      'x-token': token
+    }
+  })
+}
+
+export function DeleteUsersApi(data,token){
+  return axios.post(`${baseURL}/api/configure/deleteuser/`,data,{
+    headers: {
+      'x-token': token
+    }
+  })
+}
+
+export function EditShiftsApi(data,token){
+  return axios.post(`${baseURL}/api/configure/updateshifts/`,data,{
+    headers: {
+      'x-token': token
+    }
+  })
 }

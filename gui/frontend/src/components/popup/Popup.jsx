@@ -18,14 +18,17 @@ export default function Popup({
   inputData,
   title,
   handleKeyChange,
-  handleKeysChange,
+  customerNames,
+  modelTypes,
+  modelNumbers,
   handleCancel,
   handleClear,
   handleLoad,
   inputErrors,
   data,
   handleChange,
-  handleSubmit
+  handleSubmit,
+  masterData
 }) {
 
   return (
@@ -45,30 +48,15 @@ export default function Popup({
           <div className="popup_main_line"></div>
           <div className="popup_main_body">
             {title === "Load Recipe" ? <div className="popup_main_body_inputs">
-              <Input source="Inspection Software" title="Model Case" type="select" className="popup_main_body_inputs_input" value={inputData?.model_case} placeholder="Select Model Case" onChangeKey="model_case" optionsData ={model_cases} handleKeyChange={handleKeyChange} errorValue={inputErrors?.model_case}/>
-              <Input source="Inspection Software" title="Variant" type="select" className="popup_main_body_inputs_input" value={inputData?.variant} placeholder="Select Variant" onChangeKey="variant" optionsData ={variants} handleKeyChange={handleKeyChange} errorValue={inputErrors?.variant}/>
-              <Input source="Inspection Software" title="Model Number" type="select" className="popup_main_body_inputs_input" value={inputData?.model_number} placeholder="Select a Model Number" onChangeKey="model_number" optionsData ={model_numbers} handleKeyChange={handleKeyChange} errorValue={inputErrors?.model_number}/>
-              <div className="popup_main_body_inputs_input_1">
-                <Input source="Inspection Software" title="CAM-1 : Positive Plate Count" type="number" className="popup_main_body_inputs_input input_1_div" inputClassName="popup_main_body_inputs_input_field" value={inputData.cam_1.positive} 
-                placeholder="Enter the positive plate count" handleKeysChange={handleKeysChange} inputErrors={inputErrors} onChangeKey1="cam_1" onChangeKey2="positive" errorValue={inputErrors.cam_1.positive}/>
-                <Input source="Inspection Software" title="CAM-1 : Separator Plate Count" type="number" className="popup_main_body_inputs_input input_1_div" inputClassName="popup_main_body_inputs_input_field" value={inputData.cam_1.separator} 
-                placeholder="Enter the separator plate count"  handleKeysChange={handleKeysChange} onChangeKey1="cam_1" onChangeKey2="separator" errorValue={inputErrors.cam_1.separator}/>
-              </div>
-              <div className="popup_main_body_inputs_input_1">
-                <Input source="Inspection Software" title="CAM-2 : Positive Plate Count" type="number" className="popup_main_body_inputs_input input_1_div" inputClassName="popup_main_body_inputs_input_field" value={inputData.cam_2.positive} 
-                placeholder="Enter the positive plate count"  handleKeysChange={handleKeysChange} onChangeKey1="cam_2" onChangeKey2="positive" errorValue={inputErrors.cam_2.positive}/>
-                <Input source="Inspection Software" title="CAM-2 : Separator Plate Count" type="number" className="popup_main_body_inputs_input input_1_div" inputClassName="popup_main_body_inputs_input_field" value={inputData.cam_2.separator} 
-                placeholder="Enter the separator plate count"  handleKeysChange={handleKeysChange} onChangeKey1="cam_2" onChangeKey2="separator" errorValue={inputErrors.cam_2.separator}/>
-              </div>
-              <div className="popup_main_body_inputs_input_1">
-                <Input source="Inspection Software" title="CAM-3 : Positive Plate Count" type="number" className="popup_main_body_inputs_input input_1_div" inputClassName="popup_main_body_inputs_input_field" value={inputData.cam_3.positive} 
-                placeholder="Enter the positive plate count"  handleKeysChange={handleKeysChange} onChangeKey1="cam_3" onChangeKey2="positive" errorValue={inputErrors.cam_3.positive}/>
-                <Input source="Inspection Software" title="CAM-3 : Separator Plate Count" type="number" className="popup_main_body_inputs_input input_1_div" inputClassName="popup_main_body_inputs_input_field" value={inputData.cam_3.separator} 
-                placeholder="Enter the separator plate count"  handleKeysChange={handleKeysChange} onChangeKey1="cam_3" onChangeKey2="separator" errorValue={inputErrors.cam_3.separator}/>
-              </div>
+              <Input source="Inspection Software" title="Customer Name" type="select" className="popup_main_body_inputs_input" value={inputData?.customer_name} placeholder="Select Customer Name" onChangeKey="customer_name" optionsData ={customerNames} handleKeyChange={handleKeyChange} errorValue={inputErrors?.customer_name}/>
+              <Input source="Inspection Software" title="Model Type" type="select" className="popup_main_body_inputs_input" value={inputData?.model_type} placeholder="Select Model Type" onChangeKey="model_type" optionsData ={modelTypes} handleKeyChange={handleKeyChange} errorValue={inputErrors?.model_type}/>
+              <Input source="Inspection Software" title="Model Number" type="select" className="popup_main_body_inputs_input" value={inputData?.model_number} placeholder="Select a Model Number" onChangeKey="model_number" optionsData ={modelNumbers} handleKeyChange={handleKeyChange} errorValue={inputErrors?.model_number}/>
+              <Input source="Inspection Software" title="CAM-1" type="text" allowFunc={false} className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={masterData?.cam_1_sandwich_count || ''} />
+              <Input source="Inspection Software" title="CAM-2" type="text" allowFunc={false} className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={masterData?.cam_2_sandwich_count || ''} />
+              <Input source="Inspection Software" title="CAM-3" type="text" allowFunc={false} className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={masterData?.cam_3_sandwich_count || ''} />
             </div> : title === "Data Collection Mode" ? <div className="popup_main_body_inputs">
-              <Input source="Inspection Software" title="Variant" type="select" className="popup_main_body_inputs_input" value={inputData?.variant} placeholder="Select Variant" onChangeKey="variant" optionsData ={variants} handleKeyChange={handleKeyChange} errorValue={inputErrors?.variant}/>
-              <Input source="Inspection Software" title="Model Number" type="select" className="popup_main_body_inputs_input" value={inputData?.model_number} placeholder="Select a Model Number" onChangeKey="model_number" optionsData ={model_numbers} handleKeyChange={handleKeyChange} errorValue={inputErrors?.model_number}/>
+              <Input source="Inspection Software" allowFunc={true}  title="Customer Name" type="text" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={inputData?.customer_name} placeholder="Enter Customer Name" onChangeKey="customer_name" handleKeyChange={handleKeyChange} errorValue={inputErrors?.customer_name}/>
+              <Input source="Inspection Software" allowFunc={true}  title="Model Number" type="text" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={inputData?.model_number} placeholder="Enter Model Number" onChangeKey="model_number"  handleKeyChange={handleKeyChange} errorValue={inputErrors?.model_number}/>
               </div>
             : title === "Edit Shift Timings" ? <div className="popup_main_body_inputs" style={{alignItems:'center',gap:'24px',padding:"12px 16px"}}>
               {data?.map((item,index) => (<div className="popup_main_body_shift" key={index}>
@@ -106,10 +94,17 @@ export default function Popup({
                     )}
                   </div>
                  )))
-              }
+              } 
+              </div> : (title === "Add Battery" || title === "Edit Battery") ? <div className="popup_main_body_inputs">
+                <Input source="Configuration Dashboard" title="Customer Name" allowFunc={true}  type="text" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={data?.customer_name} placeholder="Enter Customer Name" onChangeKey="customer_name" handleKeyChange={handleChange} errorValue={inputErrors?.customer_name}/>
+                <Input source="Configuration Dashboard" title="Model Type"   type="select" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" optionsData={model_cases} value={data?.model_type} placeholder="Enter Model Type" onChangeKey="model_type" handleKeyChange={handleChange} errorValue={inputErrors?.model_type}/>
+                <Input source="Configuration Dashboard" title="Model Number" allowFunc={true}  type="text" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={data?.model_number} placeholder="Enter Model Number" onChangeKey="model_number" handleKeyChange={handleChange} errorValue={inputErrors?.model_number}/>
+                <Input source="Configuration Dashboard" title="CAM - 1" allowFunc={true}  type="number" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={data?.cam_1_sandwich_count} placeholder="Enter Camera - 1 Sandwich Count" onChangeKey="cam_1_sandwich_count" handleKeyChange={handleChange} errorValue={inputErrors?.cam_1_sandwich_count}/>
+                <Input source="Configuration Dashboard" title="CAM - 2" allowFunc={true}  type="number" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={data?.cam_2_sandwich_count} placeholder="Enter Camera - 2 Sandwich Count" onChangeKey="cam_2_sandwich_count" handleKeyChange={handleChange} errorValue={inputErrors?.cam_2_sandwich_count}/>
+                <Input source="Configuration Dashboard" title="CAM - 3" allowFunc={true}  type="number" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={data?.cam_3_sandwich_count} placeholder="Enter Camera - 3 Sandwich Count" onChangeKey="cam_3_sandwich_count" handleKeyChange={handleChange} errorValue={inputErrors?.cam_3_sandwich_count}/>
               </div> : title === "Delete User" ?
-              <p>Are you sure want to delete this user - {data?.mail}</p> : title === "Disable Data Collection Mode" ?
-              <p>Are you sure want to Disable / OFF the Data Collection Mode</p> : <></>}
+              <p>Are you sure want to delete this user - {data?.email}</p> : title === "Disable Data Collection Mode" ?
+              <p>Are you sure want to Disable / OFF the Data Collection Mode</p> : title === "Delete Battery" ? <p>Are you sure want to delete this battery - {data?.customer_name} - {data?.model_type} - {data?.model_number}</p> : <></>}
           </div>
           <div className="popup_main_body_buttons" style={{justifyContent: (title!="Load Recipe" && title != "Data Collection Mode") ? "flex-end" : "space-between"}}>
             {(title === "Load Recipe" || title === "Data Collection Mode") ?

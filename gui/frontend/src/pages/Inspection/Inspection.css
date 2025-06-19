@@ -145,14 +145,14 @@
 .inspection_main_analytics_data{
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
     width: 100%;
 }
 
 .inspection_main_analytics_data_item{
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 2px;
     width: 100%;
 }
 

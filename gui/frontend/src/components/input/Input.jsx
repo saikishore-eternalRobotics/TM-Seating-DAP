@@ -1,6 +1,7 @@
 import { Select } from "antd";
 
-export default function Input({source, type,onChangeKey1, onChangeKey2, inputClassName,title, className, value, placeholder, onChangeKey, optionsData , errorValue,handleKeyChange,handleKeysChange}) {
+export default function Input({source, type, inputClassName,title,allowFunc, className, value, placeholder, onChangeKey, optionsData , errorValue,handleKeyChange}) {
+  
   return (
     <div className={className}>
         <p>{title}</p>
@@ -14,25 +15,31 @@ export default function Input({source, type,onChangeKey1, onChangeKey2, inputCla
             onChange={(value) => handleKeyChange(onChangeKey, value)}
             options={optionsData?.map((item, index) => ({
             key: index,
-            value: item?.value,
-            label: item?.label,
+            value: typeof item === "object" ? item.value : item,
+            label: typeof item === "object" ? item.label : item,
             }))}
-        /> : type === "number" ?
-        <input
-            type="number"
+        /> : type === "text" ? 
+        (allowFunc ? <input
+            type={type}
+            placeholder={placeholder}
+            value={value || ''}
+            className={inputClassName}
+            onChange={(e) => {handleKeyChange(onChangeKey, e.target.value)}}
+        /> : <input
+            type={type}
+            placeholder={placeholder}
+            value={value || ''}
+            className={inputClassName}
+            readOnly
+        />) : <input
+            type={type}
             min="0"
             step="1"
             placeholder={placeholder}
-            value={value}
+            value={value || ''}
             className={inputClassName}
-            onChange={(e) => {
-                const value = e.target.value;
-                // Allow empty or only digits (no decimal)
-                if (/^\d*$/.test(value)) {
-                handleKeysChange(onChangeKey1, onChangeKey2, e.target.value)
-                }
-            }}
-        /> : null}
+            onChange={(e) => {handleKeyChange(onChangeKey, e.target.value)}}
+        />}
         {errorValue && (
             <p className="popup_main_error_text">*{errorValue}</p>
         )}

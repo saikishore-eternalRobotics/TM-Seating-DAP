@@ -4,6 +4,7 @@ import { DatePicker } from 'antd';
 import dayjs from 'dayjs';
 import { RefreshSvg, LeftArrowSvg, RightArrowSvg, BackArrowSvg } from '../svgicons/SvgIcons.jsx';
 import { minMaxDate } from '../../utils/utilsFunctions.jsx';
+import { useEffect } from 'react';
 
 
 export default function Card({ title, value, parentClassName, childClassName, childClassName2 }) {
@@ -102,7 +103,6 @@ export function BoxText({value,describe,maxValue,parentClassName,childClassName}
 }
 
 export function Pagination({handlePageChange,page,handleGoToNumberChange,goToNumber,handlePageChangeOnGoToNumberChange,data}){
-  console.log(page);
   
   return (
     <div className='pagination_main'>

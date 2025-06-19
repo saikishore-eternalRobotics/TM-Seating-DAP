@@ -6,6 +6,8 @@ const router = express.Router();
 router.post('/', inspectionController.insertInspections);
 router.get('/pastinspections', inspectionController.getPastInspections);
 router.post('/uploadimages', inspectionController.uploadImages);
+router.post('/getmasterdata', inspectionController.getMasterData);
+router.post('/getmasterlist', inspectionController.getMasterList);
 
 
 module.exports = router;

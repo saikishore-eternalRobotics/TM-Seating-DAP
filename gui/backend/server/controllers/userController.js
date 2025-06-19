@@ -7,12 +7,12 @@ require('dotenv').config();
 
 const registerUser = asyncHandler(async (req, res,next) => {
     try {
-       const { name, role, mail, password} = req?.body;
+       const { name, role, mail, password, user} = req?.body;
 
         const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
         const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
 
-        if (!name || !role || !mail || !password) {
+        if (!name || !role || !mail || !password || !user) {
             return res?.json('Please add all fields');
         } else if (!emailRegex.test(mail)){
             return res?.json('Please enter a valid email address');
@@ -28,7 +28,7 @@ const registerUser = asyncHandler(async (req, res,next) => {
         const salt = await bcrypt?.genSalt(10);
         const hashedPassword = await bcrypt?.hash(password, salt);
 
-        const data = await userService?.saveUserData(name, role, mail, hashedPassword);
+        const data = await userService?.saveUserData(name, role, mail, hashedPassword, user);
         
 
         if (data?.affectedRows) {
@@ -59,13 +59,13 @@ const registerUser = asyncHandler(async (req, res,next) => {
         }
 
         const accessToken = jwt.sign(
-            {email},
+            {email,role:userExists[0]?.access,name:userExists[0]?.username},
             process.env.ACCESS_TOKEN_SECRET,
             { expiresIn: '15m' }
         );
 
         const refreshToken = jwt.sign(
-            {email},
+            {email,role:userExists[0]?.access,name:userExists[0]?.username},
             process.env.REFRESH_TOKEN_SECRET,
             { expiresIn: '7d' }
         );
@@ -129,8 +129,8 @@ const refreshToken = asyncHandler(async (req,res,next)=>{
        return
       }
 
-      const newAccessToken = jwt.sign({ email: user?.email }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '15m' });
-      const newRefreshToken = jwt.sign({ email: user?.email }, process.env.REFRESH_TOKEN_SECRET, { expiresIn: '7d' });
+      const newAccessToken = jwt.sign({ email: user?.email, role: user?.role, name: user?.name }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '15m' });
+      const newRefreshToken = jwt.sign({ email: user?.email, role: user?.role,name: user?.name }, process.env.REFRESH_TOKEN_SECRET, { expiresIn: '7d' });
       const newExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); 
 
       const result = await userService?.updateToken(refreshToken,newRefreshToken,newExpiry)

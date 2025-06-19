@@ -2,7 +2,7 @@ const path = require('path');
 require('dotenv').config();
 const { createLogger, transports, format } = require('winston');
 
-const logFilePath = path.resolve(__dirname, process.env.LOGS_PATH || '../../../logs/app.log');
+const logFilePath = path.resolve(__dirname, process.env.LOGS_PATH || '../../../log/app.log');
 
 const logger = createLogger({
   level: 'info',

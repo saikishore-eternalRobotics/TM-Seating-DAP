@@ -27,7 +27,7 @@ const isToday = (date) => {
   return currentDate === date;
 }
 
-const BACKUP_DIR = path?.join(__dirname, process.env.BACKUP_FOLDER);
+const BACKUP_DIR = path?.join(__dirname, process.env.BACKUP_FOLDER || '../../../backups');
 
 if (!fs.existsSync(BACKUP_DIR)) {
   fs.mkdirSync(BACKUP_DIR);
@@ -49,9 +49,7 @@ async function backupDatabase() {
       logger.info(`Database backup already exists for ${date}, skipping backup.`);
       return;
     }
-    if (!fs.existsSync(BACKUP_DIR)) {
-      fs.mkdirSync(BACKUP_DIR);
-    }
+
     const DB_NAME = process.env.DATABASE_NAME;
     const DB_USER = process.env.DATABASE_USER;
     const DB_PASSWORD = process.env.DATABASE_PASSWORD;

@@ -4,34 +4,6 @@ const configureService = require('../services/configureService.js')
 const fs = require('fs');
 const path = require('path');
 
-const getShiftFromDateTime = (date,shifts) => {
-    const inspection = new Date(date);
-    const inspectionMinutes = inspection.getHours() * 60 + inspection.getMinutes();
-console.log(inspectionMinutes);
-
-    for (const shift of shifts) {
-        const [fromH, fromM] = shift.from_time.split(':').map(Number);
-        const [toH, toM] = shift.to_time.split(':').map(Number);
-
-        const fromMinutes = fromH * 60 + fromM;
-        const toMinutes = toH * 60 + toM;
-        console.log(fromMinutes,toMinutes);
-        
-
-        if (fromMinutes < toMinutes) {
-            if (inspectionMinutes >= fromMinutes && inspectionMinutes < toMinutes) {
-                return shift.shift;
-            }
-        } else {
-            if (inspectionMinutes >= fromMinutes || inspectionMinutes < toMinutes) {
-                return shift.shift;
-            }
-        }
-    }
-
-    return null; 
-}
-
 const getPastInspections = asyncHandler(async (req, res,next) => {
     try {
         const [pastData, pastSummary, lastInspectionTime] = await Promise.all([
@@ -54,29 +26,7 @@ const getPastInspections = asyncHandler(async (req, res,next) => {
 const insertInspections = asyncHandler(async (req, res,next) => {
     try {
         const inputs = req?.body
-        const {inspection_date} = inputs;
-        const shiftdetails = await configureService.getShiftsData();
-        const shift = getShiftFromDateTime(inspection_date,shiftdetails);
-        const finalInputs = [
-            inputs?.inspection_id,
-            inputs?.modelCase,
-            inputs?.variant,
-            inputs?.modelNumber,
-            shift,
-            inspection_date,
-            inputs?.overall_result ? 'OK' : 'NG',
-            JSON.stringify({
-                marking_point: inputs?.marking_point,
-                camera_1: inputs?.camera_1,
-                camera_2: inputs?.camera_2,
-                camera_3: inputs?.camera_3
-            }),
-            inputs?.user,
-            inputs?.dataCollection
-        ]
-        console.log(finalInputs);
-        
-        const result = await inspectionService.insertInspectionsData(finalInputs);
+        const result = await inspectionService.insertInspectionsData(inputs);
         return res?.json(result);
     } catch (error) {
         next([error?.message,error?.stack])
@@ -85,11 +35,11 @@ const insertInspections = asyncHandler(async (req, res,next) => {
 
 const uploadImages = asyncHandler(async (req, res) => {
   try {
-    const { inspection_id, images } = req.body;
+    const { inspection_id, images, model_number } = req.body;
     const { camera1, camera2, camera3 } = images;
 
     
-    const baseDir = process.env.IMAGE_INSPECTION_DIR;
+    const baseDir = process.env.IMAGE_INSPECTION_DIR || '../../../inspected_img';
     console.log(baseDir);
 
     const saveImage = (base64, camera) => {
@@ -99,7 +49,7 @@ const uploadImages = asyncHandler(async (req, res) => {
         fs.mkdirSync(dir, { recursive: true });
       }
 
-      const filePath = path.join(dir, `${inspection_id}.jpg`);
+      const filePath = path.join(dir, `${model_number}_${inspection_id}.jpg`);
       const base64Data = base64.replace(/^data:image\/\w+;base64,/, '');
 
       fs.writeFileSync(filePath, base64Data, { encoding: 'base64' });
@@ -116,8 +66,36 @@ const uploadImages = asyncHandler(async (req, res) => {
   }
 });
 
+const getMasterData = asyncHandler(async (req, res,next) => {
+    try {
+      const {customer,model,model_number} = req?.body;
+      const data = await inspectionService.getMasterData({customer,model,model_number});
+      console.log(data,"master data");
+      
+      return res?.json(data);
+    } catch (error) {
+      next([error?.message, error?.stack])
+    }
+});
+
+const getMasterList = asyncHandler(async (req, res,next) => {
+    try {
+      const {customer,model,model_number} = req?.body || {}
+      console.log(customer,model,model_number);
+      
+      const data = await inspectionService.getMasterList({customer,model,model_number});
+      console.log(data,"master list");
+      
+      return res?.json(data);
+    } catch (error) {
+      next([error?.message, error?.stack])
+    }
+});
+
 module.exports = {
     getPastInspections,
     insertInspections,
-    uploadImages
+    uploadImages,
+    getMasterData,
+    getMasterList
 };

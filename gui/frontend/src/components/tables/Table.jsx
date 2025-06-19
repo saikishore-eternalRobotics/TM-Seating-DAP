@@ -36,8 +36,8 @@ export default function Table({page,headers,data,title,handleChangeDataPopup,loa
                     title === "Users" ? <tr key={index}>
                         <td>{index+1}</td>
                         <td>{item?.username}</td>
-                        <td>{item?.mail}</td>
-                        <td>{item?.role}</td>
+                        <td>{item?.email}</td>
+                        <td>{item?.access}</td>
                         <td>
                             <div className='table_actions'>
                                 <div className='table_actions_icon edit' onClick={()=>handleChangeDataPopup('Edit User',item)}>
@@ -50,15 +50,18 @@ export default function Table({page,headers,data,title,handleChangeDataPopup,loa
                         </td>
                     </tr> : title === "Models" ? <tr key={index}>
                         <td>{index+1}</td>
-                        <td>{item?.model_case}</td>
-                        <td>{item?.variant}</td>
+                        <td>{item?.customer_name}</td>
+                        <td>{item?.model_type}</td>
                         <td>{item?.model_number}</td>
+                        <td>{item?.cam_1_sandwich_count}</td>
+                        <td>{item?.cam_2_sandwich_count}</td>
+                        <td>{item?.cam_3_sandwich_count}</td>
                         <td>
                             <div className='table_actions'>
-                                <div className='table_actions_icon edit' onClick={()=>handleChangeDataPopup('Edit Model',item)}>
+                                <div className='table_actions_icon edit' onClick={()=>handleChangeDataPopup('Edit Battery',item)}>
                                     <EditSvg />
                                 </div>
-                                <div className='table_actions_icon delete' onClick={()=>handleChangeDataPopup('Delete Model',item)}>
+                                <div className='table_actions_icon delete' onClick={()=>handleChangeDataPopup('Delete Battery',item)}>
                                     <DeleteSvg/>
                                 </div>
                             </div>

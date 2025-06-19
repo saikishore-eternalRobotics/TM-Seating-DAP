@@ -35,7 +35,7 @@ export const model_cases = [
 ];
 
 export const data_headers = [
-  "Variant",
+  "Customer",
   "Model Number",
   "Status",
   "Time",
@@ -320,22 +320,22 @@ export const variant_summary_chart_footer_legends = [
 export const shifts_timings = [
   {
     title: "Shift A Timings",
-    fromTime : "06:30",
-    toTime: "14:30",
+    fromTime : "",
+    toTime: "",
     id:1,
     label:"Shift - A"
   },
   {
     title: "Shift B Timings",
-    fromTime : "14:30",
-    toTime: "22:30",
+    fromTime : "",
+    toTime: "",
     id:2,
     label:"Shift - B"
   },
   {
     title: "Shift C Timings",
-    fromTime : "22:30",
-    toTime: "06:30",
+    fromTime : "",
+    toTime: "",
     id:3,
     label:"Shift - C"
   }
@@ -352,35 +352,41 @@ export const users_headers = [
 export const users_data = [
   {
     "username": "operator",
-    "mail": "operator@vguard.com",
-    "role":"Super Admin"
+    "email": "operator@vguard.com",
+    "access":"Super Admin"
   }
 ]
 
 export const models_headers = [
   "ID",
-  "Model Case",
-  "Variant",
+  "Customer Name",
+  "Model Type",
   "Model Number",
+  "CAM - 1",
+  "CAM - 2",
+  "CAM - 3",
   "Actions"
 ]
 
 export const models_data = [
   {
-    "model_case": "IT 500",
-    "variant": "FE-CV",
-    "model_number": "N150 Jumbo"
+    "customer_name": "MSIL",
+    "model_type":"IT 500",
+    "model_number": "XYZ123",
+    "cam_1_sandwich_count": 10,
+    "cam_2_sandwich_count": 10,
+    "cam_3_sandwich_count": 10
   }
 ]
 
 export const dashboard_popup_buttons_data = [
   {
-    title: {"Add User" :"Cancel", "Edit User":"Cancel","Delete Model":"Cancel","Edit Shift Timings":"Cancel","Add Model":"Cancel","Delete User":"Cancel","Edit Model":"Cancel", "Disable Data Collection Mode":"Cancel"},
-    className: {"Add User" :"popup_main_body_button dashboard_cancel_button", "Edit User":"popup_main_body_button dashboard_cancel_button","Delete Model":"popup_main_body_button delete_cancel_button","Edit Shift Timings":"popup_main_body_button dashboard_cancel_button","Add Model":"popup_main_body_button dashboard_cancel_button","Delete User":"popup_main_body_button delete_cancel_button","Edit Model":"popup_main_body_button dashboard_cancel_button","Disable Data Collection Mode":"popup_main_body_button delete_cancel_button"}
+    title: {"Add User" :"Cancel", "Edit User":"Cancel","Delete Battery":"Cancel","Edit Shift Timings":"Cancel","Add Battery":"Cancel","Delete User":"Cancel","Edit Battery":"Cancel", "Disable Data Collection Mode":"Cancel"},
+    className: {"Add User" :"popup_main_body_button dashboard_cancel_button", "Edit User":"popup_main_body_button dashboard_cancel_button","Delete Battery":"popup_main_body_button delete_cancel_button","Edit Shift Timings":"popup_main_body_button dashboard_cancel_button","Add Battery":"popup_main_body_button dashboard_cancel_button","Delete User":"popup_main_body_button delete_cancel_button","Edit Battery":"popup_main_body_button dashboard_cancel_button","Disable Data Collection Mode":"popup_main_body_button delete_cancel_button"}
   },
   {
-    title: {"Add User" :"Save Changes", "Edit User":"Save Changes","Delete Model":"Delete Model","Edit Shift Timings":"Save Changes","Add Model":"Add Model","Delete User":"Delete Model","Edit Model":"Save Changes","Disable Data Collection Mode":"OK"},
-    className: {"Add User" :"popup_main_body_button dashboard_ok_button", "Edit User":"popup_main_body_button dashboard_ok_button","Delete Model":"popup_main_body_button delete_ok_button","Edit Shift Timings":"popup_main_body_button dashboard_ok_button","Add Model":"popup_main_body_button dashboard_ok_button","Delete User":"popup_main_body_button delete_ok_button","Edit Model":"popup_main_body_button dashboard_ok_button","Disable Data Collection Mode":"popup_main_body_button delete_ok_button"}
+    title: {"Add User" :"Save Changes", "Edit User":"Save Changes","Delete Battery":"Delete Battery","Edit Shift Timings":"Save Changes","Add Battery":"Add Battery","Delete User":"Delete User","Edit Battery":"Save Changes","Disable Data Collection Mode":"OK"},
+    className: {"Add User" :"popup_main_body_button dashboard_ok_button", "Edit User":"popup_main_body_button dashboard_ok_button","Delete Battery":"popup_main_body_button delete_ok_button","Edit Shift Timings":"popup_main_body_button dashboard_ok_button","Add Battery":"popup_main_body_button dashboard_ok_button","Delete User":"popup_main_body_button delete_ok_button","Edit Battery":"popup_main_body_button dashboard_ok_button","Disable Data Collection Mode":"popup_main_body_button delete_ok_button"}
   }
 ]
 
@@ -399,7 +405,7 @@ export const user_fields = [
     placeholder: "Enter Email ID",
     className: "popup_mani_body_inputs_input",
     inputClassName: "popup_main_body_inputs_input_field",
-    key:"mail"
+    key:"email"
   },
   {
     name: "Password",
@@ -415,7 +421,7 @@ export const user_fields = [
     placeholder: "Search or enter any User Role",
     className: "popup_mani_body_inputs_input",
     inputClassName: "popup_main_body_inputs_input_field",
-    key:"role"
+    key:"access"
   }
 ]
 

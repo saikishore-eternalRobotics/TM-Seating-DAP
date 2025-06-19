@@ -1,5 +1,5 @@
 import './Configure.css'
-import { useMemo } from 'react';
+import { use, useEffect, useMemo } from 'react';
 import {PageHeaders,BoxHeader, Pagination} from '../../components/cards/Card.jsx';
 import { CommonButton, SearchButton } from '../../components/buttons/Button.jsx';
 import { EditSvg, AddSvg} from '../../components/svgicons/SvgIcons.jsx';
@@ -8,8 +8,16 @@ import Table from '../../components/tables/Table.jsx';
 import { useState } from 'react';
 import Popup from '../../components/popup/Popup.jsx';
 import { message } from 'antd';
+import { AddBatteryApi, EditBatteryApi, DeleteBatteryApi, GetBatteriesApi, GetShiftsApi, GetUsersApi, AddUsersApi,EditUsersApi,DeleteUsersApi,EditShiftsApi } from '../../services/inspectionService.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { useNavigate } from 'react-router-dom';
+import useRefreshToken from '../../hooks/useRefreshtoken.js';
 
 export default function Configure() {
+
+  const user = useAuth();  
+  const refreshToken = useRefreshToken();  
+  const navigate = useNavigate();
   const [usersPage,setUsersPage] = useState(0)
    const handleUsersPageChange = (direction) =>{
       if (direction === 'prev') {
@@ -56,10 +64,20 @@ export default function Configure() {
 
     const [dataPopUp,setDataPopUp] = useState(false)
     const [popupTitle,setPopupTitle] = useState('')
+    
+    const [tableUsersData,setTableUsersData] = useState([])
+    const [usersData,setUsersData] = useState(user_fields)
     const [deleteUserData,setDeleteUserData] = useState({})
+
+    const [tableBatteriesData,setTableBatteriesData] = useState([])
+    const [batteriesData,setBatteriesData] = useState({})
+
+    const [inputErrors, setInputErrors] = useState({});
+
     const handleChangeDataPopup = (title,item) =>{
       setPopupTitle(title)
       setDataPopUp(true)
+      console.log(item);
       if (item) {
         if(title === "Edit User"){
           const updatedFields = user_fields.map((field) => {
@@ -73,26 +91,23 @@ export default function Configure() {
           });
           updatedFields.push({
             key: "oldMail",
-            value: item.mail || "",
+            value: item.email || "",
           });
           setUsersData(updatedFields);
         }
         else if(title === "Delete User"){
             setDeleteUserData(item)
+        }else if(title === "Edit Battery"){
+          const updatedFields = {...item,"old_customer_name":item?.customer_name,"old_model_number":item?.model_number,"old_model_type":item?.model_type,"old_cam_1_sandwich_count":item?.cam_1_sandwich_count,"old_cam_2_sandwich_count":item?.cam_2_sandwich_count,"old_cam_3_sandwich_count":item?.cam_3_sandwich_count}
+          setBatteriesData(updatedFields);
         }
-        else if(title === "Add User"){
-          setUsersData(user_fields.map((field) => ({ ...field, value: (field?.type === "select" ? null : "") })));
-        }
+        else if(title === "Delete Battery"){
+          setBatteriesData(item)
+        } 
       } 
     }
 
-
-    const handleDeleteUser = () => {
-      message.success("User deleted successfully");
-      setDataPopUp(false)
-    }
-
-    const [shiftData,setShiftData] = useState(shifts_timings)
+    const [shiftData,setShiftData] = useState([])
     const [updatedShiftData,setUpdatedShiftData] = useState(shifts_timings)
     const handleShiftTimeChange = (id, field, value) => {
       setUpdatedShiftData((prev) =>
@@ -102,28 +117,74 @@ export default function Configure() {
       );
     };
 
-    const handleShiftSubmit = () => {
+    
+    useEffect(() => {
+      const fetchConfigureData = async () => {
+        try {
+          const shiftsdata = await GetShiftsApi();
+          setShiftData(shiftsdata?.data);
+          const usersdata = await GetUsersApi();
+          setTableUsersData(usersdata?.data);
+          const batteriesdata = await GetBatteriesApi();
+          setTableBatteriesData(batteriesdata?.data);
+          console.log(shiftsdata?.data,usersdata?.data,batteriesdata?.data);
+          
+        } catch (error) {
+          console.error('Error fetching configure data:', error);
+        }
+      }
+      fetchConfigureData()
+    }, []);
+
+    const handleShiftSubmit = async() => {
       const hasValidTime = updatedShiftData.some(
         (shift) => shift.fromTime.trim() !== "" || shift.toTime.trim() !== ""
       );
-
       if (!hasValidTime) {
         message.error("Please enter at least one valid time.");
         return;
       }
-
-      setShiftData(updatedShiftData);
-      setDataPopUp(false);
+      console.log(updatedShiftData);
+      
+       try{
+          const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
+          if(!token){
+            navigate('/login');
+            return
+          }
+          const result = await EditShiftsApi(updatedShiftData,token);
+          if(result?.data === "Token Expired"){
+            const { accessToken } = await refreshToken();
+            if (accessToken) {
+                await handleShiftSubmit(); 
+            } else {
+                navigate('/login');
+                return
+            }
+          }
+          else if (result?.data === 'no token present' || result?.data === "Access Denied") {
+            navigate('/login');
+            return
+          }
+          else if(result?.data === "Updating Shifts successful"){
+            message.success("Shifts updated successfully");
+            setShiftData(updatedShiftData);
+            setDataPopUp(false);
+          }else{
+            message.error(result?.data);
+          }
+          console.log(result?.data);
+        }catch(error){
+          console.log(error);
+        } 
     };
 
     
     const handleShiftCancel = () => {
       setDataPopUp(false)
+      setUpdatedShiftData(shifts_timings)
     }
 
-    const [tableUsersData,setTableUsersData] = useState(users_data)
-    const [usersData,setUsersData] = useState(user_fields)
-    const [inputErrors, setInputErrors] = useState({});
     const handleUserInputChange = (key, value) => {
       setUsersData((prev) =>
         prev.map((field) =>
@@ -139,9 +200,11 @@ export default function Configure() {
 
     const handleUserCancel = () => {
       setDataPopUp(false)
+      setUsersData(user_fields)
+      setInputErrors({})
     }
 
-    const handleUserSubmit = () => {      
+    const handleUserSubmit = async() => {      
       const errors = {};
       usersData.forEach((field) => {
         if (!field?.value || field?.value?.trim() === "") {
@@ -150,26 +213,174 @@ export default function Configure() {
       });
       setInputErrors(errors);
       if(Object.keys(errors).length === 0){
-        setDataPopUp(false)
+        let userPayload = usersData.reduce((acc, field) => {
+          acc[field.key] = field.value;
+          return acc;
+        }, {});
+
+        if (userPayload.password) {
+          userPayload.password = btoa(userPayload.password);
+        }
+
+        userPayload = {
+          ...userPayload,
+          user: user?.user?.username
+        };
+        console.log(userPayload);
+        try{
+          const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
+          if(!token){
+            navigate('/login');
+            return
+          }
+          const result = await AddUsersApi(userPayload,token);
+          if(result?.data === "Token Expired"){
+            const { accessToken } = await refreshToken();
+            if (accessToken) {
+                await handleUserSubmit(); 
+            } else {
+                navigate('/login');
+                return
+            }
+          }
+          else if (result?.data === 'no token present' || result?.data === 'User logged out' || result?.data === "Access Denied") {
+            navigate('/login');
+            return
+          }
+          else if(result.data === "User already exists"){
+            message.error("User that you want to create already exists");
+          }else if(result.data === "User Registered"){
+            message.success("User created successfully");
+            const usersdata = [...tableUsersData,userPayload]
+            setTableUsersData(usersdata)
+            setUsersData(user_fields)
+            setInputErrors({})
+          }else{
+            message.error(result?.data);
+          }
+          console.log(result?.data);
+        }catch(error){
+          console.log(error);
+        } 
+      }
+      else{
+        return
       }
     }
     
-    const handleUserEditSubmit = () => {
-      const allEmpty = usersData.every((field) => {
-        if (field.key === "oldMail") return true;
-        return !field.value || field.value.trim() === "";
+    const handleUserEditSubmit = async() => {
+      const errors = {};
+      usersData.forEach((field) => {
+        if (!field?.value || field?.value?.trim() === "") {
+          errors[field.key] = `${field.name} is required`;
+        }
       });
+      setInputErrors(errors);
+      if(Object.keys(errors).length === 0){
+        let userPayload = usersData.reduce((acc, field) => {
+          acc[field.key] = field.value;
+          return acc;
+        }, {});
 
-      if (allEmpty) {
-        message.error("Please fill in at least one field.");
-        return;
-      }
-      else{
-        setDataPopUp(false)
+        if (userPayload.password) {
+          userPayload.password = btoa(userPayload.password);
+        }
+
+        userPayload = {
+          ...userPayload,
+          user: user?.user?.username
+        };
+        console.log(userPayload);
+        try{
+          const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
+          if(!token){
+            navigate('/login');
+            return
+          }
+          const result = await EditUsersApi(userPayload,token);
+          if(result?.data === "Token Expired"){
+            const { accessToken } = await refreshToken();
+            if (accessToken) {
+                await handleUserEditSubmit(); 
+            } else {
+                navigate('/login');
+                return
+            }
+          }
+          else if (result?.data === 'no token present' || result?.data === "Access Denied") {
+            navigate('/login');
+            return
+          }
+          else if(result.data === "User already exists"){
+            message.error("User that you edited already exists");
+          }else if(result.data === "User not found"){
+            message.error("User not found");
+          }else if(result.data === "User Details have been changed successfully"){
+            message.success(result?.data);
+            const userdata = await GetUsersApi();
+            setTableUsersData(userdata?.data)
+            setUsersData(user_fields)
+            setInputErrors({})
+            setDataPopUp(false)
+          }else{
+            message.error(result?.data);
+          }
+          console.log(result?.data);
+        }catch(error){
+          console.log(error);
+        } 
       }
     }
 
-    console.log(usersData);
+    const handleDeleteUser = async() => {
+
+      console.log(deleteUserData.email,user?.user?.email);
+      
+      if(deleteUserData.email === user?.user?.email){
+        message.error("You cannot delete your own account");
+        return
+      }
+      try{
+        const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
+        console.log(token);
+        
+        if(!token){
+          navigate('/login');
+          return
+        }
+        const result = await DeleteUsersApi({email:deleteUserData.email},token);
+        if(result?.data === "Token Expired"){
+          const { accessToken } = await refreshToken();
+          if (accessToken) {
+              await handleDeleteUser(); 
+          } else {
+              navigate('/login');
+              return
+          }
+        }
+        else if (result?.data === 'no token present' || result?.data === "Access Denied") {
+          navigate('/login');
+          return
+        }
+        else if (result?.data === "User not found"){
+          message.error("User not found");
+        }
+        else if(result?.data === "User Deleted"){
+          message.success("User deleted successfully");
+          const userdata = await GetUsersApi();
+          setTableUsersData(userdata?.data)
+          setUsersData(user_fields)
+          setInputErrors({})
+          setDataPopUp(false)
+        }else{
+          message.error(result?.data);
+        }
+        console.log(result?.data);
+        
+      }catch(error){
+        console.log(error);
+      }
+    }
 
     const [usersSearchValue,setUsersSearchValue] = useState('')
     const handleUsersSearchChange = (value) => {
@@ -183,7 +394,179 @@ export default function Configure() {
         item.mail?.toString().toLowerCase().includes(usersSearchValue.toLowerCase())
       );
     }, [usersSearchValue, tableUsersData]);
+
+
+    const handleBatteriesCancel = () => {
+      setDataPopUp(false)
+      setBatteriesData({})
+      if(popupTitle === "Edit Battery" || popupTitle === "Add Battery"){
+        setInputErrors({})
+      }
+    }
+
+    const handleBatteriesInputChange = (key, value) => {
+      setBatteriesData((prev) => ({
+        ...prev,
+        [key]: value,
+      }));
+
+      setInputErrors((prev) => ({
+        ...prev,
+        [key]: "",
+      }));
+    };
+
+  const toNumber = (val) => (typeof val === 'string' && !isNaN(val) ? Number(val) : val);
     
+  const handleBatteriesSubmit = async() => {
+    const errors = {};
+    const requiredFields = {
+      customer_name: "Customer Name",
+      model_number: "Model Number",
+      model_type: "Model Type",
+      cam_1_sandwich_count: "Cam 1 Sandwich Count",
+      cam_2_sandwich_count: "Cam 2 Sandwich Count",
+      cam_3_sandwich_count: "Cam 3 Sandwich Count"
+    };
+
+    for (const key in requiredFields) {
+      const value = batteriesData[key];
+      if (!value) {
+        errors[key] = `${requiredFields[key]} is required`;
+      }
+    }
+
+    setInputErrors(errors);
+
+    if (Object.keys(errors).length === 0) {
+      try{
+        const {
+          cam_1_sandwich_count,
+          cam_2_sandwich_count,
+          cam_3_sandwich_count,
+          ...rest
+        } = batteriesData;
+        const finalData = {
+          ...rest,
+          cam_1_sandwich_count: toNumber(cam_1_sandwich_count),
+          cam_2_sandwich_count: toNumber(cam_2_sandwich_count),
+          cam_3_sandwich_count: toNumber(cam_3_sandwich_count),
+          user: user?.user?.username
+        };
+        console.log(finalData);
+        const result = await AddBatteryApi(finalData);
+        if(result?.data === "Battery already exists") return message.error(result?.data);
+        message.success(result?.data)
+        setTableBatteriesData(prev => [...prev, batteriesData]);
+        setDataPopUp(false);
+        setBatteriesData({})
+        setInputErrors({})
+      }catch(error){
+        console.log(error);
+        message.error("Error creating battery");
+      }
+    }
+    else{
+      return
+    }
+  };
+
+    const handleBatteriesEditSubmit = async() => {
+      const errors = {};
+      const requiredFields = {
+        customer_name: "Customer Name",
+        model_number: "Model Number",
+        model_type: "Model Type",
+        cam_1_sandwich_count: "Cam 1 Sandwich Count",
+        cam_2_sandwich_count: "Cam 2 Sandwich Count",
+        cam_3_sandwich_count: "Cam 3 Sandwich Count"
+      };
+
+      for (const key in requiredFields) {
+        const value = batteriesData[key];
+        if (!value) {
+          errors[key] = `${requiredFields[key]} is required`;
+        }
+      }
+
+      setInputErrors(errors);
+
+      if (Object.keys(errors).length === 0) {
+        const hasChanged =
+          batteriesData.customer_name !== batteriesData.old_customer_name ||
+          batteriesData.model_number !== batteriesData.old_model_number ||
+          batteriesData.model_type !== batteriesData.old_model_type ||
+          batteriesData.cam_1_sandwich_count !== batteriesData.old_cam_1_sandwich_count ||
+          batteriesData.cam_2_sandwich_count !== batteriesData.old_cam_2_sandwich_count ||
+          batteriesData.cam_3_sandwich_count !== batteriesData.old_cam_3_sandwich_count;
+
+        if (!hasChanged) {
+          setDataPopUp(false);
+          return;
+        }
+
+        try{
+          const {
+            cam_1_sandwich_count,
+            cam_2_sandwich_count,
+            cam_3_sandwich_count,
+            old_cam_1_sandwich_count,
+            old_cam_2_sandwich_count,
+            old_cam_3_sandwich_count,
+            ...rest
+          } = batteriesData;
+          const finalData = {
+            ...rest,
+            cam_1_sandwich_count: toNumber(cam_1_sandwich_count),
+            cam_2_sandwich_count: toNumber(cam_2_sandwich_count),
+            cam_3_sandwich_count: toNumber(cam_3_sandwich_count),
+            user: user?.user?.username
+          };
+          console.log(finalData);
+          const result = await EditBatteryApi(finalData);
+          if(result?.data === "Battery already exists") return message.error(result?.data);
+          message.success(result?.data)
+          const data = await GetBatteriesApi();
+          setTableBatteriesData(data?.data);
+          console.log(data?.data);
+          setDataPopUp(false);
+          setBatteriesData({})
+          setInputErrors({})
+        }catch(error){
+          console.log(error);
+          message.error("Error editing battery");
+        }
+      }
+      else{
+        return
+      }
+  };
+
+  const handleDeleteBatterySubmit = async() => {
+    try{
+      const result = await DeleteBatteryApi(batteriesData);
+      message.success("Battery deleted successfully");
+      const data = await GetBatteriesApi();
+      setTableBatteriesData(data?.data);
+      console.log(data?.data);
+      setDataPopUp(false)
+    }catch(error){
+      console.log(error);
+    }
+  }
+
+  const [modelsSearchValue,setModelsSearchValue] = useState('')
+  const handleModelsSearchChange = (value) => {
+    setModelsSearchValue(value)
+    setModelsPage(0)
+  }
+
+  const batteriesFilteredData = useMemo(() => {
+    if (!modelsSearchValue.trim()) return tableBatteriesData;
+    return tableBatteriesData.filter(item =>
+      item.model_number?.toString().toLowerCase().includes(modelsSearchValue.toLowerCase())
+    );
+  }, [modelsSearchValue, tableBatteriesData]);
 
     
   return (
@@ -198,8 +581,8 @@ export default function Configure() {
           <div className='configure_main_shifts_body'>
             {shiftData?.map((item,index) => (
               <div className='configure_main_shifts_body_item' key={index}>
-                <p className='configure_main_shifts_body_item_title'>{item.title}</p>
-                <p className='configure_main_shifts_body_item_time'>{item.fromTime} - {item?.toTime}</p>
+                <p className='configure_main_shifts_body_item_title'>Shift - {item.shift} Timings</p>
+                <p className='configure_main_shifts_body_item_time'>{item.from_time} - {item?.to_time}</p>
               </div>
             ))}
           </div>
@@ -215,15 +598,24 @@ export default function Configure() {
         </div>
         <div className='configure_main_content'>
           <div className='configure_main_header'>
-            <BoxHeader title="Configuration of Models" />
-            <CommonButton title="Add Model" svg={<AddSvg />} popupTitle="Add Model" handleFunc={handleChangeDataPopup}/>
+            <BoxHeader title="Configuration of Batteries" />
+            <CommonButton title="Add Battery" svg={<AddSvg />} popupTitle="Add Battery" handleFunc={handleChangeDataPopup}/>
           </div>
-          <SearchButton />
-          <Table page={modelsPage} data={models_data} headers={models_headers} title="Models" handleChangeDataPopup={handleChangeDataPopup}/>
-          <Pagination handlePageChange={handleModelsPageChange} data={models_data} page={modelsPage} handleGoToNumberChange={handleModelsGoToNumberChange} goToNumber={modelsGoToNumber} handlePageChangeOnGoToNumberChange={handleModelsPageChangeOnGoToNumberChange}/>
+          <SearchButton value={modelsSearchValue} handleChange={handleModelsSearchChange}/>
+          <Table page={modelsPage} data={batteriesFilteredData} headers={models_headers} title="Models" handleChangeDataPopup={handleChangeDataPopup}/>
+          {batteriesFilteredData.length > 0 && <Pagination handlePageChange={handleModelsPageChange} data={batteriesFilteredData} page={modelsPage} handleGoToNumberChange={handleModelsGoToNumberChange} goToNumber={modelsGoToNumber} handlePageChangeOnGoToNumberChange={handleModelsPageChangeOnGoToNumberChange}/>}
         </div>
       </div>
-      <Popup popUp={dataPopUp} setPopUp={setDataPopUp} title={popupTitle} inputErrors={inputErrors} data={popupTitle === 'Edit Shift Timings' ? updatedShiftData : (popupTitle === 'Add User' || popupTitle === 'Edit User') ? usersData : popupTitle === "Delete User" ? deleteUserData : null} handleChange={popupTitle === 'Edit Shift Timings' ? handleShiftTimeChange : (popupTitle === 'Add User' || popupTitle === 'Edit User') ? handleUserInputChange : null} handleCancel={popupTitle === 'Edit Shift Timings' ? handleShiftCancel : (popupTitle === 'Add User' || popupTitle === 'Edit User' || popupTitle === "Delete User") ? handleUserCancel : null} handleSubmit={popupTitle === 'Edit Shift Timings' ? handleShiftSubmit : popupTitle === 'Add User' ? handleUserSubmit :popupTitle === 'Edit User' ? handleUserEditSubmit : popupTitle === "Delete User" ? handleDeleteUser : null} />
+      <Popup 
+        popUp={dataPopUp} 
+        setPopUp={setDataPopUp} 
+        title={popupTitle} 
+        inputErrors={inputErrors} 
+        data={popupTitle === 'Edit Shift Timings' ? updatedShiftData : (popupTitle === 'Add User' || popupTitle === 'Edit User') ? usersData : popupTitle === "Delete User" ? deleteUserData : (popupTitle === "Edit Battery" || popupTitle === "Add Battery" || popupTitle === "Delete Battery") ? batteriesData : null} 
+        handleChange={popupTitle === 'Edit Shift Timings' ? handleShiftTimeChange : (popupTitle === 'Add User' || popupTitle === 'Edit User') ? handleUserInputChange : (popupTitle === "Add Battery" || popupTitle === "Edit Battery") ? handleBatteriesInputChange : null} 
+        handleCancel={popupTitle === 'Edit Shift Timings' ? handleShiftCancel : (popupTitle === 'Add User' || popupTitle === 'Edit User' || popupTitle === "Delete User") ? handleUserCancel : (popupTitle === "Add Battery" || popupTitle === "Edit Battery" || popupTitle === "Delete Battery") ? handleBatteriesCancel : null} 
+        handleSubmit={popupTitle === 'Edit Shift Timings' ? handleShiftSubmit : popupTitle === 'Add User' ? handleUserSubmit :popupTitle === 'Edit User' ? handleUserEditSubmit : popupTitle === "Delete User" ? handleDeleteUser : popupTitle === "Add Battery" ? handleBatteriesSubmit: popupTitle === "Edit Battery" ? handleBatteriesEditSubmit : popupTitle === "Delete Battery" ? handleDeleteBatterySubmit : null} 
+      />
       {dataPopUp && <div className="popup_overlay" />}
     </>
   )

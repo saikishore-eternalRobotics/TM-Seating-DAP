@@ -19,14 +19,14 @@ const findUserByEmail = (email) => {
     });
   };
   
-  const saveUserData = (username, role, email, password) => {
+  const saveUserData = (name, role, email, password, user) => {
     return new Promise((resolve, reject) => {
-      const query = 'INSERT INTO user_credentials (username,access, email, password) VALUES (?, ?, ?, ?)';
+      const query = 'INSERT INTO user_credentials (username,access, email, password, user) VALUES (?, ?, ?, ?, ?)';
       pool.getConnection((err,connection) => {
         if(err) {
           return reject(err);
         }
-        connection.query(query, [username, role, email, password], (err, result) => {
+        connection.query(query, [name, role, email, password, user], (err, result) => {
           connection.release();
           if (err) {
             return reject(err);
@@ -57,7 +57,7 @@ const getUserDetails = (email) => {
 
 const getUserAccess = (email) => {
   return new Promise((resolve, reject) => {
-    const query = 'SELECT username,access FROM user_credentials WHERE email = ?';
+    const query = 'SELECT username,email,access FROM user_credentials WHERE email = ?';
     pool.getConnection((err,connection) => {
       if(err) {
         return reject(err);
