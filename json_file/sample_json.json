@@ -1,0 +1,19 @@
+{
+    "battery_type": "Li-ion",
+    "camera_1": {
+        "pos_plate_count": 2,
+        "neg_plate_count": 2,
+        "separator_count": 1
+    },
+    "camera_2": {
+        "pos_plate_count": 3,
+        "neg_plate_count": 3,
+        "separator_count": 2
+    },
+    "camera_3": {
+        "pos_plate_count": 4,
+        "neg_plate_count": 4,
+        "separator_count": 3
+    },
+    "horizontal": "True"
+}

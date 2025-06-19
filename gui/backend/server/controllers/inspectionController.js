@@ -59,10 +59,10 @@ const uploadImages = asyncHandler(async (req, res) => {
     camera2 && saveImage(camera2, 'cam2');
     camera3 && saveImage(camera3, 'cam3');
 
-    res.status(200).json({ message: 'Images saved successfully' });
+    return res.status(200).json({ message: 'Images saved successfully' });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Error saving images' });
+    return es.status(500).json({ message: 'Error saving images' });
   }
 });
 

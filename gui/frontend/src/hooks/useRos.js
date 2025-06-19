@@ -48,7 +48,7 @@ export default function useROS({
       retryCount.current = 0;
       rosRef.current = ros;
       setIsConnected(true);
-      subscribeToTopics(rosInstance);
+      subscribeToTopics(ros);
     });
 
     ros.on('error', (err) => {
@@ -113,7 +113,7 @@ export default function useROS({
     new ROSLIB.Topic({
       ros,
       name: '/camera_status_1',
-      messageType: 'std_msgs/String',
+      messageType: 'std_msgs/Bool',
     }).subscribe((msg) => {
       setCameraStatus1(msg.data);
       localStorage.setItem('cameraStatus1', JSON.stringify(msg.data));
@@ -122,7 +122,7 @@ export default function useROS({
     new ROSLIB.Topic({
       ros,
       name: '/camera_status_2',
-      messageType: 'std_msgs/String',
+      messageType: 'std_msgs/Bool',
     }).subscribe((msg) => {
       setCameraStatus2(msg.data);
       localStorage.setItem('cameraStatus2', JSON.stringify(msg.data));
@@ -131,7 +131,7 @@ export default function useROS({
     new ROSLIB.Topic({
       ros,
       name: '/camera_status_3',
-      messageType: 'std_msgs/String',
+      messageType: 'std_msgs/Bool',
     }).subscribe((msg) => {
       setCameraStatus3(msg.data);
       localStorage.setItem('cameraStatus3', JSON.stringify(msg.data));

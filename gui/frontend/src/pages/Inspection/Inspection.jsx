@@ -290,34 +290,28 @@ export default function Inspection() {
 
   useEffect(()=>{
     const insertData = async () => {
+      
       const customerName = dataCollection ? '--' : dataInputs?.customer_name;
       const modelType = dataCollection ? dataCollectionInputs?.model_type : dataInputs?.model_type;
       const modelNumber = dataCollection ? dataCollectionInputs?.model_number : dataInputs?.model_number;
-      console.log(inspectionResult,customerName,modelType,modelNumber,user?.username);
       
-      try{
+      // try{
         if(isConnected && inspectionResult && customerName && modelType && modelNumber && user?.username){
-          const inputs= {...inspectionResult,customerName:customerName,modelType:modelType,modelNumber:modelNumber,user:user?.username,dataCollection:dataCollection};
-          console.log(inputs);
-          
+          console.log("sening data to backend");
+          const inputs= {...inspectionResult,customerName:customerName,modelType:modelType,modelNumber:modelNumber,user:user?.username,dataCollection:dataCollection};  
           const result = await InspectionResultApi(inputs);
+          console.log("retrieving past inspections");
+          const pastData = await PastInspectionsApi();
+          setPastInspections(pastData?.data);
         }
-      }catch(e){
-        console.log(e);
-      }
-
-      try{
-        const pastData = await PastInspectionsApi();
-        setPastInspections(pastData?.data);
-        console.log("past",pastData?.data);
-      }catch(e){
-        console.log(e);
-      }
+      // }catch(e){
+      //   console.log(e);
+      // }
     }
     if(isConnected){
       insertData();
     }
-  },[inspectionResult,isConnected])
+  },[inspectionResult,isConnected,images])
 
 useEffect(() => {
   const saveImages = async () => {

@@ -29,7 +29,7 @@ const getPastInspectionsData = () => {
         if (err) {
           return reject(err);
         }
-        resolve(result);
+        return resolve(result);
       });
     });
   });
@@ -83,6 +83,9 @@ const insertInspectionsData = (inputs) => {
           dataCollection,
           user
         } = inputs;
+
+        console.log("inspection time",inspection_date);
+        
 
         const getMasterIdQuery = `
           SELECT id FROM master_copy 
@@ -156,7 +159,7 @@ const insertInspectionsData = (inputs) => {
 
               connection.commit((err) => {
                 if (err) return connection.rollback(() => reject(err));
-                resolve(result);
+                return resolve(result);
               });
             });
           });
@@ -225,7 +228,7 @@ const getMasterList = ({ customer, model, model_number }) => {
         const models = [...new Set(rows.map(row => row.model_type))];
         const modelNumbers = [...new Set(rows.map(row => row.model_number))];
 
-        resolve({ customers, models, modelNumbers });
+        return resolve({ customers, models, modelNumbers });
       });
     });
   });
@@ -253,7 +256,7 @@ const getMasterData = ({ customer, model, model_number }) => {
       connection.query(query, [customer, model, model_number], (err, rows) => {
         connection.release();
         if (err) return reject(err);
-        resolve(rows);
+        return resolve(rows);
       });
     });
   });
