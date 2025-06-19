@@ -10,10 +10,10 @@
 
     <!-- <param name="port" value="85" /> -->
         <!-- Launch npm start node -->
-    <node pkg="exide" type="exideUI.py" name="npm_start_node" output="screen" />
+    <node pkg="vguard" type="UI.py" name="npm_start_node" output="screen" />
 
     <!-- Launch node server.js node -->
-    <node pkg="exide" type="nodeBackend.py" name="node_server_node" output="screen" />
+    <node pkg="vguard" type="nodeBackend.py" name="node_server_node" output="screen" />
 
     <!--  defining camera node Cam_1 -->
 	<node name="camera_node_1" pkg="vguard" type="cameraNode.py" output="screen">
@@ -57,7 +57,7 @@
     </node>
 
 	<!-- Launch Filemanager node -->
-	<!-- <node name="file_manager_node" pkg="vguard" type="filemanagerNode.py" output="screen">
+	<node name="file_manager_node" pkg="vguard" type="filemanagerNode.py" output="screen">
         <param name="sharepoint_key" value="$(find vguard)/dist/SP_KEY" />
         <param name="sharepoint_lib_name" value="Shared Documents" />
         <param name="db_host" value="localhost" />
@@ -65,18 +65,16 @@
         <param name="db_password" value="Eternal@12" />
         <param name="db_database" value="vguard" />
         <param name="db_schema_file_path" value="$(find vguard)/db/schema.sql" />
-
-
-    </node> -->
+    </node>
 
 
 	<!-- Launch the plc_node -->
-	<!-- <node name="plc_node" pkg="vguard" type="plcNode.py" output="screen">
+	<node name="plc_node" pkg="vguard" type="plcNode.py" output="screen">
         <param name="simulation_mode" value="True" />
-        <param name="plc_ip" value="192.168.250.1" />
-		<param name="plc_port" value="502" />
-		<param name="plc_model" value="Mitsubishi" />
-	</node> -->
+        <param name="ip" value="192.168.250.1" />
+		<param name="port" value="502" />
+		<!-- <param name="model" value="Mitsubishi" /> -->
+	</node>
 	<!-- Conditionally launch the node only if laser_profile_mode is true -->
 
 	<!-- Launch the reporting_node -->

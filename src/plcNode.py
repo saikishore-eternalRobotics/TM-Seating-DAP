@@ -44,14 +44,15 @@ class PlcNode():
 
         self.logger = rospy.Publisher("plc/logger", String, queue_size=10)
         self.camera_capture_pub  = rospy.Publisher("plc/camera_capture", Bool, queue_size=10)
+        self.plc_health = rospy.Publisher("/plc",String,queue_size=4)
         
         self.processing_thread = threading.Thread(target=self.processing_loop)
         self.processing_thread.daemon = True
         self.processing_thread.start()
         self.grabbing = False
-        # self.health_thread = threading.Thread(target=self.systemHealthcheck)
-        # self.health_thread.daemon = True
-        # self.health_thread.start()
+        self.health_thread = threading.Thread(target=self.systemHealthcheck)
+        self.health_thread.daemon = True
+        self.health_thread.start()
 
     def camera_grab_done_callback(self,msg):
         """
@@ -179,8 +180,9 @@ class PlcNode():
                 else:
                     rospy.loginfo("Simulation mode: Camera capture signal received from PLC.")
                     self.camera_capture_pub.publish(True)
+                    time.sleep(5)
             rate.sleep()
-            
+      
 
     def systemHealthcheck(self):
         """check the system Health of plc camera 
@@ -189,21 +191,23 @@ class PlcNode():
             Publish the health status to the logger topic.and also to health topic 
 
         """
-        rate = rospy.Rate(1)
+        rate = rospy.Rate(1/5)
         while not rospy.is_shutdown():
             health_json = {}
             if not self.simultation_mode:
                     health_status = self.modbus_client.readHoldingRegister(PLC_Reg.HEALTH_REG)
                     if health_status == 1:
-                            health_json["plc_health"] = "True"
+                        self.plc_health.publish("connected")
+                            
                     else:
-                            health_json["plc_health"] = "False"
+                        self.plc_health.publish("Disconnected")
             else:
-                    health_json["plc_health"] = "True"
+                    self.plc_health.publish("connected")
 
-            health_json["camera_one"] = self.camera_health_1
-            health_json["camera_two"] = self.camera_health_2  
-            health_json["camera_three"] = self.camera_health_3 
+
+            # health_json["camera_one"] = self.camera_health_1
+            # health_json["camera_two"] = self.camera_health_2  
+            # health_json["camera_three"] = self.camera_health_3 
             rate.sleep()
                         
 

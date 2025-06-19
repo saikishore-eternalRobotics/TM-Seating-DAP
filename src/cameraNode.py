@@ -67,10 +67,21 @@ class CameraNode:
         self.cam_capture_sub = rospy.Subscriber("plc/camera_capture",Bool,self.captureCallback)
         self.data_collection_flag_sub = rospy.Subscriber("/data_collection",Bool,self.dataCollectionFlagCallback)
         self.master_recipe = rospy.Subscriber("/master_data",String, self.masterRecipeCallback)
+        
+        #camera Health publisher 
+        self.camera_1_health = rospy.Publisher("/camera_status_1",Bool,queue_size=5)
+        self.camera_2_health = rospy.Publisher("/camera_status_2",Bool,queue_size=5)
+        self.camera_3_health = rospy.Publisher("/camera_status_3",Bool,queue_size=5)
+        self.camera_health_publisher_dic = {
+            "camera_1":self.camera_1_health,
+            "camera_2":self.camera_2_health,
+            "camera_3":self.camera_3_health
+        }
 
         self.image_publisher = rospy.Publisher("camera/raw_image",CompressedImage,queue_size=5)
         self.grab_done_pub = rospy.Publisher("camera/grab_done", String, queue_size=10)
-        self.camera_health_pub = rospy.Publisher("camera/health", String, queue_size=1)
+        # self.camera_health_pub = rospy.Publisher("camera/health", String, queue_size=1)
+        
         
         self.image_path_publisher = rospy.Publisher("camera/image_path", String, queue_size=10)
         
@@ -165,12 +176,14 @@ class CameraNode:
         while not rospy.is_shutdown():
 
             if self.simulation_mode:
-                self.camera_health_pub.publish(self.camera_id)
+                self.camera_health_publisher_dic[self.camera_id].publish(True)
 
             else:
 
                 if self.ip_camera.camera_concetivity():
-                    self.camera_health_pub.publish(self.camera_id)
+                    self.camera_health_publisher_dic[self.camera_id].publish(True)
+                else:
+                    self.camera_health_publisher_dic[self.camera_id].publish(False)
 
             
             rate.sleep()

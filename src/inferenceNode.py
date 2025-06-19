@@ -36,6 +36,7 @@ class InferenceNode():
         self.pos_plate_threshold = rospy.get_param("~pos_plate_threshold", 100)
         self.all_infernce_results = {}
         self.annotation_img_list = {}
+        self.data_collection_flag = False
         self.inference_model = YoloInference(self.model_path)
         self.inference_model.setConfi(
                 confidence_threshold=self.confidence_threshold,
@@ -47,6 +48,7 @@ class InferenceNode():
         self.master_recipe = rospy.Subscriber("/master_data",String, self.masterRecipeCallback)
         self.inference_pub = rospy.Publisher("/inspection_result", String, queue_size=10)
         self.inspection_result_pub = rospy.Publisher("plc/inspection_result",Bool,queue_size=2)
+        self.data_collection_flag_sub = rospy.Subscriber("/data_collection",Bool,self.dataCollectionFlagCallback)
         
         self.camera1_image_pub = rospy.Publisher("/inference/camera1/annotatedImage", CompressedImage, queue_size=10)
         self.camera2_image_pub = rospy.Publisher("/inference/camera2/annotatedImage", CompressedImage, queue_size=10)
@@ -70,6 +72,14 @@ class InferenceNode():
                 rospy.logerr(f"Failed to decode master recipe JSON: {e}")
         else:
             rospy.logwarn("Received empty master recipe message.")
+            
+    def dataCollectionFlagCallback(self,msg):
+        
+        if msg.data == True:
+            self.data_collection_flag = True
+        else:
+            self.data_collection_flag = False
+            
 
     def threshold_callback(self, msg):
         """
@@ -84,6 +94,7 @@ class InferenceNode():
             rospy.loginfo(f"Updated confidence threshold: {self.confidence_threshold}")
         except ValueError:
             rospy.logerr("Invalid confidence threshold value received.")
+            
     def imagePublisherfun(self,camera_id, annotation_img):
         """
         Publish the annotated image to the respective camera topic.
@@ -116,8 +127,9 @@ class InferenceNode():
         Example: 20250610132745123
         """
         now = datetime.datetime.now()
+        inspection_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")
         millis = int(round(time.time() * 1000)) % 1000
-        return str(now.strftime("%Y%m%d%H%M%S") + f"{millis:03d}")
+        return str(now.strftime("%Y%m%d%H%M%S") + f"{millis:03d}"), inspection_date
 
 
     def raw_image_callback(self, msg):
@@ -129,12 +141,20 @@ class InferenceNode():
         np_arr = np.frombuffer(msg.data, np.uint8)
         image = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
         camera_id = msg.header.frame_id 
+        if self.data_collection_flag:
+            self.imagePublisherfun(camera_id, image)
+            inspection_id,inspection_date = self.generate_inspection_id()
+            matched_results = { 'overall_result': False, 'inspection_id': inspection_id,"inspection_date":inspection_date}
+            self.inference_pub.publish(json.dumps(matched_results))
+            return
+            
+            
         
         results,annotation_img = self.inference_model.predict(image)
         
         self.imagePublisherfun(camera_id, annotation_img)
         
-        self.annotation_img_list[camera_id] = annotation_img
+        # self.annotation_img_list[camera_id] = annotation_img
         self.all_infernce_results[camera_id] = results
         print(f"Received image from camera {camera_id} with results: {len(results)}")
         # print(self.all_infernce_results)

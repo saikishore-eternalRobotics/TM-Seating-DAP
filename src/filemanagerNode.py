@@ -24,6 +24,8 @@ class FileManagerNode:
         """
         Initialize the FileManagerNode with default parameters.
         """
+        rospy.init_node("file_manager_node", anonymous=True) # missing
+        
         self.sharepoint_key = rospy.get_param("~sharepoint_key", "")
         self.sharepoint_lib_name = rospy.get_param("~sharepoint_lib_name", "Shared Documents")
         self.data_collection_img_path  = rospy.get_param("data_collection_image_path", "/home/jay/catkin_ws/src/vguard/data/data_collection")
@@ -35,8 +37,14 @@ class FileManagerNode:
         self.db_database = rospy.get_param("~db_database", "vguard_db")
         self.db_schema_file_path = rospy.get_param("~db_schema_file_path", "/home/jay/catkin_ws/src/vguard/db/schema.sql")
         
-        self.db_handler = DatabaseHandler()
-        self.sharepoint = SharePoint(self.sharepoint_key, self.sharepoint_lib_name)
+        self.db_handler = DatabaseHandler(
+            host=self.db_host,
+            user=self.db_user,
+            password=self.db_password,
+            database=self.db_database,
+            schema_file=self.db_schema_file_path,
+        )
+        self.sharepoint = SharePoint(self.sharepoint_lib_name,self.sharepoint_key)
         
         
         self.image_path_sub = rospy.Subscriber("camera/image_path", String, self.image_path_callback)
@@ -49,13 +57,6 @@ class FileManagerNode:
         self.image_path_list = Queue()
 
         
-        self.db_handler = DatabaseHandler(
-            host=self.db_host,
-            user=self.db_user,
-            password=self.db_password,
-            database=self.db_database,
-            schema_file=self.db_schema_file_path,
-        )
     def dataCollectionFlagCallback(self,msg):
         
         if msg.data:
@@ -194,7 +195,17 @@ class FileManagerNode:
         with open(filepath, 'w') as f:
             json.dump(data, f, indent=4)
             
-    def upload_to_sharepoint(self):
+    # def upload_to_sharepoint(self):
+def main():
+    time.sleep(0.4)
+    file_manger = FileManagerNode()
+    rospy.on_shutdown(lambda: rospy.loginfo("Shutting down camera node..."))
+    rospy.loginfo("Camera Node is running...")
+    rospy.spin()
+
+
+if __name__ == "__main__":
+    main()
     
 
 
