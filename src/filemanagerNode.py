@@ -16,6 +16,7 @@ import time
 import threading
 from queue import Queue
 from std_msgs.msg import Bool,String,Empty
+from datetime import datetime
 
 
 
@@ -37,6 +38,7 @@ class FileManagerNode:
         self.db_database = rospy.get_param("~db_database", "vguard_db")
         self.db_schema_file_path = rospy.get_param("~db_schema_file_path", "/home/jay/catkin_ws/src/vguard/db/schema.sql")
         
+        
         self.db_handler = DatabaseHandler(
             host=self.db_host,
             user=self.db_user,
@@ -51,6 +53,8 @@ class FileManagerNode:
         self.master_recipe = rospy.Subscriber("/master_data",String, self.masterRecipeCallback)
         self.inspection_result_sub = rospy.Subscriber("/inspection_result", String, self.inspectionResultCallback)
         self.data_collection_flag_sub = rospy.Subscriber("/data_collection",Bool,self.dataCollectionFlagCallback)
+        
+        self.error_log_pub = rospy.Publisher("log/string",String,queue_size=20)
         # self.inference_pub = rospy.Publisher("/inspection_result", String, queue_size=10)
         
         self.mutex = threading.Lock()
@@ -104,84 +108,95 @@ class FileManagerNode:
         Args:
             inspection_result (Dictioary): A dictionary containing inspection results.
         """
-        result = bool(inspection_result.get("'overall_result", "False"))
-        inspection_id  = inspection_result.get("inspection_id", "unknown")
-        
-        image_path_1 = ""
-        image_path_2 = ""
-        image_path_3 = ""
-        
-        # if result and not self.data_collection_flag:
-        #     return
-        
-        if self.data_collection_flag:
+        try:
+            result = bool(inspection_result.get("'overall_result", "False"))
+            inspection_id  = inspection_result.get("inspection_id", "unknown")
+            
+            image_path_1 = ""
+            image_path_2 = ""
+            image_path_3 = ""
+            
+            # if result and not self.data_collection_flag:
+            #     return
+            
+            if self.data_collection_flag:
 
-            with self.mutex:
-                image_path_1 = self.image_path_list.get()
-                image_path_2 = self.image_path_list.get()
-                image_path_3 = self.image_path_list.get()
-            new_path_1 = os.path.join("/".join(image_path_1.split("/")[:-1]), f"{inspection_id}_1.png")
-            new_path_2 = os.path.join("/".join(image_path_2.split("/")[:-1]), f"{inspection_id}_2.png")
-            new_path_3 = os.path.join("/".join(image_path_3.split("/")[:-1]), f"{inspection_id}_3.png")
+                with self.mutex:
+                    image_path_1 = self.image_path_list.get()
+                    image_path_2 = self.image_path_list.get()
+                    image_path_3 = self.image_path_list.get()
+                new_path_1 = os.path.join("/".join(image_path_1.split("/")[:-1]), f"{inspection_id}_1.png")
+                new_path_2 = os.path.join("/".join(image_path_2.split("/")[:-1]), f"{inspection_id}_2.png")
+                new_path_3 = os.path.join("/".join(image_path_3.split("/")[:-1]), f"{inspection_id}_3.png")
+                
+                # rename images with inspection ID
+                os.rename(image_path_1, new_path_1)
+                os.rename(image_path_2, new_path_2)
+                os.rename(image_path_3, new_path_3)
+                dict_for_db = {
+                    "inspection_id": inspection_id,
+                    "file_path": new_path_1,
+                }
+                self.db_handler.insertData("share_point_upload", dict_for_db)
+                dict_for_db = {
+                    "inspection_id": inspection_id,
+                    "file_path": new_path_2,
+                }
+                self.db_handler.insertData("share_point_upload", dict_for_db)
+                dict_for_db = {
+                    "inspection_id": inspection_id,
+                    "file_path": new_path_3,
+                }
+                self.db_handler.insertData("share_point_upload", dict_for_db)
+            else:
             
-            # rename images with inspection ID
-            os.rename(image_path_1, new_path_1)
-            os.rename(image_path_2, new_path_2)
-            os.rename(image_path_3, new_path_3)
-            dict_for_db = {
-                "inspection_id": inspection_id,
-                "file_path": new_path_1,
+                with self.mutex:
+                    image_path_1 = self.image_path_list.get()
+                    image_path_2 = self.image_path_list.get()
+                    image_path_3 = self.image_path_list.get()
+                new_path_1 = os.path.join("/".join(image_path_1.split("/")[:-1]), f"{inspection_id}_1.png")
+                new_path_2 = os.path.join("/".join(image_path_2.split("/")[:-1]), f"{inspection_id}_2.png")
+                new_path_3 = os.path.join("/".join(image_path_3.split("/")[:-1]), f"{inspection_id}_3.png")
+                
+                # rename images with inspection ID
+                os.rename(image_path_1, new_path_1)
+                os.rename(image_path_2, new_path_2)
+                os.rename(image_path_3, new_path_3)
+                
+                dict_for_db = {
+                    "inspection_id": inspection_id,
+                    "file_path": new_path_1,
+                }
+                self.db_handler.insertData("share_point_upload", dict_for_db)
+                dict_for_db = {
+                    "inspection_id": inspection_id,
+                    "file_path": new_path_2,
+                }
+                self.db_handler.insertData("share_point_upload", dict_for_db)
+                dict_for_db = {
+                    "inspection_id": inspection_id,
+                    "file_path": new_path_3,
+                }
+                self.db_handler.insertData("share_point_upload", dict_for_db)
+                
+                
+                result_json_path  = os.path.join(self.inspection_result_base_path, f"{inspection_id}.json")
+                self.write_json(inspection_result,result_json_path)
+                dict_for_db = {
+                    "inspection_id": inspection_id,
+                    "file_path": result_json_path,
+                }
+                self.db_handler.insertData("share_point_upload", dict_for_db)
+        except Exception as e:
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            log_msg = {
+                "node_name":"fileMangerNode",
+                "time_stamp":time_string,
+                "function_name":"process_inspection_result",
+                "error_msg": str(f" {e}")
             }
-            self.db_handler.insertData("share_point_upload", dict_for_db)
-            dict_for_db = {
-                "inspection_id": inspection_id,
-                "file_path": new_path_2,
-            }
-            self.db_handler.insertData("share_point_upload", dict_for_db)
-            dict_for_db = {
-                "inspection_id": inspection_id,
-                "file_path": new_path_3,
-            }
-            self.db_handler.insertData("share_point_upload", dict_for_db)
-        else:
-            
-            with self.mutex:
-                image_path_1 = self.image_path_list.get()
-                image_path_2 = self.image_path_list.get()
-                image_path_3 = self.image_path_list.get()
-            new_path_1 = os.path.join("/".join(image_path_1.split("/")[:-1]), f"{inspection_id}_1.png")
-            new_path_2 = os.path.join("/".join(image_path_2.split("/")[:-1]), f"{inspection_id}_2.png")
-            new_path_3 = os.path.join("/".join(image_path_3.split("/")[:-1]), f"{inspection_id}_3.png")
-            
-            # rename images with inspection ID
-            os.rename(image_path_1, new_path_1)
-            os.rename(image_path_2, new_path_2)
-            os.rename(image_path_3, new_path_3)
-            
-            dict_for_db = {
-                "inspection_id": inspection_id,
-                "file_path": new_path_1,
-            }
-            self.db_handler.insertData("share_point_upload", dict_for_db)
-            dict_for_db = {
-                "inspection_id": inspection_id,
-                "file_path": new_path_2,
-            }
-            self.db_handler.insertData("share_point_upload", dict_for_db)
-            dict_for_db = {
-                "inspection_id": inspection_id,
-                "file_path": new_path_3,
-            }
-            self.db_handler.insertData("share_point_upload", dict_for_db)
-            
-            
-            result_json_path  = os.path.join(self.inspection_result_base_path, f"{inspection_id}.json")
-            self.write_json(inspection_result,result_json_path)
-            dict_for_db = {
-                "inspection_id": inspection_id,
-                "file_path": result_json_path,
-            }
-            self.db_handler.insertData("share_point_upload", dict_for_db)
+            self.error_log_pub.publish(json.dumps(log_msg)) 
+        
     
 
     def write_json(self,data, filepath):
@@ -192,9 +207,18 @@ class FileManagerNode:
             data (dict or list): The data to write.
             filepath (str): Path to the output JSON file.
         """
-        with open(filepath, 'w') as f:
-            json.dump(data, f, indent=4)
-            
+        try:
+            with open(filepath, 'w') as f:
+                json.dump(data, f, indent=4)
+        except Exception as e:
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            log_msg = {
+                "node_name":"FileManagerNode",
+                "time_stamp":time_string,
+                "function_name":"write_json",
+                "error_msg": str(f" {e}")
+            }
+            self.error_log_pub.publish(json.dumps(log_msg)) 
     # def upload_to_sharepoint(self):
 def main():
     time.sleep(0.4)

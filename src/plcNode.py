@@ -14,6 +14,7 @@ from std_msgs.msg import String, Bool, Empty
 import json
 import time
 import threading
+from datetime import datetime
 from std_msgs.msg import Bool
 import rospy
 from include.modbusPlcComm import ModbusClient
@@ -30,7 +31,7 @@ class PlcNode():
         self.port = rospy.get_param("~port")
         self.simultation_mode = rospy.get_param("~simulation_mode", True)
         self.modbus_client  = None
-        self.connected = self.connect_to_plc(self.ip, self.port)
+        self.connect_to_plc(self.ip, self.port)
 
         self.start_inspection = False
         self.image_captured = False
@@ -45,6 +46,8 @@ class PlcNode():
         self.logger = rospy.Publisher("plc/logger", String, queue_size=10)
         self.camera_capture_pub  = rospy.Publisher("plc/camera_capture", Bool, queue_size=10)
         self.plc_health = rospy.Publisher("/plc",String,queue_size=4)
+        
+        self.error_log_pub = rospy.Publisher("log/string",String,queue_size=20)
         
         self.processing_thread = threading.Thread(target=self.processing_loop)
         self.processing_thread.daemon = True
@@ -75,7 +78,15 @@ class PlcNode():
                     rospy.loginfo("PLC camera capture done signal sent.")
                 self.camera_capture_trigger = 0
                 self.grabbing = False
-                self.camera_grab_done = 0         
+                self.camera_grab_done = 0 
+        else:
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            log_msg = {
+                "node_name":"plc Node",
+                "time_stamp":time_string,
+                "error_msg":str(f"got the none msg in camera grab done {msg.data}")
+            }
+            self.error_log_pub.publish(json.dumps(log_msg))     
 
     def connect_to_plc(self,ip, port):
         """
@@ -89,11 +100,21 @@ class PlcNode():
             bool: True if connection is successful, False otherwise.
         """
         try:
-            self.modbus_client = ModbusClient(ip, port)
-            return True
+            if not self.simultation_mode:
+                self.modbus_client = ModbusClient(ip, port)
+                # return True
         except Exception as e:
-            rospy.logerr(f"Failed to connect to PLC at {ip}:{port} - {e}")
-            return False
+            
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            log_msg = {
+                "node_name":"plc Node",
+                "time_stamp":time_string,
+                "function_name":"connect_to_plc",
+                "error_msg": str(f" {e}")
+            }
+            self.error_log_pub.publish(json.dumps(log_msg)) 
+            # rospy.logerr(f"Failed to connect to PLC at {ip}:{port} - {e}")
+            # return False
             
     def gui_start_callback(self, msg):
         """
@@ -120,7 +141,15 @@ class PlcNode():
                 rospy.loginfo("Received stop inspection signal from GUI.")
                 self.start_inspection= False
         except Exception as e :
-            rospy.logerr(str(e))
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            log_msg = {
+                "node_name":"plc Node",
+                "time_stamp":time_string,
+                "function_name":"gui_start_callback",
+                "error_msg": str(f" {e}")
+            }
+            self.error_log_pub.publish(json.dumps(log_msg)) 
+            # rospy.logerr(str(e))
 
     def inspection_result_callback(self, msg):
         """ Callback write ok or ng signal to plc Resgister
@@ -128,20 +157,29 @@ class PlcNode():
         Args:
             msg (Bool): ok true and ng false 
         """
-        
-        if msg.data:
-            if not self.simultation_mode:
-                rospy.loginfo("Received inspection result from PLC.")
-                rospy.loginfo("Received OK signal from inspection result.")
-                self.modbus_client.writeHoldingRegister(PLC_Reg.RESULT_REG, 1)
+        try:
+            if msg.data:
+                if not self.simultation_mode:
+                    rospy.loginfo("Received inspection result from PLC.")
+                    rospy.loginfo("Received OK signal from inspection result.")
+                    self.modbus_client.writeHoldingRegister(PLC_Reg.RESULT_REG, 1)
+                else:
+                    rospy.loginfo("Simulation mode: Received OK signal from inspection result.")
             else:
-                rospy.loginfo("Simulation mode: Received OK signal from inspection result.")
-        else:
-            if not self.simultation_mode:
-                rospy.loginfo("Received NG signal from inspection result.")
-                self.modbus_client.writeHoldingRegister(PLC_Reg.RESULT_REG, 2)
-            else:
-                rospy.loginfo("Simulation mode: Received NG signal from inspection result.")
+                if not self.simultation_mode:
+                    rospy.loginfo("Received NG signal from inspection result.")
+                    self.modbus_client.writeHoldingRegister(PLC_Reg.RESULT_REG, 2)
+                else:
+                    rospy.loginfo("Simulation mode: Received NG signal from inspection result.")
+        except Exception as e:
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            log_msg = {
+                "node_name":"plc Node",
+                "time_stamp":time_string,
+                "function_name":"inpspection_result_callback",
+                "error_msg": str(f" {e}")
+            }
+            self.error_log_pub.publish(json.dumps(log_msg)) 
 
     def emergencyFromPLC(self):
         """
@@ -150,14 +188,24 @@ class PlcNode():
         Returns:
             bool: True if emergency stop is triggered, False otherwise.
         """
-        if not self.simultation_mode:
-            emergency_signal = self.modbus_client.readHoldingRegister(PLC_Reg.EMERGENCY_REG)
-            if emergency_signal !=0:
-                pass
-                # rospy.loginfo("Emergency stop signal received from PLC.")
-                # rospy.logerr()
-                # return True
-        # return False
+        try:
+            if not self.simultation_mode:
+                emergency_signal = self.modbus_client.readHoldingRegister(PLC_Reg.EMERGENCY_REG)
+                if emergency_signal !=0:
+                    pass
+                    # rospy.loginfo("Emergency stop signal received from PLC.")
+                    # rospy.logerr()
+                    # return True
+            # return False
+        except Exception as e:
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            log_msg = {
+                "node_name":"plc Node",
+                "time_stamp":time_string,
+                "function_name":"emergencyFromPlc",
+                "error_msg": str(f" {e}")
+            }
+            self.error_log_pub.publish(json.dumps(log_msg)) 
     
     def processing_loop(self):
         """
@@ -168,20 +216,31 @@ class PlcNode():
             rospy.loginfo_throttle(5,"inside the process loop ")
             #check for emergency from plc 
             self.emergencyFromPLC()
+            try:
             
-            if self.start_inspection:
-                if not self.simultation_mode:
-                    # rospy.loginfo("start inspection has been started")
-                    self.camera_capture_trigger = self.modbus_client.readHoldingRegister(PLC_Reg.CAM_CAPTURE_REG)
-                    if  int(self.camera_capture_trigger) == 1 and self.grabbing == False:
-                        rospy.loginfo("Camera capture signal received from PLC.")
+                if self.start_inspection:
+                    if not self.simultation_mode:
+                        # rospy.loginfo("start inspection has been started")
+                        self.camera_capture_trigger = self.modbus_client.readHoldingRegister(PLC_Reg.CAM_CAPTURE_REG)
+                        if  int(self.camera_capture_trigger) == 1 and self.grabbing == False:
+                            rospy.loginfo("Camera capture signal received from PLC.")
+                            self.camera_capture_pub.publish(True)
+                            self.grabbing = True
+                    else:
+                        rospy.loginfo("Simulation mode: Camera capture signal received from PLC.")
                         self.camera_capture_pub.publish(True)
-                        self.grabbing = True
-                else:
-                    rospy.loginfo("Simulation mode: Camera capture signal received from PLC.")
-                    self.camera_capture_pub.publish(True)
-                    time.sleep(5)
+                        time.sleep(5)
+            except Exception as e:
+                time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+                log_msg = {
+                    "node_name":"plc Node",
+                    "time_stamp":time_string,
+                    "function_name":"processing_loop",
+                    "error_msg": str(f" {e}")
+                }
+                self.error_log_pub.publish(json.dumps(log_msg)) 
             rate.sleep()
+            
       
 
     def systemHealthcheck(self):
@@ -193,16 +252,26 @@ class PlcNode():
         """
         rate = rospy.Rate(1/5)
         while not rospy.is_shutdown():
-            health_json = {}
-            if not self.simultation_mode:
-                    health_status = self.modbus_client.readHoldingRegister(PLC_Reg.HEALTH_REG)
-                    if health_status == 1:
+            try:
+                health_json = {}
+                if not self.simultation_mode:
+                        health_status = self.modbus_client.readHoldingRegister(PLC_Reg.HEALTH_REG)
+                        if health_status == 1:
+                            self.plc_health.publish("connected")
+                                
+                        else:
+                            self.plc_health.publish("Disconnected")
+                else:
                         self.plc_health.publish("connected")
-                            
-                    else:
-                        self.plc_health.publish("Disconnected")
-            else:
-                    self.plc_health.publish("connected")
+            except Exception as e:
+                time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+                log_msg = {
+                    "node_name":"plc Node",
+                    "time_stamp":time_string,
+                    "function_name":"systemHealthcheck",
+                    "error_msg": str(f" {e}")
+                }
+                self.error_log_pub.publish(json.dumps(log_msg)) 
 
 
             # health_json["camera_one"] = self.camera_health_1

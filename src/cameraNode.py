@@ -25,6 +25,7 @@ from include.cameralib import IPCamera
 from include.cameraSimulationLib import SimulatedCamera
 from std_msgs.msg import Header
 from include.imageSaver import ImageSaver
+from datetime import datetime
 
 class CameraNode:
     def __init__(self):
@@ -72,6 +73,8 @@ class CameraNode:
         self.camera_1_health = rospy.Publisher("/camera_status_1",Bool,queue_size=5)
         self.camera_2_health = rospy.Publisher("/camera_status_2",Bool,queue_size=5)
         self.camera_3_health = rospy.Publisher("/camera_status_3",Bool,queue_size=5)
+        self.error_log_pub = rospy.Publisher("log/string",String,queue_size=20)
+        
         self.camera_health_publisher_dic = {
             "camera_1":self.camera_1_health,
             "camera_2":self.camera_2_health,
@@ -94,17 +97,27 @@ class CameraNode:
 
         Args:
             msg (string): Json string containing the master recipe.
+            {"customer_name":"MSIL","model_type":"N150 Jumbo","model_number":"XYZ","cam_1_sandwich_count":3,"cam_2_sandwich_count":3,"cam_3_sandwich_count":3,"user":"V Guard"}
         """
         if msg.data:
             try:
                 master_recipe = json.loads(msg.data)
                 # self.logic_class.set_master_recipe(master_recipe)
-                self.model_name = master_recipe.get("model_name", "default_model")
-                self.variant_name = master_recipe.get("variant_name","default_model")
+                self.model_name = master_recipe.get("model", "default_model")
+                self.variant_name = master_recipe.get("variant","default_model")
                 rospy.loginfo("Master recipe updated successfully.")
             except json.JSONDecodeError as e:
                 rospy.logerr(f"Failed to decode master recipe JSON: {e}")
         else:
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            log_msg = {
+                "node_name":"CameraNode",
+                "time_stamp":time_string,
+                "camera_id":self.camera_id,
+                "function_name":"masterRecipeCallback",
+                "error_msg": str(f" {e}")
+            }
+            self.error_log_pub.publish(json.dumps(log_msg)) 
             rospy.logwarn("Received empty master recipe message.")
         
     def dataCollectionFlagCallback(self,msg):
@@ -120,32 +133,43 @@ class CameraNode:
 
     def captureCallback(self,msg):
         print("captureCallback called with msg: ", msg.data)
-        if msg.data:
-            if self.simulation_mode:
-                image = self.simulation_camera.grab_frame()
-                
-            else:
-                
-                image = self.ip_camera.captureImage()
-                
-            if image is not None:
-                compressed_msg = CompressedImage()
-                compressed_msg.header = Header()
-                compressed_msg.header.stamp = rospy.Time.now()
-                compressed_msg.header.frame_id = self.camera_id
-                compressed_msg.format = "png"
-                success, encoded_image = cv2.imencode('.png', image)
-
-                if success:
-                    print("encoded_image shape: ", encoded_image.shape)
-                    compressed_msg.data = np.array(encoded_image).tobytes()
-                    self.image_publisher.publish(compressed_msg)
-                    self.grab_done_pub.publish(self.camera_id)
-
+        try:
+            if msg.data:
+                if self.simulation_mode:
+                    image = self.simulation_camera.grab_frame()
+                    
                 else:
-                    rospy.logerr("Failed to encode image")
-                    return
-                self.saveImage(image)
+                    
+                    image = self.ip_camera.captureImage()
+                    
+                if image is not None:
+                    compressed_msg = CompressedImage()
+                    compressed_msg.header = Header()
+                    compressed_msg.header.stamp = rospy.Time.now()
+                    compressed_msg.header.frame_id = self.camera_id
+                    compressed_msg.format = "png"
+                    success, encoded_image = cv2.imencode('.png', image)
+
+                    if success:
+                        print("encoded_image shape: ", encoded_image.shape)
+                        compressed_msg.data = np.array(encoded_image).tobytes()
+                        self.image_publisher.publish(compressed_msg)
+                        self.grab_done_pub.publish(self.camera_id)
+
+                    else:
+                        rospy.logerr("Failed to encode image")
+                        return
+                    self.saveImage(image)
+        except Exception as e:
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            log_msg = {
+                "node_name":"CameraNode",
+                "time_stamp":time_string,
+                "camera_id":self.camera_id,
+                "function_name":"captureCallback",
+                "error_msg": str(f" {e}")
+            }
+            self.error_log_pub.publish(json.dumps(log_msg)) 
 
     def uniqueId(self):
         """
@@ -157,15 +181,25 @@ class CameraNode:
         return (random_part + time_part).upper()
     
     def saveImage(self,image):
+        try:
+            image_name = self.uniqueId() + ".png"
+            image_folder = os.path.join(self.image_saving_path,self.model_name,self.variant_name,self.camera_id)
+            os.makedirs(image_folder, exist_ok=True)
+            image_path = os.path.join(image_folder, image_name)
+            
+            cv2.imwrite(image_path,image)
         
-        image_name = self.uniqueId() + ".png"
-        image_folder = os.path.join(self.image_saving_path,self.model_name,self.variant_name,self.camera_id)
-        os.makedirs(image_folder, exist_ok=True)
-        image_path = os.path.join(image_folder, image_name)
-        
-        cv2.imwrite(image_path,image)
-    
-        self.image_path_publisher.publish(image_path)
+            self.image_path_publisher.publish(image_path)
+        except Exception as e:
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            log_msg = {
+                "node_name":"CameraNode",
+                "time_stamp":time_string,
+                "camera_id":self.camera_id,
+                "function_name":"saveImage",
+                "error_msg": str(f" {e}")
+            }
+            self.error_log_pub.publish(json.dumps(log_msg))
 
         
     def connectivity_checker(self):
@@ -174,16 +208,27 @@ class CameraNode:
         """
         rate = rospy.Rate(1/2)
         while not rospy.is_shutdown():
+            try:
 
-            if self.simulation_mode:
-                self.camera_health_publisher_dic[self.camera_id].publish(True)
-
-            else:
-
-                if self.ip_camera.camera_concetivity():
+                if self.simulation_mode:
                     self.camera_health_publisher_dic[self.camera_id].publish(True)
+
                 else:
-                    self.camera_health_publisher_dic[self.camera_id].publish(False)
+
+                    if self.ip_camera.camera_concetivity():
+                        self.camera_health_publisher_dic[self.camera_id].publish(True)
+                    else:
+                        self.camera_health_publisher_dic[self.camera_id].publish(False)
+            except Exception as e:
+                time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+                log_msg = {
+                    "node_name":"CameraNode",
+                    "time_stamp":time_string,
+                    "camera_id":self.camera_id,
+                    "function_name":"connectivity_checker",
+                    "error_msg": str(f" {e}")
+                }
+                self.error_log_pub.publish(json.dumps(log_msg))
 
             
             rate.sleep()

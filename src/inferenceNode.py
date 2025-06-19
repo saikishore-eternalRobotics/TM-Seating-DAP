@@ -53,6 +53,7 @@ class InferenceNode():
         self.camera1_image_pub = rospy.Publisher("/inference/camera1/annotatedImage", CompressedImage, queue_size=10)
         self.camera2_image_pub = rospy.Publisher("/inference/camera2/annotatedImage", CompressedImage, queue_size=10)
         self.camera3_image_pub = rospy.Publisher("/inference/camera3/annotatedImage", CompressedImage, queue_size=10)
+        self.error_log_pub = rospy.Publisher("log/string",String,queue_size=20)
 
      
         self.logic_class = LogicClass(self.pos_plate_threshold)
@@ -69,9 +70,25 @@ class InferenceNode():
                 self.logic_class.set_master_recipe(master_recipe)
                 rospy.loginfo("Master recipe updated successfully.")
             except json.JSONDecodeError as e:
-                rospy.logerr(f"Failed to decode master recipe JSON: {e}")
+                time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+                log_msg = {
+                    "node_name":"Inference Node",
+                    "time_stamp":time_string,
+                    "function_name":"masterRecipeCallback",
+                    "error_msg": str(f" {e}")
+                }
+                self.error_log_pub.publish(json.dumps(log_msg)) 
+                # rospy.logerr(f"Failed to decode master recipe JSON: {e}")
         else:
-            rospy.logwarn("Received empty master recipe message.")
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            log_msg = {
+                "node_name":"Inference",
+                "time_stamp":time_string,
+                "function_name":"masterRecipeCallback",
+                "error_msg": str(f" {e}")
+            }
+            self.error_log_pub.publish(json.dumps(log_msg)) 
+            # rospy.logwarn("Received empty master recipe message.")
             
     def dataCollectionFlagCallback(self,msg):
         
@@ -99,26 +116,36 @@ class InferenceNode():
         """
         Publish the annotated image to the respective camera topic.
         """
-        compressed_msg = CompressedImage()
-        compressed_msg.header.stamp = rospy.Time.now()
-        compressed_msg.header.frame_id = camera_id
-        compressed_msg.format = "png"
-        success, encoded_image = cv2.imencode('.png', annotation_img)
-        rospy.logwarn(f"Publishing annotated image for camera {camera_id} with shape: {annotation_img.shape}")
-        
-        if success:
-            # b64_encoded = base64.b64encode(encoded_image)
-            # encoded_image = b64_encoded
-            rospy.logwarn(f"Encoded image size: {len(encoded_image)} bytes")
-            compressed_msg.data = np.array(encoded_image).tobytes()
-            if camera_id == "camera_1":
-                self.camera1_image_pub.publish(compressed_msg)
-            elif camera_id == "camera_2":
-                self.camera2_image_pub.publish(compressed_msg)
-            elif camera_id == "camera_3":
-                self.camera3_image_pub.publish(compressed_msg)
-        else:
-            rospy.logerr("Failed to encode image")
+        try:
+            compressed_msg = CompressedImage()
+            compressed_msg.header.stamp = rospy.Time.now()
+            compressed_msg.header.frame_id = camera_id
+            compressed_msg.format = "png"
+            success, encoded_image = cv2.imencode('.png', annotation_img)
+            rospy.logwarn(f"Publishing annotated image for camera {camera_id} with shape: {annotation_img.shape}")
+            
+            if success:
+                # b64_encoded = base64.b64encode(encoded_image)
+                # encoded_image = b64_encoded
+                rospy.logwarn(f"Encoded image size: {len(encoded_image)} bytes")
+                compressed_msg.data = np.array(encoded_image).tobytes()
+                if camera_id == "camera_1":
+                    self.camera1_image_pub.publish(compressed_msg)
+                elif camera_id == "camera_2":
+                    self.camera2_image_pub.publish(compressed_msg)
+                elif camera_id == "camera_3":
+                    self.camera3_image_pub.publish(compressed_msg)
+            else:
+                rospy.logerr("Failed to encode image")
+        except Exception as e:
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            log_msg = {
+                "node_name":"InferenceNode",
+                "time_stamp":time_string,
+                "function_name":"imagePublisherfun",
+                "error_msg": str(f" {e}")
+            }
+            self.error_log_pub.publish(json.dumps(log_msg)) 
 
     def generate_inspection_id(self):
         """
@@ -138,42 +165,64 @@ class InferenceNode():
         """
     # try:
         # Decode the compressed image
-        np_arr = np.frombuffer(msg.data, np.uint8)
-        image = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
-        camera_id = msg.header.frame_id 
-        if self.data_collection_flag:
-            self.imagePublisherfun(camera_id, image)
-            inspection_id,inspection_date = self.generate_inspection_id()
-            matched_results = { 'overall_result': False, 'inspection_id': inspection_id,"inspection_date":inspection_date}
-            self.inference_pub.publish(json.dumps(matched_results))
-            return
+        try:
+            np_arr = np.frombuffer(msg.data, np.uint8)
+            image = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
+            camera_id = msg.header.frame_id 
+            if self.data_collection_flag:
+                self.imagePublisherfun(camera_id, image)
+                inspection_id,inspection_date = self.generate_inspection_id()
+                matched_results = { 'overall_result': False, 'inspection_id': inspection_id,"inspection_date":inspection_date}
+                self.inference_pub.publish(json.dumps(matched_results))
+                print(matched_results)
+                return
+        except Exception as e:
+            
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            log_msg = {
+                "node_name":"Inference",
+                "time_stamp":time_string,
+                "function_name":"raw_image_Callback",
+                "error_msg": str(f" {e}")
+            }
+            self.error_log_pub.publish(json.dumps(log_msg)) 
             
             
-        
-        results,annotation_img = self.inference_model.predict(image)
-        
-        self.imagePublisherfun(camera_id, annotation_img)
-        
-        # self.annotation_img_list[camera_id] = annotation_img
-        self.all_infernce_results[camera_id] = results
-        print(f"Received image from camera {camera_id} with results: {len(results)}")
-        # print(self.all_infernce_results)
-        if len(self.all_infernce_results) == 3:
-            # Perform box matching
-            # print("length is three")
-            matched_results,ok_ng_result = self.logic_class.check_all_param(self.all_infernce_results)
-            inspection_id = self.generate_inspection_id()
-            print(type(matched_results))
-            matched_results["inspection_id"] = inspection_id
-            print(matched_results)
-            self.annotation_img_list.clear()
-            self.all_infernce_results.clear()
-            self.inspection_result_pub.publish(ok_ng_result)
+        try:
+            results,annotation_img = self.inference_model.predict(image)
+            
+            self.imagePublisherfun(camera_id, annotation_img)
+            
+            # self.annotation_img_list[camera_id] = annotation_img
+            self.all_infernce_results[camera_id] = results
+            print(f"Received image from camera {camera_id} with results: {len(results)}")
+            # print(self.all_infernce_results)
+            if len(self.all_infernce_results) == 3:
+                # Perform box matching
+                # print("length is three")
+                matched_results,ok_ng_result = self.logic_class.check_all_param(self.all_infernce_results)
+                inspection_id, inspection_date = self.generate_inspection_id()
+                print(type(matched_results))
+                matched_results["inspection_id"] = inspection_id
+                matched_results["inspection_date"] = inspection_date
+                print(matched_results)
+                self.annotation_img_list.clear()
+                self.all_infernce_results.clear()
+                self.inspection_result_pub.publish(ok_ng_result)
 
-            # Publish results
-            self.inference_pub.publish(json.dumps(matched_results))
-        # except Exception as e:
-        #     rospy.logerr(f"Error processing raw image: {e}")
+                # Publish results
+                self.inference_pub.publish(json.dumps(matched_results))
+            # except Exception as e:
+            #     rospy.logerr(f"Error processing raw image: {e}")
+        except Exception as e:
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            log_msg = {
+                "node_name":"Inference",
+                "time_stamp":time_string,
+                "function_name":"raw_image_callback 2",
+                "error_msg": str(f" {e}")
+            }
+            self.error_log_pub.publish(json.dumps(log_msg)) 
     def shutdown(self):
 
         rospy.loginfo("Shutting down inference node")
