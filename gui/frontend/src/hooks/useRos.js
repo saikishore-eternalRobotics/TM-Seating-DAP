@@ -48,7 +48,7 @@ export default function useROS({
       retryCount.current = 0;
       rosRef.current = ros;
       setIsConnected(true);
-      subscribeToTopics(ros);
+      subscribeToTopics(rosInstance);
     });
 
     ros.on('error', (err) => {

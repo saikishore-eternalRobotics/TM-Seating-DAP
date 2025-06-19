@@ -1,8 +1,10 @@
-*.png
-*.jpg
+
+data/
 *.pt
 # *.bin
 *.pyc
 dist/SP_KEY
 gui/frontend/node_modules/
 gui/backend/node_modules/
+
+gui/logs/app.log
