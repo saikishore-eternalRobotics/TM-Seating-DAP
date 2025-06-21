@@ -44,8 +44,8 @@ export default function Overview() {
           const data = {date,shift}
           const totalInspectionRes = await OverviewTotalInspectionsApi(data);
           const recentInspectionRes = await OverviewRecentInspectionsApi(data);
-          console.log("overview data",totalInspectionRes?.data[0],recentInspectionRes?.data);
-          const updatedCards=updateCardsData(cardsData,totalInspectionRes?.data[0])
+          console.log("overview data",totalInspectionRes?.data,recentInspectionRes?.data);
+          const updatedCards=updateCardsData(cardsData,totalInspectionRes?.data)
           setCardsData(updatedCards);
           setInspectionData(recentInspectionRes?.data)
         }catch(err){
@@ -71,8 +71,8 @@ export default function Overview() {
             const data = {date,shift}
             const totalInspectionRes = await OverviewTotalInspectionsApi(data);
             const recentInspectionRes = await OverviewRecentInspectionsApi(data);
-            console.log("overview data",totalInspectionRes?.data[0],recentInspectionRes?.data);
-            const updatedCards=updateCardsData(cardsData,totalInspectionRes?.data[0])
+            console.log("overview data",totalInspectionRes?.data,recentInspectionRes?.data);
+            const updatedCards=updateCardsData(cardsData,totalInspectionRes?.data)
             setCardsData(updatedCards);
             setInspectionData(recentInspectionRes?.data)
         }else{
@@ -91,7 +91,7 @@ export default function Overview() {
       <ShiftsTab shift={shift} handleShift={handleShift} />
       <SummaryCards cardsData={cardsData} />
       <div className='overview_main_table'>
-        <BoxHeader title={`Recent Inspections (${0})`} />
+        <BoxHeader title={`Recent Inspections (${inspectionData?.length})`} />
         <Table  headers={inspection_headers} data={inspectionData} title="Inspections" page={0} loader={loader} />
       </div>
     </div>

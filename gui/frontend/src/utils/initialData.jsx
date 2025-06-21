@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { BatteriesSvg, OkSvg, NgSvg, DefectsSvg, OverviewSvg, AnalyticsSvg, ReportsSvg, ConfigureSvg} from '../components/svgicons/SvgIcons.jsx';
+import { BatteriesSvg, OkSvg, NgSvg,  OverviewSvg, AnalyticsSvg, ReportsSvg, ConfigureSvg, PercentSvg} from '../components/svgicons/SvgIcons.jsx';
 
 export const variants = [
   {
@@ -120,38 +120,38 @@ export const shifts_data = [
 export const cards_data = [
   {
     title:"Total Batteries Inspected",
-    value:0,
+    value:'-',
     svg: <BatteriesSvg />,
     bgColor:"#dae3f5",
     key:"total_inspections"
   },
   {
     title:"OK Batteries",
-    value:0,
+    value:'-',
     svg: <OkSvg />,
     bgColor:"#d7f0e5",
     key:"ok_inspections"
   },
   {
     title:"NG Batteries",
-    value:0,
+    value:'-',
     svg: <NgSvg />,
     bgColor:"#ffddd6",
     key:"ng_inspections"
   },
   {
-    title: "Defects",
-    value:0,
-    svg: <DefectsSvg />,
-    bgColor:"#fec",
-    key:"defects"
+    title: "Percent NG Inspections",
+    value:'-',
+    svg: <PercentSvg />,
+    bgColor:"#ffddd6",
+    key:"percentage_ng_inspections"
   }
 ]
 
 export const inspection_headers = [
   "INSPECTION ID",
+  "CUSTOMER NAME",
   "MODEL TYPE",
-  "VARIANT",
   "MODEL NUMBER",
   "DATE & TIME",
   "SHIFT",
@@ -161,13 +161,12 @@ export const inspection_headers = [
 
 export const file_headers = [
   "INSPECTION ID",
+  "CUSTOMER NAME",
   "MODEL TYPE",
-  "VARIANT",
   "MODEL NUMBER",
   "DATE & TIME",
   "SHIFT",
-  "STATUS",
-  "DEFECTS"
+  "STATUS"
 ]
 
 export const inspection_data = [

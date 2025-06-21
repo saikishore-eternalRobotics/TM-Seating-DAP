@@ -110,3 +110,11 @@
     border-radius: 8px !important;
     background-color: rgba(0, 0, 0, 0.4) !important;
 }
+
+.ok_colored_text{
+    color:#36b37e  !important;
+}
+
+.ng_colored_text{
+    color: #ff5630 !important;
+}

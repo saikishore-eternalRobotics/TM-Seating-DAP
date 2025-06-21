@@ -1,8 +1,8 @@
 <launch>
 
 
-    <param name="data_collection_image_path" value="/home/jay/catkin_ws/src/vguard/data/data_collection" />
-    <param name="ng_image_save_path" value="/home/jay/catkin_ws/src/vguard/data/NG_images_data" />
+    <param name="data_collection_image_path" value="/media/eternal/Extreme SSD/data/data_collection" />
+    <param name="ng_image_save_path" value="/media/eternal/Extreme SSD/data/NG_images_data" />
     <param name="log_folder" value="$(find vguard)/logs" />
 
     

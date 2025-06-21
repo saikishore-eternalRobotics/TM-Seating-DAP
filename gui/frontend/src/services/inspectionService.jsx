@@ -59,8 +59,8 @@ export function ReportsInspectionsApi(data){
   return axios.post(`${baseURL}/api/reports/`, data)
 }
 
-export function ImageCamApi(cam,id){
-  return `${baseURL}/api/inspectionimages/${cam}/${id}`
+export function ImageCamApi(cam,id,model){
+  return `${baseURL}/api/inspectionimages/${cam}/${id}/${model}`
 }
 
 export function InspectionResultApi(data){

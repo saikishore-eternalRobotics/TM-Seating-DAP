@@ -6,6 +6,7 @@ const path = require('path');
 const cookieParser = require('cookie-parser');
 const requestLogger = require('./middlewares/requestLogger.js');
 const errorHandler = require('./middlewares/errorHandler.js');
+const fs = require('fs');
 
 dotenv.config();
 
@@ -52,15 +53,27 @@ app.get('/api/health', (req, res) => {
 
 const conditionalStatic = (req, res, next) => {
   try {
-    let cam = req?.params?.cam;
-    let inspection_id = req?.params?.inspection_id;    
-    const temp =`${process.env.IMAGE_INSPECTION_DIR}${cam}\\${inspection_id}${process.env.IMAGES_EXTENSION}`;
-    express.static(temp)(req, res, next);
+    const cam = req?.params?.cam;
+    const inspection_id = req?.params?.inspection_id;    
+    const model_number = req?.params?.model_number;
+
+    const baseDir = path.resolve(process.env.IMAGE_INSPECTION_DIR || '../../inspected_img');
+    const imageDir = path.join(baseDir, cam); 
+    const fileName = `${model_number}_${inspection_id}${process.env.IMAGES_EXTENSION || '.jpg'}`;
+    const filePath = path.join(imageDir, fileName);
+
+    if (fs.existsSync(filePath)) {
+      return res.sendFile(filePath);
+    } else {
+      return res.status(404).json({ message: "Image not found." });
+    }
+
   } catch (err) {
-    res.json("You don't have access to the image.");
+    console.error(err);
+    res.status(500).json({ message: "You don't have access to the image." });
   }
 };
-app.use("/api/inspectionimages/:cam/:inspection_id", conditionalStatic);
+app.get("/api/inspectionimages/:cam/:inspection_id/:model_number", conditionalStatic);
 
 app.get('/{*any}', (req, res) => {
   res.sendFile(

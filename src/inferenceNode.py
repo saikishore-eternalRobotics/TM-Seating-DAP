@@ -70,7 +70,7 @@ class InferenceNode():
                 self.logic_class.set_master_recipe(master_recipe)
                 rospy.loginfo("Master recipe updated successfully.")
             except json.JSONDecodeError as e:
-                time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+                time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 log_msg = {
                     "node_name":"Inference Node",
                     "time_stamp":time_string,
@@ -80,7 +80,7 @@ class InferenceNode():
                 self.error_log_pub.publish(json.dumps(log_msg)) 
                 # rospy.logerr(f"Failed to decode master recipe JSON: {e}")
         else:
-            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             log_msg = {
                 "node_name":"Inference",
                 "time_stamp":time_string,

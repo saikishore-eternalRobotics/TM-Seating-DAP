@@ -23,12 +23,19 @@ export default function Table({page,headers,data,title,handleChangeDataPopup,loa
                 (data?.slice(page * 5, (page + 1) * 5).map((item,index) =>(
                     title === "Inspections" ? <tr key={index}>
                         <td>{item?.inspection_id}</td>
+                        <td>{item?.customer_name}</td>
                         <td>{item?.model_type}</td>
-                        <td>{item?.variant}</td>
                         <td>{item?.model_number}</td>
                         <td>{item?.date}</td>
                         <td>{item?.shift}</td>
-                        <td>{item?.inspection_result}</td>
+                        <td >
+                            <p style={{color:`${item?.inspection_result === "OK" ? "#36b37e" : "#ff5630"}`,
+                                backgroundColor:`${item?.inspection_result === "OK" ? "rgba(215, 240, 229, 0.5)" : "rgba(255, 221, 214, 0.5)"}`,
+                                textAlign:'center',padding:'6px',borderRadius:'5px',fontWeight:'600'}}
+                            >
+                                {item?.inspection_result}
+                            </p>
+                        </td>
                         <td>
                             <a href={`/inspectionpage/${btoa(JSON.stringify(item))}`} target="_blank" style={{color:'#395dab',cursor:'pointer',fontWeight:'600'}}>View Details</a>
                         </td>

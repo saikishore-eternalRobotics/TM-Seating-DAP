@@ -33,12 +33,7 @@ export default function Configure() {
     const handleUsersGoToNumberChange = (number) => {
       setUsersGoToNumber(number);
     }
-  
-    const handleUsersPageChangeOnGoToNumberChange = (event) => {
-      event.preventDefault();
-      const pageValue = usersGoToNumber ? parseInt(usersGoToNumber) > Math.ceil(users_data.length / 5) ? Math.ceil(users_data.length / 5) - 1 : parseInt(usersGoToNumber) < 1 ? 0 : parseInt(usersGoToNumber) - 1 : 0
-      handleUsersPageChange(pageValue);
-    };
+
 
    const [modelsPage,setModelsPage] = useState(0)
    const handleModelsPageChange = (direction) =>{
@@ -56,11 +51,7 @@ export default function Configure() {
       setModelsGoToNumber(number);
     }
   
-    const handleModelsPageChangeOnGoToNumberChange = (event) => {
-      event.preventDefault();
-      const pageValue = modelsGoToNumber ? parseInt(modelsGoToNumber) > Math.ceil(models_data.length / 5) ? Math.ceil(models_data.length / 5) - 1 : parseInt(modelsGoToNumber) < 1 ? 0 : parseInt(modelsGoToNumber) - 1 : 0
-      handleModelsPageChange(pageValue);
-    };
+
 
     const [dataPopUp,setDataPopUp] = useState(false)
     const [popupTitle,setPopupTitle] = useState('')
@@ -73,6 +64,18 @@ export default function Configure() {
     const [batteriesData,setBatteriesData] = useState({})
 
     const [inputErrors, setInputErrors] = useState({});
+
+    const handleUsersPageChangeOnGoToNumberChange = (event) => {
+      event.preventDefault();
+      const pageValue = usersGoToNumber ? parseInt(usersGoToNumber) > Math.ceil(tableUsersData.length / 5) ? Math.ceil(tableUsersData.length / 5) - 1 : parseInt(usersGoToNumber) < 1 ? 0 : parseInt(usersGoToNumber) - 1 : 0
+      setUsersPage(pageValue);
+    };
+
+    const handleModelsPageChangeOnGoToNumberChange = (event) => {
+      event.preventDefault();
+      const pageValue = modelsGoToNumber ? parseInt(modelsGoToNumber) > Math.ceil(tableBatteriesData.length / 5) ? Math.ceil(tableBatteriesData.length / 5) - 1 : parseInt(modelsGoToNumber) < 1 ? 0 : parseInt(modelsGoToNumber) - 1 : 0
+      setModelsPage(pageValue);
+    };
 
     const handleChangeDataPopup = (title,item) =>{
       setPopupTitle(title)

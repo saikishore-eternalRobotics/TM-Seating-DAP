@@ -3,20 +3,21 @@ const pool = require('../config/db');
 const getTotalInspections = (date,shift) => {
   return new Promise((resolve, reject) => {
 
-    let query = `SELECT 
-            COUNT(*) AS total_inspections,
-            CAST(SUM(CASE WHEN inspection_result = 'OK' THEN 1 ELSE 0 END) AS SIGNED) AS ok_inspections,
-            CAST(SUM(CASE WHEN inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections,
-            CAST(SUM(defects) AS SIGNED) as defects
-        FROM 
-            inspections
-        WHERE 
-            DATE(inspection_date) = ?`;
-    let queryParams = [date]   
+    let query = `
+      SELECT 
+        COUNT(*) AS total_inspections,
+        CAST(SUM(CASE WHEN i.inspection_result = 'OK' THEN 1 ELSE 0 END) AS SIGNED) AS ok_inspections,
+        CAST(SUM(CASE WHEN i.inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections
+      FROM inspections i
+      JOIN shifts s ON i.shift_id = s.id
+      WHERE DATE(i.inspection_date) = ?
+      AND i.data_collection = 0`;
 
-    if(shift !== 'All'){
-        query += ` AND shift = ?;`;
-        queryParams.push(shift)
+    let queryParams = [date];
+
+    if (shift !== 'All') {
+      query += ` AND s.shift = ?`;
+      queryParams.push(shift);
     }
 
     pool.getConnection((err,connection) => {
@@ -36,25 +37,29 @@ const getTotalInspections = (date,shift) => {
 
 const getRecentInspections = (date,shift) => {
   return new Promise((resolve, reject) => {
-    let query = `select 
-      inspection_id,
-      model_type,
-      variant,
-      model_number,
-      shift,
-      DATE_FORMAT(inspection_date, '%d-%m-%Y %H:%i:%s') AS date,
-      inspection_result,
-      defects,
-      defect_details from inspections where DATE(inspection_date) = ?` ;
+    let query = `SELECT 
+      i.inspection_id,
+      m.model_type,
+      m.model_number,
+      m.customer_name,
+      s.shift,
+      DATE_FORMAT(i.inspection_date, '%d-%m-%Y %H:%i:%s') AS date,
+      i.inspection_result
+      FROM inspections i
+      JOIN master_copy m ON i.master_copy_id = m.id
+      JOIN shifts s ON i.shift_id = s.id
+      WHERE DATE(i.inspection_date) = ?
+      AND i.data_collection = 0` ;
     let queryParams = [date]
 
 
     if(shift !== 'All'){
-        query += ` AND shift = ?`;
+        query += ` AND s.shift = ?`;
         queryParams.push(shift)
     }
 
-    query+=  ` order by inspection_date desc limit 5;`;
+    query+=  ` ORDER BY i.inspection_date DESC LIMIT 5;`;
+    
 
     pool.getConnection((err,connection) => {
       if(err) {

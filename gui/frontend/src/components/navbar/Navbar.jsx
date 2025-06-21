@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import './Navbar.css';
 import vguard_logo from '../../assets/images/vguard_logo.webp'
 import hypervise_logo from '../../assets/images/hypervise-blue-logo.png'
@@ -16,11 +15,12 @@ export default function Navbar() {
     return () => clearInterval(interval); 
   }, []);
 
-  const navigate = useNavigate();
   const {fetchUser} = useAuth();
   useEffect(() => {
+    if(fetchUser){
       fetchUser();
-  },[navigate])
+    }
+  },[])
   return (
     <div className='navbar_main'>
         <img src={hypervise_logo} alt='Hypervise'/>

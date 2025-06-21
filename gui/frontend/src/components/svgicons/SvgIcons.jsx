@@ -152,7 +152,7 @@ export function DeleteSvg(){
 
 export function BackArrowSvg({handleFunc}) {
     return (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" onClick={handleFunc}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" onClick={handleFunc} style={{cursor: "pointer"}}>
             <path d="M21.375 12a1.125 1.125 0 0 1-1.125 1.125H6.469l4.83 4.83a1.127 1.127 0 0 1-1.594 1.593l-6.75-6.75a1.125 1.125 0 0 1 0-1.594l6.75-6.75a1.127 1.127 0 0 1 1.594 1.594l-4.83 4.827H20.25A1.125 1.125 0 0 1 21.375 12z" fill="#101623"/>
         </svg>
     )
@@ -172,6 +172,14 @@ export function ClosedEyeSvg() {
             <path d="M2 2L22 22" stroke="#898989" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
             <path d="M6.71277 6.7226C3.66479 8.79527 2 12 2 12C2 12 5.63636 19 12 19C14.0503 19 15.8174 18.2734 17.2711 17.2884M11 5.05822C11.3254 5.02013 11.6588 5 12 5C18.3636 5 22 12 22 12C22 12 21.3082 13.3317 20 14.8335" stroke="#898989" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
             <path d="M14 14.2362C13.4692 14.7112 12.7684 15.0001 12 15.0001C10.3431 15.0001 9 13.657 9 12.0001C9 11.1764 9.33193 10.4303 9.86932 9.88818" stroke="#898989" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+    )
+}
+
+export function PercentSvg() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="m14.288 3.037-11.25 11.25a.94.94 0 1 1-1.328-1.328l11.25-11.25a.94.94 0 1 1 1.328 1.328zm-12.56 3.11A3.125 3.125 0 1 1 6.15 1.728a3.125 3.125 0 0 1-4.422 4.417zm.96-2.21a1.25 1.25 0 1 0 2.5.002 1.25 1.25 0 0 0-2.5-.002zm12.5 8.126a3.125 3.125 0 1 1-6.25 0 3.125 3.125 0 0 1 6.25 0zm-1.876 0a1.24 1.24 0 0 0-.366-.885 1.25 1.25 0 1 0 .367.884z" fill="#FF5630"/>
         </svg>
     )
 }

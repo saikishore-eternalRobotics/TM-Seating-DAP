@@ -12,13 +12,13 @@ export default function useROS({
 
   const [images, setImages] = useState({ camera1: null, camera2: null, camera3: null });
   const [inspectionResult, setInspectionResult] = useState(null);
-  const [machineState, setMachineState] = useState(JSON.parse(localStorage?.getItem('machineState')) || '--');
-  const [plc,setPlc] = useState(JSON.parse(localStorage?.getItem('plc')) || '--');
-  const [cameraStatus1,setCameraStatus1] = useState(JSON.parse(localStorage.getItem('cameraStatus1')) || null)
-  const [cameraStatus2,setCameraStatus2] = useState(JSON.parse(localStorage.getItem('cameraStatus2')) || null)
-  const [cameraStatus3,setCameraStatus3] = useState(JSON.parse(localStorage.getItem('cameraStatus3')) || null)
+  const [machineState, setMachineState] = useState('--');
+  const [plc,setPlc] = useState('--');
+  const [cameraStatus1,setCameraStatus1] = useState(false)
+  const [cameraStatus2,setCameraStatus2] = useState(false)
+  const [cameraStatus3,setCameraStatus3] = useState(false)
 
-  const [power,setPower] = useState(JSON.parse(localStorage.getItem('power')) || '--')
+  const [power,setPower] = useState('--')
     
 
   const [isConnected, setIsConnected] = useState(false);
@@ -98,7 +98,6 @@ export default function useROS({
       messageType: 'std_msgs/String',
     }).subscribe((msg) => {
       setMachineState(msg.data);
-      localStorage.setItem('machineState', JSON.stringify(msg.data));
     });
 
     new ROSLIB.Topic({
@@ -107,7 +106,6 @@ export default function useROS({
       messageType: 'std_msgs/String',
     }).subscribe((msg) => {
         setPlc(msg.data);
-        localStorage.setItem('plc', JSON.stringify(msg.data));
     });
 
     new ROSLIB.Topic({
@@ -116,7 +114,6 @@ export default function useROS({
       messageType: 'std_msgs/Bool',
     }).subscribe((msg) => {
       setCameraStatus1(msg.data);
-      localStorage.setItem('cameraStatus1', JSON.stringify(msg.data));
     });
 
     new ROSLIB.Topic({
@@ -125,7 +122,6 @@ export default function useROS({
       messageType: 'std_msgs/Bool',
     }).subscribe((msg) => {
       setCameraStatus2(msg.data);
-      localStorage.setItem('cameraStatus2', JSON.stringify(msg.data));
     });
 
     new ROSLIB.Topic({
@@ -134,7 +130,6 @@ export default function useROS({
       messageType: 'std_msgs/Bool',
     }).subscribe((msg) => {
       setCameraStatus3(msg.data);
-      localStorage.setItem('cameraStatus3', JSON.stringify(msg.data));
     });
 
 
@@ -144,7 +139,6 @@ export default function useROS({
       messageType: 'std_msgs/String',
     }).subscribe((msg) => {
       setPower(msg.data);
-      localStorage.setItem('power', JSON.stringify(msg.data));
     });
   };
 

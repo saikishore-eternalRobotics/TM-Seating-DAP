@@ -75,7 +75,7 @@ export function SummaryCards({ cardsData }) {
               {card?.svg}
             </div>
             <p className='summary_card_title'>{card?.title}</p>
-            <p className='summary_card_value'>{card?.value}</p>
+            <p className='summary_card_value'>{card?.value}{card?.key==="percentage_ng_inspections" ? "%" : ""}</p>
           </div>
         ))
       }
@@ -86,7 +86,7 @@ export function SummaryCards({ cardsData }) {
 export function BoxHeader({title,handleFunc}){
   return (
   <div className="box_header_title">
-    {title === "Inspection Details" ? <BackArrowSvg handleFunc={handleFunc} /> :<div className="box_header_title_div"></div>}
+    {title === "Inspection Details" ? <BackArrowSvg handleFunc={handleFunc}/> :<div className="box_header_title_div"></div>}
     <p style={{fontSize: title === "Inspection Details" ? "24px" : null, fontWeight: title === "Inspection Details" ? "600" : null, lineHeight: title === "Inspection Details" ? "1.25": null,color: title === "Inspection Details" ? "#101623" : null}}>{title}</p>
   </div>
   )

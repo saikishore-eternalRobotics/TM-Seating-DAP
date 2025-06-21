@@ -29,7 +29,7 @@ const getPastInspectionsData = () => {
         if (err) {
           return reject(err);
         }
-        return resolve(result);
+        resolve(result);
       });
     });
   });
@@ -67,7 +67,10 @@ const insertInspectionsData = (inputs) => {
       if (err) return reject(err);
 
       connection.beginTransaction(async (err) => {
-        if (err) return reject(err);
+        if (err) {
+          connection.release();
+          return reject(err);
+        }
 
         const {
           inspection_id,
@@ -84,9 +87,6 @@ const insertInspectionsData = (inputs) => {
           user
         } = inputs;
 
-        console.log("inspection time",inspection_date);
-        
-
         const getMasterIdQuery = `
           SELECT id FROM master_copy 
           WHERE customer_name = ? AND model_type = ? AND model_number = ?
@@ -94,17 +94,27 @@ const insertInspectionsData = (inputs) => {
 
         connection.query(getMasterIdQuery, [customerName, modelType, modelNumber], (err, masterRows) => {
           if (err) {
-            return connection.rollback(() => reject(err));
+            return connection.rollback(() => {
+              connection.release();
+              reject(err);
+            });
           }
 
           if (masterRows.length === 0) {
-            return connection.rollback(() => reject(new Error("Battery not found in master_copy")));
+            return connection.rollback(() => {
+              connection.release();  
+              reject(new Error("Battery not found in master_copy"));
+            });
           }
 
           const master_copy_id = masterRows[0].id;
 
-          //  Get shift_id from shifts table
-          const inspectionTime = new Date(inspection_date).toTimeString().split(' ')[0];
+          const inspectionDate = new Date(inspection_date);
+          inspectionDate.setMinutes(inspectionDate.getMinutes() + 330);
+          const inspectionTime = inspectionDate.toTimeString().split(' ')[0];
+          const pad = n => String(n).padStart(2, '0');
+          const formattedInspectionDate = `${inspectionDate.getFullYear()}-${pad(inspectionDate.getMonth()+1)}-${pad(inspectionDate.getDate())} ${pad(inspectionDate.getHours())}:${pad(inspectionDate.getMinutes())}:${pad(inspectionDate.getSeconds())}`;
+          
           const getShiftQuery = `
             SELECT id FROM shifts
             WHERE (
@@ -116,16 +126,21 @@ const insertInspectionsData = (inputs) => {
 
           connection.query(getShiftQuery, [inspectionTime,inspectionTime,inspectionTime], (err, shiftRows) => {
             if (err) {
-              return connection.rollback(() => reject(err));
+              return connection.rollback(() => {
+                connection.release();
+                reject(err);
+              });
             }
 
             if (shiftRows.length === 0) {
-              return connection.rollback(() => reject(new Error("No shift matched the inspection time")));
+              return connection.rollback(() => {
+                connection.release(); 
+                reject(new Error("No shift matched the inspection time"));
+              });
             }
 
             const shift_id = shiftRows[0].id;
 
-            // final insert
             const insertQuery = `
               INSERT INTO inspections (
                 inspection_id, master_copy_id, shift_id, inspection_date, 
@@ -134,18 +149,31 @@ const insertInspectionsData = (inputs) => {
               VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             `;
 
-            const rosDetails = JSON.stringify({
-              marking_point,
-              camera_1,
-              camera_2,
-              camera_3
-            });
+            let rosDetails;
+
+            const hasRosData =
+              typeof marking_point !== 'undefined' ||
+              typeof camera_1 !== 'undefined' ||
+              typeof camera_2 !== 'undefined' ||
+              typeof camera_3 !== 'undefined';
+
+            if (hasRosData) {
+              rosDetails = JSON.stringify({
+                marking_point,
+                camera_1,
+                camera_2,
+                camera_3
+              });
+            } else {
+              rosDetails = JSON.stringify({});
+            }
+
 
             const values = [
               inspection_id,
               master_copy_id,
               shift_id,
-              inspection_date,
+              formattedInspectionDate,
               overall_result ? 'OK' : 'NG',
               rosDetails,
               dataCollection,
@@ -154,12 +182,21 @@ const insertInspectionsData = (inputs) => {
 
             connection.query(insertQuery, values, (err, result) => {
               if (err) {
-                return connection.rollback(() => reject(err));
+                return connection.rollback(() => {
+                  connection.release();
+                  reject(err);
+                });
               }
 
               connection.commit((err) => {
-                if (err) return connection.rollback(() => reject(err));
-                return resolve(result);
+                if (err) {
+                  return connection.rollback(() => {
+                    connection.release();
+                    reject(err);
+                  });
+                }
+                connection.release(); 
+                resolve(result);
               });
             });
           });
@@ -228,7 +265,7 @@ const getMasterList = ({ customer, model, model_number }) => {
         const models = [...new Set(rows.map(row => row.model_type))];
         const modelNumbers = [...new Set(rows.map(row => row.model_number))];
 
-        return resolve({ customers, models, modelNumbers });
+        resolve({ customers, models, modelNumbers });
       });
     });
   });
@@ -256,7 +293,7 @@ const getMasterData = ({ customer, model, model_number }) => {
       connection.query(query, [customer, model, model_number], (err, rows) => {
         connection.release();
         if (err) return reject(err);
-        return resolve(rows);
+        resolve(rows);
       });
     });
   });

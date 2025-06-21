@@ -64,8 +64,8 @@ export default function Reports() {
 
   const handlePageChangeOnGoToNumberChange = (event) => {
     event.preventDefault();
-    const pageValue = goToNumber ? parseInt(goToNumber) > Math.ceil(table_data.length / 5) ? Math.ceil(table_data.length / 5) - 1 : parseInt(goToNumber) < 1 ? 0 : parseInt(goToNumber) - 1 : 0
-    handlePageChange(pageValue);
+    const pageValue = goToNumber ? parseInt(goToNumber) > Math.ceil(data.length / 5) ? Math.ceil(data.length / 5) - 1 : parseInt(goToNumber) < 1 ? 0 : parseInt(goToNumber) - 1 : 0
+    setPage(pageValue);
   };
 
   useEffect(() => {

@@ -22,6 +22,7 @@ class LogNode:
         self.log_path = rospy.get_param("log_folder",)
 
         self.log_str_sub = rospy.Subscriber("log/string",String,self.logwriterCallback,queue_size=20)
+        # os.mkdir(self.log_path,)
          
     def logwriterCallback(self,msg):
         

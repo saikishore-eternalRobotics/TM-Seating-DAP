@@ -1,6 +1,6 @@
 import Navbar from "../../components/navbar/Navbar.jsx";
 import "./Inspection.css";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Popup from "../../components/popup/Popup.jsx";
 import { Switch, Image, message } from "antd";
 import {
@@ -93,9 +93,7 @@ export default function Inspection() {
 
   const [inspectionStatus, setInspectionStatus] = useState("Stop");
 
-  const [dataCollection, setDataCollection] = useState(
-    JSON.parse(localStorage.getItem("dataCollection")) || false
-  );
+  const [dataCollection, setDataCollection] = useState(false);
 
   const handleDataCollection = () => {
     if(inspectionStatus === "Start"){
@@ -112,15 +110,15 @@ export default function Inspection() {
     }
   };
 
-  const [dataCollectionInputs,setDataCollectionInputs] = useState(JSON.parse(localStorage.getItem('dataCollectionInputs')) || null)
+  const [dataCollectionInputs,setDataCollectionInputs] = useState(null)
   const [dataCollectionInputErrors, setDataCollectionInputErrors] = useState({
     customer_name: null,
     model_number: null
   });
 
   const handleInspectionStatus = () => {
-    if(dataInputs === null){
-      message.error("Please Load the recipe before starting the inspection");
+    if(dataInputs === null && dataCollectionInputs === null){
+      message.error("Please Load the recipe / Enter the Data Collection inputs before starting the inspection");
       return
     }
     const nextStatus = inspectionStatus === "Stop" ? "Start" : "Stop";
@@ -138,7 +136,6 @@ export default function Inspection() {
   };
 
   const handleSelectChange = (key, value) => {
-    console.log(key,value,dataPopUptitle);
     
     if(dataPopUptitle === "Load Recipe"){
       setDataInputs((prev) => ({
@@ -194,9 +191,7 @@ export default function Inspection() {
       publishDataCollection(false);
       setDataPopUp(false)
       setDataCollection(false)
-      localStorage.setItem("dataCollection", JSON.stringify(false));
       setDataCollectionInputs(null)
-      localStorage.setItem('dataCollectionInputs', JSON.stringify(null));
       setDataCollectionInputErrors({
         customer_name: null,
         model_number: null
@@ -228,7 +223,6 @@ export default function Inspection() {
   };
 
   const handleLoadRecipe = () => {
-    console.log(dataPopUptitle,dataCollectionInputs);
     
     if(dataPopUptitle === "Load Recipe"){
         const errors = {
@@ -241,24 +235,33 @@ export default function Inspection() {
         setInputErrors(errors);
         return;
       }
-      console.log(dataInputs,masterData);
 
+      const finalMasterData = {
+        customer_name:masterData?.customer_ame,
+        model_type:masterData?.model_type,
+        model_number:masterData?.model_number,
+        cam1: {sandwich : masterData?.cam_1_sandwich_count},
+        cam2: {sandwich : masterData?.cam_2_sandwich_count},
+        cam3: {sandwich : masterData?.cam_3_sandwich_count}
+      }
 
       // Send data to ROS
       if (isConnected) {
-        publishMasterData(masterData);
+        publishMasterData(finalMasterData);
         console.log(
-          `[ROS] Published live data: ${JSON.stringify(masterData)}`
+          `[ROS] Published live data: ${JSON.stringify(finalMasterData)}`
         );
         setDataPopUp(false);
       }
+
+      
       else{
         console.log("ROS not connected. Could not publish inspection status.");
         message.error("Something went wrong.");
       }
     }else if(dataPopUptitle === "Data Collection Mode"){
       const errors = {
-        customer_name: ( dataCollectionInputs && dataCollectionInputs.customer_name) ? "" : "Variant is required.",
+        customer_name: ( dataCollectionInputs && dataCollectionInputs.customer_name) ? "" : "Customer Name is required.",
         model_number: ( dataCollectionInputs && dataCollectionInputs.model_number) ? "" : "Model Number is required."
       }
       const hasError =
@@ -268,14 +271,11 @@ export default function Inspection() {
         setDataCollectionInputErrors(errors);
         return;
       }
-      console.log(dataCollectionInputs);
       if (isConnected) {
         publishDataCollection(true);
         publishDataCollectionData(dataCollectionInputs);
         console.log(`[ROS] Published data collection status: ${true}, data published is ${JSON.stringify(dataCollectionInputs)}`);
         setDataCollection(true)
-        localStorage.setItem("dataCollection", JSON.stringify(true));
-        localStorage.setItem('dataCollectionInputs', JSON.stringify(dataCollectionInputs));
         setDataPopUp(false);
       }
       else{
@@ -287,55 +287,78 @@ export default function Inspection() {
   };
 
   const [pastInspections,setPastInspections] = useState([]);
+  const uploadedRef = useRef(false);
+
+  useEffect(() => {
+    const fetchPastInspections = async () => {
+       try{
+        const pastData = await PastInspectionsApi();
+        setPastInspections(pastData?.data);
+      }catch(e){
+        console.log(e);
+      }
+    };
+    fetchPastInspections();
+  },[])
 
   useEffect(()=>{
     const insertData = async () => {
-      
       const customerName = dataCollection ? '--' : dataInputs?.customer_name;
       const modelType = dataCollection ? dataCollectionInputs?.model_type : dataInputs?.model_type;
       const modelNumber = dataCollection ? dataCollectionInputs?.model_number : dataInputs?.model_number;
       
-      // try{
-        if(isConnected && inspectionResult && customerName && modelType && modelNumber && user?.username){
-          console.log("sening data to backend");
-          const inputs= {...inspectionResult,customerName:customerName,modelType:modelType,modelNumber:modelNumber,user:user?.username,dataCollection:dataCollection};  
+      try{
+        if(isConnected && inspectionResult?.inspection_id && customerName && modelType && modelNumber && user?.username){
+          const inputs= {...inspectionResult,customerName:customerName,modelType:modelType,modelNumber:modelNumber,user:user?.username,dataCollection:dataCollection};
           const result = await InspectionResultApi(inputs);
-          console.log("retrieving past inspections");
-          const pastData = await PastInspectionsApi();
-          setPastInspections(pastData?.data);
+          setPastInspections(result?.data)
         }
-      // }catch(e){
-      //   console.log(e);
-      // }
+      }catch(e){
+        console.log(e);
+      }
+
     }
     if(isConnected){
       insertData();
     }
-  },[inspectionResult,isConnected,images])
+  },[inspectionResult?.inspection_id,isConnected])
 
 useEffect(() => {
   const saveImages = async () => {
     const { camera1, camera2, camera3 } = images || {};
-    const inspection_id = inspectionResult?.inspection_id;    
+    const inspection_id = inspectionResult?.inspection_id;
 
-    if (!inspection_id || ( !camera1 && !camera2 && !camera3)) {
+    if (!inspection_id || (!camera1 && !camera2 && !camera3)) {
       console.log("Images or inspection_id not found");
       return;
     }
-    const data ={inspection_id,images,model_number:dataInputs?.model_number}
+
+    if (uploadedRef.current === inspection_id) {
+      console.log("Already uploaded images for this inspection");
+      return;
+    }
+
+    const data = {
+      inspection_id,
+      images,
+      model_number: dataInputs?.model_number,
+    };
+
     try {
-      console.log("uploading images", data);
+      console.log("Uploading images...", data);
       await UploadImagesApi(data);
-      console.log('Images uploaded successfully');
+      console.log("Images uploaded successfully");
+      uploadedRef.current = inspection_id; 
     } catch (err) {
-      console.error('Error uploading images:', err);
+      console.error("Error uploading images:", err);
     }
   };
 
-  if (isConnected && images && inspectionResult) {
+  if (isConnected && images && inspectionResult?.inspection_id) {
     saveImages();
   }
-}, [inspectionResult, images,isConnected]);
+}, [inspectionResult?.inspection_id, images, isConnected]);
+
 
 const [prevDataInputs, setPrevDataInputs] = useState(null);
 const handleOpenDataPopUp = () => {
@@ -348,26 +371,38 @@ const handleOpenDataPopUp = () => {
   // If ROS is not connected, block rendering
   if (!isConnected) {
     return (
-      <div className="inspection_main_cameras_not_connected">
+      <div className="inspection_main_cameras_not_connected" style={{ color: "#395dab" }}>
         Wait while ROS connects...
       </div>
     );
   }
 
-  if (!cameraStatus1 || !cameraStatus2 || !cameraStatus3) {
-    const disconnected = [];
-    if (!cameraStatus1) disconnected.push("Camera 1");
-    if (!cameraStatus2) disconnected.push("Camera 2");
-    if (!cameraStatus3) disconnected.push("Camera 3");
+  const cameraStatuses = [
+  { name: "Camera 1", status: cameraStatus1 },
+  { name: "Camera 2", status: cameraStatus2 },
+  { name: "Camera 3", status: cameraStatus3 },
+];
 
-    const message =
-      disconnected.length === 3
-        ? "All Disconnected"
-        : `Disconnected: ${disconnected.join(", ")}`;
+  const disconnected = cameraStatuses.filter(cam => !cam?.status);
+  const connected = cameraStatuses.filter(cam => cam?.status);
 
+  if(connected?.length != 3){
     return (
       <div className="inspection_main_cameras_not_connected">
-        {message}
+        {connected?.length > 0 && (
+          <p style={{ color: "green" }}>✅ Connected: {connected?.map(cam => cam.name).join(", ")}</p>
+        )}
+        {disconnected?.length > 0 && (
+          <p style={{ color: "red" }}>❌ Disconnected: {disconnected?.map(cam => cam.name).join(", ")}</p>
+        )}
+      </div>
+    );
+  }
+  
+  if(plc === "--"){
+    return (
+      <div className="inspection_main_cameras_not_connected">
+        <p style={{color: "red"}}>❌ PLC not connected</p>
       </div>
     );
   }
@@ -594,7 +629,7 @@ const handleOpenDataPopUp = () => {
                 childClassName2="inspection_main_status_metadata_item_text"
               />
               <button type="button" className="inspection_main_status_metadata_edit_button" disabled={dataCollection === true || inspectionStatus === "Start"} onClick={handleOpenDataPopUp} style={{backgroundColor: dataCollection || inspectionStatus === "Start" ? "#ccc": null }}>
-                <p>Modify / Edit Recipe</p>
+                <p>Load Recipe</p>
                 <EditSvg />
               </button>
             </div>

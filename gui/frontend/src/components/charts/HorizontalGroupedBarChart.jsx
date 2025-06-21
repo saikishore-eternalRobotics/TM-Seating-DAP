@@ -11,7 +11,7 @@ export default function VariantSummary({variant_summary_data}) {
                     const maxValue = Math.max(item.ok_inspections, item.ng_inspections)
                     return (
                     <div className='variant_summary_main_body_item' key={index}>
-                        <p className='variant_summary_main_body_key'>{item?.variant}</p>
+                        <p className='variant_summary_main_body_key'>{item?.model_number}</p>
                         <div className='variant_summary_main_body_chart'>
                             <BoxText describe="Percent" value={item?.ok_inspections} maxValue parentClassName={'variant_summary_main_body_chart_parent'} childClassName={'variant_summary_main_body_chart_div ok'}/>
                             <BoxText describe="Percent" value={item?.ng_inspections} maxValue parentClassName={'variant_summary_main_body_chart_parent'} childClassName={'variant_summary_main_body_chart_div ng'}/>

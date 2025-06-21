@@ -83,13 +83,12 @@ export const handlePdfDownload = (user,pdfSummaryData,data, fromDate,toDate) => 
         ['Total Bumper Inspections', pdfSummaryData?.total_inspections],
         ['OK Inspections', pdfSummaryData?.ok_inspections || 0],
         ['NG Inspections', pdfSummaryData?.ng_inspections || 0],
-        ['Defects', pdfSummaryData?.defects || 0]
       ],
     });
     autoTable(doc,{
       startY: 100,
       head: [file_headers],
-      body: data.map((item, index) => [item.inspection_id, item?.model_type, item?.variant, item?.model_number, item?.date, item?.shift, item?.inspection_result,item?.defects || 0]),
+      body: data.map((item, index) => [item.inspection_id, item?.customer_name, item?.model_type, item?.model_number, item?.date, item?.shift, item?.inspection_result]),
       rowPageBreak: 'avoid',
       styles: {
         fontSize: 10,
@@ -97,14 +96,13 @@ export const handlePdfDownload = (user,pdfSummaryData,data, fromDate,toDate) => 
         overflow: 'linebreak'
       },
       columnStyles: {
-        0: { cellWidth: 38 },
-        1: { cellWidth: 20 },
+        0: { cellWidth: 45 },
+        1: { cellWidth: 25 },
         2: { cellWidth: 20 },
         3: { cellWidth: 20 },
         4: { cellWidth: 38 },
         5: { cellWidth: 15 },
-        6: { cellWidth: 15 },
-        7: { cellWidth: 15 }
+        6: { cellWidth: 18 },
       },
     });
 
@@ -112,7 +110,7 @@ export const handlePdfDownload = (user,pdfSummaryData,data, fromDate,toDate) => 
 };
 
 export const handleCsvDownload = (data, fileName) => {
-    const dataArray = data.map((item, index) => [`\t${item.inspection_id}`, item?.model_type, item?.variant, item?.model_number, item?.date, item?.shift, item?.inspection_result,item?.defects || 0]);
+    const dataArray = data.map((item, index) => [`\t${item.inspection_id}`, item?.customer_name, item?.model_type, item?.model_number, `="${item?.date}"`, item?.shift, item?.inspection_result]);
     const columnHeadings = file_headers;
     const csvContent = "data:text/csv;charset=utf-8," + [columnHeadings, ...dataArray].map(row => row.join(',')).join('\n');
     const encodedUri = encodeURI(csvContent);

@@ -493,6 +493,8 @@
 
 .inspection_main_cameras_not_connected{
     display: flex;
+    flex-direction: column;
+    gap: 24px;
     width: 100%;
     height: 100vh;
     justify-content:center ;
@@ -505,6 +507,7 @@
     letter-spacing: normal;
     text-align: left;
     color: #101623;
+    background-color: #f4f5f6;
 }
 
 .inspection_main_cam_no_image{

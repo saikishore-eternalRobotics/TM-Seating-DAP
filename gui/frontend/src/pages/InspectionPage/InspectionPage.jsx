@@ -13,7 +13,6 @@ import Navbar from '../../components/navbar/Navbar.jsx';
 export default function InspectionPage() {
     const { data } = useParams();
     const [inspectionData, setInspectionData] = useState(null);
-    const [defectsData, setDefectsData] = useState({});
     const location = useLocation()
 
     useEffect(() => {
@@ -23,15 +22,7 @@ export default function InspectionPage() {
             try {
                 const parsedData = JSON.parse(atob(data));
                 setInspectionData(parsedData);
-                const updatedData = inspection_page_defect_details_data.map(item => {
-                    return {
-                        ...item,
-                        status: parsedData?.defect_details[item?.key] || ""
-                    };
-                });
-                setDefectsData(updatedData);
                 console.log(parsedData);
-                
             } catch (err) {
                 console.log("Error in decoding the query parameters");
             }
@@ -48,13 +39,18 @@ export default function InspectionPage() {
         <div className='inspection_page_main_box'>
             <div className='inspection_page_main_box_top'>
                 <Card title="Inspection ID" value={inspectionData?.inspection_id} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>
-                <Card title="Model Case" value={inspectionData?.model_type} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>
-                <Card title="Variant" value={inspectionData?.variant} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>
+                <Card title="Customer Name" value={inspectionData?.customer_name} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>
+                <Card title="Model Type" value={inspectionData?.model_type} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>
                 <Card title="Model Number" value={inspectionData?.model_number} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>
-                <Card title="Status" value={inspectionData?.inspection_result} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>
+                <Card
+                    title="Status"
+                    value={inspectionData?.inspection_result}
+                    parentClassName="inspection_page_main_box_top_item"
+                    childClassName="inspection_page_main_box_top_item_title"
+                    childClassName2={`inspection_page_main_box_top_item_value ${inspectionData?.inspection_result === "OK" ? "ok_colored_text" : "ng_colored_text"}`}
+                />
                 <Card title="Inspection Date & Time" value={inspectionData?.date} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>
                 <Card title="Shift" value={inspectionData?.shift} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>
-                <Card title="Defects" value={inspectionData?.defects} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>
             </div>
             <div className='inspection_page_main_box_images'>
                 <p>INSPECTION IMAGES</p>
@@ -65,14 +61,11 @@ export default function InspectionPage() {
                         <p>CAM 3</p>
                     </div>
                     <Image.PreviewGroup>
-                        <Image src={ImageCamApi('cam1',inspectionData?.inspection_id)}/>
-                        <Image src={ImageCamApi('cam2',inspectionData?.inspection_id)} />
-                        <Image src={ImageCamApi('cam3',inspectionData?.inspection_id)}/>
+                        <Image src={ImageCamApi('cam1',inspectionData?.inspection_id,inspectionData?.model_number)}/>
+                        <Image src={ImageCamApi('cam2',inspectionData?.inspection_id,inspectionData?.model_number)} />
+                        <Image src={ImageCamApi('cam3',inspectionData?.inspection_id,inspectionData?.model_number)}/>
                     </Image.PreviewGroup>
                 </div>
-            </div>
-            <div className='inspection_page_main_box_bottom_table'>
-                <Table page={0} headers={inspection_page_defect_details_headers} data={defectsData} title="Inspection Page Defects" />
             </div>
         </div>
     </div>

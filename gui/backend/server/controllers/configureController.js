@@ -19,7 +19,6 @@ const getShifts = asyncHandler(async (req, res,next) => {
     try {
       const shiftsData = req?.body;
       const tokenUser = req.user;
-console.log(tokenUser);
 
       if (tokenUser?.role === "Super Admin") {
         const validShifts = shiftsData.filter(shift => shift?.fromTime || shift?.toTime);

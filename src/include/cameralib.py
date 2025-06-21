@@ -58,7 +58,7 @@ class IPCamera:
     
     def camera_concetivity(self):
 
-        return self.ping_ip(self.ip,count=1,timeout=200)
+        return self.ping_ip(self.ip,count=1,timeout=20)
     def captureImage(self):
 
         response = requests.get(self.image_url, auth=HTTPDigestAuth(self.id, self.password))

@@ -10,9 +10,6 @@
 """
 import cv2
 from ultralytics import YOLO
-from sahi import AutoDetectionModel
-from sahi.predict import get_sliced_prediction
-# import base64
 import math
 import time
 import numpy as np
@@ -90,6 +87,7 @@ class YoloInference:
            results =  self.model.predict(image,conf=conf,iou=iou,classes=classes,show_labels=show_labels,show_conf=show_conf)
         else:
             results = self.model.predict(image)
+        
 
         annotated_img = results[0].plot()
         predictions = {}
@@ -125,10 +123,10 @@ class YoloInference:
 
         return predictions, annotated_img
 if __name__ == "__main__":
-    yolo = YoloInference("/home/jay/catkin_ws/src/vguard/nn/box/best.pt")
+    yolo = YoloInference("/home/eternal/catkin_ws/src/vguard/nn/box/best.pt")
     yolo.setConfi()
-    img = cv2.imread("/home/jay/catkin_ws/src/vguard/data/simulation_images/1bd58523-20250424111435_00001.jpg")
-    predictions, annotated_img = yolo.predict(img, conf=0.25, iou=0.45, classes=None, show_labels=True, show_conf=True, probs=False)
+    img = cv2.imread("/home/eternal/catkin_ws/src/vguard/data/NG_images_data/default_model/default_model/camera_1/1O8ZPZ977E0D0B62.png")
+    predictions, annotated_img = yolo.predict(img, conf=0.25, iou=0.45, classes=None, show_labels=True, show_conf=True)
     print(predictions)
     cv2.imshow("Annotated Image", annotated_img)
     cv2.waitKey(0)

@@ -9,8 +9,10 @@ export default function UserSelectionPage() {
     const navigate = useNavigate();
     const {fetchUser} = useAuth();
     useEffect(() => {
-        fetchUser();
-    },[navigate])
+        if (fetchUser) {
+            fetchUser();
+        }
+    },[])
   return (
     <div className='userselectionpage_main'>
         <div className='userselectionpage_main_left'>

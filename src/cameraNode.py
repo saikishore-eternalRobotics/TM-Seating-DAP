@@ -140,9 +140,10 @@ class CameraNode:
         try:
             if msg.data:
                 if self.camera_id == "camera_1":
+                    time.sleep(0.4)
                     time.sleep(0.1)
                 elif self.camera_id == "camera_2":
-                    time.sleep(0.2)
+                    time.sleep(0.3)
                     
                 if self.simulation_mode:
                     image = self.simulation_camera.grab_frame()
@@ -228,6 +229,15 @@ class CameraNode:
                         self.camera_health_publisher_dic[self.camera_id].publish(True)
                     else:
                         self.camera_health_publisher_dic[self.camera_id].publish(False)
+                        time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+                        log_msg = {
+                            "node_name":"CameraNode",
+                            "time_stamp":time_string,
+                            "camera_id":self.camera_id,
+                            "function_name":"connectivity_checker",
+                            "error_msg": str(f" camera is disconnected not able to ping the ip  {self.camera_ip} ")
+                        }
+                        self.error_log_pub.publish(json.dumps(log_msg))
             except Exception as e:
                 time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
                 log_msg = {
