@@ -8,7 +8,11 @@ class LogicClass:
     def set_master_recipe(self, json_data):
         """Store the master json data."""
         self.master_json = json_data
-        self.is_horizontal = self.master_json.get("is_horizontal", False)
+        if "N150 Jumbo" == self.master_json.get("model_type", "N150 Jumbo"):
+            self.is_horizontal == True
+        else:
+            self.is_horizontal = False
+        
     def check_all_param(self,all_dection):
         """Check 
 

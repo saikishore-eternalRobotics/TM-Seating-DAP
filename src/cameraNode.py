@@ -57,6 +57,9 @@ class CameraNode:
 
         self.image_url = "http://"+str(self.camera_ip)+"/images/snapshot.jpg"
         
+        self.model_name =  "default_model_number"
+        self.variant_name = "default_model_type"
+        self.customer_name = "default_customer"
        
         if self.simulation_mode:
             self.simulation_camera = SimulatedCamera(self.simulation_image_path)
@@ -103,8 +106,9 @@ class CameraNode:
             try:
                 master_recipe = json.loads(msg.data)
                 # self.logic_class.set_master_recipe(master_recipe)
-                self.model_name = master_recipe.get("model", "default_model")
-                self.variant_name = master_recipe.get("variant","default_model")
+                self.model_name = master_recipe.get("model_number", "default_model_number")
+                self.variant_name = master_recipe.get("model_type","default_model_type")
+                self.customer_name = master_recipe.get("customer_name","default_customer")
                 rospy.loginfo("Master recipe updated successfully.")
             except json.JSONDecodeError as e:
                 rospy.logerr(f"Failed to decode master recipe JSON: {e}")
@@ -135,6 +139,11 @@ class CameraNode:
         print("captureCallback called with msg: ", msg.data)
         try:
             if msg.data:
+                if self.camera_id == "camera_1":
+                    time.sleep(0.1)
+                elif self.camera_id == "camera_2":
+                    time.sleep(0.2)
+                    
                 if self.simulation_mode:
                     image = self.simulation_camera.grab_frame()
                     

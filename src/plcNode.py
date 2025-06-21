@@ -258,7 +258,7 @@ class PlcNode():
                         health_status = self.modbus_client.readHoldingRegister(PLC_Reg.HEALTH_REG)
                         if health_status == 1:
                             self.plc_health.publish("connected")
-                                
+                            self.modbus_client.writeHoldingRegister(PLC_Reg.HEALTH_REG,0)   
                         else:
                             self.plc_health.publish("Disconnected")
                 else:
