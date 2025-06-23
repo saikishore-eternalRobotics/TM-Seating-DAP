@@ -110,7 +110,7 @@ export const handlePdfDownload = (user,pdfSummaryData,data, fromDate,toDate) => 
 };
 
 export const handleCsvDownload = (data, fileName) => {
-    const dataArray = data.map((item, index) => [`\t${item.inspection_id}`, item?.customer_name, item?.model_type, item?.model_number, `="${item?.date}"`, item?.shift, item?.inspection_result]);
+    const dataArray = data.map((item, index) => [`="${item.inspection_id}"`, item?.customer_name, item?.model_type, item?.model_number, `="${item?.date}"`, item?.shift, item?.inspection_result]);
     const columnHeadings = file_headers;
     const csvContent = "data:text/csv;charset=utf-8," + [columnHeadings, ...dataArray].map(row => row.join(',')).join('\n');
     const encodedUri = encodeURI(csvContent);

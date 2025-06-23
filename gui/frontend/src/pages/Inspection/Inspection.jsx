@@ -308,9 +308,9 @@ export default function Inspection() {
       const modelNumber = dataCollection ? dataCollectionInputs?.model_number : dataInputs?.model_number;
       
       try{
-        if(isConnected && inspectionResult?.inspection_id && customerName && modelType && modelNumber && user?.username){
+        if(isConnected && inspectionResult?.inspection_id && customerName && modelType && modelNumber && user?.username){          
           const inputs= {...inspectionResult,customerName:customerName,modelType:modelType,modelNumber:modelNumber,user:user?.username,dataCollection:dataCollection};
-          const result = await InspectionResultApi(inputs);
+          const result = await InspectionResultApi(inputs);          
           setPastInspections(result?.data)
         }
       }catch(e){
@@ -366,6 +366,17 @@ const handleOpenDataPopUp = () => {
   setDataPopUpTitle("Load Recipe")
   setPrevDataInputs(JSON.parse(JSON.stringify(dataInputs)));
 }
+
+  const [delayPassed, setDelayPassed] = useState(false);
+
+  useEffect(() => {
+    if (isConnected) {
+      const timer = setTimeout(() => setDelayPassed(true), 5000);
+      return () => clearTimeout(timer); 
+    } else {
+      setDelayPassed(false); 
+    }
+  }, [isConnected]);
   
 
   // If ROS is not connected, block rendering
@@ -373,6 +384,15 @@ const handleOpenDataPopUp = () => {
     return (
       <div className="inspection_main_cameras_not_connected" style={{ color: "#395dab" }}>
         Wait while ROS connects...
+      </div>
+    );
+  }
+
+  // After ROS connects, wait 5 seconds
+  if (!delayPassed) {
+    return (
+      <div className="inspection_main_cameras_not_connected" style={{ color: "#395dab" }}>
+        ROS connected. Waiting for System status...
       </div>
     );
   }
@@ -475,6 +495,9 @@ const handleOpenDataPopUp = () => {
                     parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_blue"
                     childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_blue_text"
                     childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_blue_text"
+                    handleClick={() => window.open("/inspectionpagesoftware/data/total", "_blank")
+                    }
+                    source= "inspections"
                   />
                   <Card
                     title="OK"
@@ -482,6 +505,9 @@ const handleOpenDataPopUp = () => {
                     parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_green"
                     childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_green_text"
                     childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_green_text"
+                    handleClick={() => window.open("/inspectionpagesoftware/data/ok", "_blank")
+                    }
+                    source= "inspections"
                   />
                   <Card
                     title="NG"
@@ -489,6 +515,9 @@ const handleOpenDataPopUp = () => {
                     parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_red"
                     childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_red_text"
                     childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_red_text"
+                    handleClick={() => window.open("/inspectionpagesoftware/data/ng", "_blank")
+                    }
+                    source= "inspections"
                   />
                   <Card
                     title="Percent NG"

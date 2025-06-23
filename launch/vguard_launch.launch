@@ -9,7 +9,7 @@
 	<node name="rosbridge_websocket" pkg="rosbridge_server" type="rosbridge_websocket" output="screen" />
     
     <!-- Launch npm start node -->
-    <node pkg="vguard" type="exideUI.py" name="npm_start_node" output="screen" />
+    <node pkg="vguard" type="UI.py" name="npm_start_node" output="screen" />
 
     <!-- Launch node server.js node -->
     <node pkg="vguard" type="nodeBackend.py" name="node_server_node" output="screen" />
@@ -49,7 +49,7 @@
 	<!-- Launch inspection node -->
 	<node name="inspection_node" pkg="vguard" type="inferenceNode.py" output="screen">
         <param name="simulation_mode" value="False" />
-        <param name="model_path" value="$(find vguard)/nn/box/best.pt" />
+        <param name="model_path" value="$(find vguard)/nn/box/sandiwich_network.pt" />
         <param name="confidence_threshold" value="0.5" />
         <param name="image_size" value="[640, 640]" />
 
@@ -65,7 +65,6 @@
         <param name="db_database" value="vguard" />
         <param name="db_schema_file_path" value="$(find vguard)/db/schema.sql" />
 
-
     </node> -->
 
 
@@ -77,9 +76,9 @@
 		<!-- <param name="plc_model" value="Mitsubishi" /> -->
 	</node>
 
-    <node name="log_node" pkg="vguard" type="lognode.py" output="screen">
+    <!-- <node name="log_node" pkg="vguard" type="lognode.py" output="screen">
 		
-	</node>
+	</node> -->
 
 	<!-- Launch the reporting_node -->
 </launch>

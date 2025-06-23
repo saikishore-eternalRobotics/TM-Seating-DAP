@@ -46,6 +46,7 @@ class PlcNode():
         self.logger = rospy.Publisher("plc/logger", String, queue_size=10)
         self.camera_capture_pub  = rospy.Publisher("plc/camera_capture", Bool, queue_size=10)
         self.plc_health = rospy.Publisher("/plc",String,queue_size=4)
+        self.power_supply_pub = rospy.Publisher("/power",String,queue_size=4)
         
         self.error_log_pub = rospy.Publisher("log/string",String,queue_size=20)
         
@@ -229,7 +230,7 @@ class PlcNode():
                     else:
                         rospy.loginfo("Simulation mode: Camera capture signal received from PLC.")
                         self.camera_capture_pub.publish(True)
-                        time.sleep(5)
+                        time.sleep(10)
             except Exception as e:
                 time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
                 log_msg = {
@@ -257,12 +258,25 @@ class PlcNode():
                 if not self.simultation_mode:
                         health_status = self.modbus_client.readHoldingRegister(PLC_Reg.HEALTH_REG)
                         if health_status == 1:
-                            self.plc_health.publish("connected")
+                            self.plc_health.publish("Connected")
                             self.modbus_client.writeHoldingRegister(PLC_Reg.HEALTH_REG,0)   
                         else:
                             self.plc_health.publish("Disconnected")
+                            
+                        power_supply = self.modbus_client.readHoldingRegister(PLC_Reg.POWER_SUPPLY)
+                        
+                        if int(power_supply) == 1:
+                            
+                            self.power_supply_pub.publish("UPS")
+                        else:
+                            self.power_supply_pub.publish("MAIN")
+                            
+                        
                 else:
+                    
                         self.plc_health.publish("connected")
+                        self.power_supply_pub.publish("MAIN")
+                        
             except Exception as e:
                 time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
                 log_msg = {

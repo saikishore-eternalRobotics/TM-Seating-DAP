@@ -6,12 +6,11 @@ import { RefreshSvg, LeftArrowSvg, RightArrowSvg, BackArrowSvg } from '../svgico
 import { minMaxDate } from '../../utils/utilsFunctions.jsx';
 import { useEffect } from 'react';
 
-
-export default function Card({ title, value, parentClassName, childClassName, childClassName2 }) {
+export default function Card({ title, value, parentClassName, childClassName, childClassName2,handleClick,source }) {
   return (
     <div className={parentClassName}>
       <p className={childClassName}>{title}</p>
-      <p className={childClassName2}>{value}</p>
+      <p className={childClassName2} onClick={source &&handleClick} style={{textDecoration: source && 'underline',cursor: source && 'pointer'}}>{value}</p>
     </div>
   );
 }

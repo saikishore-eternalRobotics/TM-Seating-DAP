@@ -1,8 +1,8 @@
 <launch>
 
 
-    <param name="data_collection_image_path" value="/media/eternal/Extreme SSD/data/data_collection" />
-    <param name="ng_image_save_path" value="/media/eternal/Extreme SSD/data/NG_images_data" />
+    <param name="data_collection_image_path" value="(find vguard)/data/data_collection" />
+    <param name="ng_image_save_path" value="(find vguard)/data/NG_images_data" />
     <param name="log_folder" value="$(find vguard)/logs" />
 
     
@@ -51,14 +51,14 @@
 	<!-- Launch inspection node -->
 	<node name="inspection_node" pkg="vguard" type="inferenceNode.py" output="screen">
         <param name="simulation_mode" value="True" />
-        <param name="model_path" value="$(find vguard)/nn/box/best.pt" />
+        <param name="model_path" value="$(find vguard)/nn/box/sandiwich_network.pt" />
         <param name="confidence_threshold" value="0.5" />
         <param name="image_size" value="[640, 640]" />
 
     </node>
 
 	<!-- Launch Filemanager node -->
-	<node name="file_manager_node" pkg="vguard" type="filemanagerNode.py" output="screen">
+	<!-- <node name="file_manager_node" pkg="vguard" type="filemanagerNode.py" output="screen">
         <param name="sharepoint_key" value="$(find vguard)/dist/SP_KEY" />
         <param name="sharepoint_lib_name" value="Shared Documents" />
         <param name="db_host" value="localhost" />
@@ -66,7 +66,7 @@
         <param name="db_password" value="Eternal@12" />
         <param name="db_database" value="vguard" />
         <param name="db_schema_file_path" value="$(find vguard)/db/schema.sql" />
-    </node>
+    </node> -->
 
 
 	<!-- Launch the plc_node -->
@@ -77,9 +77,9 @@
 		<!-- <param name="model" value="Mitsubishi" /> -->
 	</node>
     <!-- launch log node -->
-    <node name="log_node" pkg="vguard" type="lognode.py" output="screen">
+    <!-- <node name="log_node" pkg="vguard" type="lognode.py" output="screen">
 		
-	</node>
+	</node> -->
 	<!-- Conditionally launch the node only if laser_profile_mode is true -->
 
 	<!-- Launch the reporting_node -->

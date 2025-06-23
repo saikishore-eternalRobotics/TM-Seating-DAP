@@ -35,6 +35,47 @@ const getPastInspectionsData = () => {
   });
 };
 
+const getInspectionData = (title) => {
+  return new Promise((resolve, reject) => {
+    let query = `SELECT 
+      i.inspection_id,
+      m.model_type,
+      m.model_number,
+      m.customer_name,
+      s.shift,
+      DATE_FORMAT(i.inspection_date, '%d-%m-%Y %H:%i:%s') AS date,
+      i.inspection_result
+      FROM inspections i
+      JOIN master_copy m ON i.master_copy_id = m.id
+      JOIN shifts s ON i.shift_id = s.id
+      WHERE DATE(i.inspection_date) = CURDATE()
+      AND i.data_collection = 0
+    `;
+
+    if(title === "ok"){
+      query += ` AND i.inspection_result = 'OK'`;
+    }else if(title === "ng"){
+      query += ` AND i.inspection_result = 'NG'`;
+    }
+
+    query += ` ORDER BY i.inspection_date DESC`;
+
+    pool.getConnection((err, connection) => {
+      if (err) {
+        return reject(err);
+      }
+
+      connection.query(query, (err, result) => {  
+        connection.release();
+        if (err) {
+          return reject(err);
+        }
+        resolve(result);
+      });
+    });
+  });
+};
+
   const getPastInspectionsSummary = () => {
   return new Promise((resolve, reject) => {
 
@@ -110,10 +151,8 @@ const insertInspectionsData = (inputs) => {
           const master_copy_id = masterRows[0].id;
 
           const inspectionDate = new Date(inspection_date);
-          inspectionDate.setMinutes(inspectionDate.getMinutes() + 330);
+          inspectionDate.setMinutes(inspectionDate.getMinutes());
           const inspectionTime = inspectionDate.toTimeString().split(' ')[0];
-          const pad = n => String(n).padStart(2, '0');
-          const formattedInspectionDate = `${inspectionDate.getFullYear()}-${pad(inspectionDate.getMonth()+1)}-${pad(inspectionDate.getDate())} ${pad(inspectionDate.getHours())}:${pad(inspectionDate.getMinutes())}:${pad(inspectionDate.getSeconds())}`;
           
           const getShiftQuery = `
             SELECT id FROM shifts
@@ -173,7 +212,7 @@ const insertInspectionsData = (inputs) => {
               inspection_id,
               master_copy_id,
               shift_id,
-              formattedInspectionDate,
+              inspection_date,
               overall_result ? 'OK' : 'NG',
               rosDetails,
               dataCollection,
@@ -305,5 +344,6 @@ module.exports = {
     getPastInspectionsSummary,
     getLastInspectionTime,
     getMasterList,
-    getMasterData
+    getMasterData,
+    getInspectionData
 };

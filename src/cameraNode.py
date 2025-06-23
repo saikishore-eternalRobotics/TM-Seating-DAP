@@ -84,7 +84,7 @@ class CameraNode:
             "camera_3":self.camera_3_health
         }
 
-        self.image_publisher = rospy.Publisher("camera/raw_image",CompressedImage,queue_size=5)
+        self.image_publisher = rospy.Publisher("camera/raw_image",CompressedImage,queue_size=3)
         self.grab_done_pub = rospy.Publisher("camera/grab_done", String, queue_size=10)
         # self.camera_health_pub = rospy.Publisher("camera/health", String, queue_size=1)
         
@@ -144,6 +144,8 @@ class CameraNode:
                     time.sleep(0.1)
                 elif self.camera_id == "camera_2":
                     time.sleep(0.3)
+                else:
+                    time.sleep(0.15)
                     
                 if self.simulation_mode:
                     image = self.simulation_camera.grab_frame()

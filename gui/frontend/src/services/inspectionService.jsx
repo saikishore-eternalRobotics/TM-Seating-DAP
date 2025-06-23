@@ -138,3 +138,7 @@ export function EditShiftsApi(data,token){
     }
   })
 }
+
+export function GetInspectionsApi(title){
+  return axios.post(`${baseURL}/api/inspection/inspectiondata`,{title})
+}

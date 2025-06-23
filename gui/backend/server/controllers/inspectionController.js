@@ -130,10 +130,25 @@ const getMasterList = asyncHandler(async (req, res,next) => {
     }
 });
 
+const getInspectionData = asyncHandler(async (req, res,next) => {
+    try {
+      const {title} = req?.body || {}
+      console.log(title);
+      
+      const data = await inspectionService.getInspectionData(title);
+      console.log(data,"nspection data");
+      
+      return res?.json(data);
+    } catch (error) {
+      next([error?.message, error?.stack])
+    }
+});
+
 module.exports = {
     getPastInspections,
     insertInspections,
     uploadImages,
     getMasterData,
-    getMasterList
+    getMasterList,
+    getInspectionData
 };

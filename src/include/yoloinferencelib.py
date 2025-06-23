@@ -20,6 +20,9 @@ class YoloInference:
         self.model_path = model_path
         self.model = YOLO(self.model_path)
         self.debug = False
+        img = cv2.imread("/home/eternal/catkin_ws/src/vguard/data/NG_images_data/default_model/default_model/camera_1/1O8ZPZ977E0D0B62.png")
+        predictions, annotated_img = self.predict(img, conf=0.25, iou=0.45, classes=None, show_labels=True, show_conf=True)
+        print(predictions)
     # def setConfi(self,
     #     names_file_path="",
     #     network_type ="pt",
@@ -84,12 +87,22 @@ class YoloInference:
 
     def predict(self,image,conf = 0.5,iou =0.5,classes = [1,2,3],show_labels = True ,show_conf=True,apply_param = False):
         if apply_param:
+           print("%sample 1$")
            results =  self.model.predict(image,conf=conf,iou=iou,classes=classes,show_labels=show_labels,show_conf=show_conf)
-        else:
-            results = self.model.predict(image)
-        
+           print("%sample 25$")
 
+        else:
+            print("%sample 2$")
+            # cv2.imshow("test",image )
+            # cv2.imwrite("/home/eternal/catkin_ws/src/vguard/json_file/image.png",image)
+            # cv2.waitKey(0)
+            results = self.model.predict(image)
+            # print("%sample 14$")
+        print("%sample 3$")
+
+ 
         annotated_img = results[0].plot()
+        # cv2.imwrite("/home/eternal/catkin_ws/src/vguard/json_file/annotated_img.png",annotated_img)
         predictions = {}
         results = results[0]
         bboxes = results.boxes.xywh.to("cpu").numpy().tolist()
@@ -123,14 +136,16 @@ class YoloInference:
 
         return predictions, annotated_img
 if __name__ == "__main__":
-    yolo = YoloInference("/home/eternal/catkin_ws/src/vguard/nn/box/best.pt")
-    yolo.setConfi()
-    img = cv2.imread("/home/eternal/catkin_ws/src/vguard/data/NG_images_data/default_model/default_model/camera_1/1O8ZPZ977E0D0B62.png")
-    predictions, annotated_img = yolo.predict(img, conf=0.25, iou=0.45, classes=None, show_labels=True, show_conf=True)
-    print(predictions)
-    cv2.imshow("Annotated Image", annotated_img)
-    cv2.waitKey(0)
-    cv2.destroyAllWindows()
+    yolo = YoloInference("/home/eternal/catkin_ws/src/vguard/nn/box/sandiwich_network.pt")
+    # yolo.setConfi()
+    while True:
+
+        img = cv2.imread("/home/eternal/catkin_ws/src/vguard/data/NG_images_data/default_model/default_model/camera_1/1O8ZPZ977E0D0B62.png")
+        predictions, annotated_img = yolo.predict(img, conf=0.25, iou=0.45, classes=None, show_labels=True, show_conf=True)
+        print(predictions)
+    # cv2.imshow("Annotated Image", annotated_img)
+    # cv2.waitKey(0)
+    # cv2.destroyAllWindows()
     
 
 

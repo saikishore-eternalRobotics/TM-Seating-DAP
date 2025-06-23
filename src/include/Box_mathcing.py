@@ -39,42 +39,44 @@ class BoxMatching:
             label_list (list): list of labels to count
         """
         label_count_json = {}
+        print("IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIcount_all_labels")
+        print(cell_1,cell_2)
         for label in label_list:
             count_1 = len(cell_1.get(label, []))
+            print(count_1)
+            
             count_2 = len(cell_2.get(label, []))
+            print(count_2)
             label_count_json[label] = count_1 + count_2
         
         return label_count_json
             
 
     def is_inside(self,reference_box, object_box):
+
         """
-        Check if the object box is fully inside the reference box.
+        Check if the center of the small box is inside the big box.
+        Assumes YOLO format: (center_x, center_y, width, height)
 
         Args:
-            reference_box (tuple): (x_ref, y_ref, w_ref, h_ref) - the reference area.
-            object_box (tuple): (x_obj, y_obj, w_obj, h_obj) - the object's bounding box.
+            big_box (tuple): (cx, cy, w, h) of the big box
+            small_box (tuple): (cx, cy, w, h) of the small box
 
         Returns:
-            bool: True if object box is fully inside reference box, False otherwise.
+            bool: True if center of small box is inside big box
         """
-        x_ref, y_ref, w_ref, h_ref = reference_box
-        x_obj, y_obj, w_obj, h_obj = object_box
+        bx, by, bw, bh = reference_box
+        sx, sy, sw, sh = object_box
 
-        # Get corners
-        ref_x1, ref_y1 = x_ref, y_ref
-        ref_x2, ref_y2 = x_ref + w_ref, y_ref + h_ref
+        # Convert big box to corner coordinates
+        big_left   = bx - bw / 2
+        big_right  = bx + bw / 2
+        big_top    = by - bh / 2
+        big_bottom = by + bh / 2
 
-        obj_x1, obj_y1 = x_obj, y_obj
-        obj_x2, obj_y2 = x_obj + w_obj, y_obj + h_obj
-
-        # Check if object is completely inside the reference box
-        return (
-            obj_x1 >= ref_x1 and
-            obj_y1 >= ref_y1 and
-            obj_x2 <= ref_x2 and
-            obj_y2 <= ref_y2
-        )
+        # small box center is (sx, sy)
+        return (big_left <= sx <= big_right) and (big_top <= sy <= big_bottom)
+    
     def cell_separator(self,data_json):
         """cell_separator function seprator the json data of whole image into two cell inference json
 
@@ -87,20 +89,26 @@ class BoxMatching:
         try:
             coor_cell_1 =  tuple(data_json.get("cell")[0].get(k) for k in coor_key)        
             coor_cell_2 =  tuple(data_json.get("cell")[1].get(k) for k in coor_key) 
+            print(coor_cell_1,coor_cell_2)
             
             for key, value in data_json.items():
 
+                temp_box_1 = []
+                temp_box_2 = []
                 for box in value:
-                    temp_box_1 = []
-                    temp_box_2 = []
                     print(box)
 
                     box_coor = tuple(box.get(k) for k in coor_key)
+                    print(box_coor)
+                    print(self.is_inside(coor_cell_1, box_coor))
                     if self.is_inside(coor_cell_1, box_coor):
                         temp_box_1.append(box)
+                        print("box_1")
 
                     elif self.is_inside(coor_cell_2, box_coor):
                         temp_box_2.append(box)
+                        print("box_2")
+                        
                 cell_1[key] = temp_box_1
                 cell_2[key] = temp_box_2
         except Exception as e:
