@@ -28,7 +28,8 @@ export default function Popup({
   data,
   handleChange,
   handleSubmit,
-  masterData
+  masterData,
+  handleFunc
 }) {
 
   return (
@@ -36,7 +37,7 @@ export default function Popup({
       {popUp ? (
         <div className="popup_main">
           <div className="popup_main_header">
-            <BoxHeader title={title} />
+            <BoxHeader title={title} handleFunc={handleFunc} />
             <button
               type="button"
               className="popup_main_header_close"

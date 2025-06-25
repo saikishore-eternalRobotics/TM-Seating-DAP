@@ -1,5 +1,4 @@
 import {file_headers} from '../utils/initialData.jsx';
-import vguard_logo from '../assets/images/vguard_logo_pdf.svg';
 import jsPDF from "jspdf";
 import autoTable from 'jspdf-autotable';
 

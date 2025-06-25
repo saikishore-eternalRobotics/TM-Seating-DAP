@@ -67,8 +67,8 @@ export function InspectionResultApi(data){
   return axios.post(`${baseURL}/api/inspection/`, data)
 }
 
-export function PastInspectionsApi (){
-  return axios.get(`${baseURL}/api/inspection/pastinspections/`)
+export function PastInspectionsApi (data){
+  return axios.get(`${baseURL}/api/inspection/pastinspections/`,data)
 }
 
 export function UploadImagesApi(data) {
@@ -139,6 +139,6 @@ export function EditShiftsApi(data,token){
   })
 }
 
-export function GetInspectionsApi(title){
-  return axios.post(`${baseURL}/api/inspection/inspectiondata`,{title})
+export function GetInspectionsApi(title,data){
+  return axios.post(`${baseURL}/api/inspection/inspectiondata`,{title,data})
 }

@@ -1,6 +1,6 @@
 const pool = require('../config/db.js');
 
-const getPastInspectionsData = () => {
+const getPastInspectionsData = (customerName, modelType, modelNumber) => {
   return new Promise((resolve, reject) => {
     let query = `SELECT 
       i.inspection_id,
@@ -14,7 +14,10 @@ const getPastInspectionsData = () => {
       JOIN master_copy m ON i.master_copy_id = m.id
       JOIN shifts s ON i.shift_id = s.id
       WHERE DATE(i.inspection_date) = CURDATE()
-        AND i.data_collection = 0
+      AND m.customer_name = ?
+      AND m.model_number = ?
+      AND m.model_type = ?
+      AND i.data_collection = 0
       ORDER BY i.inspection_date DESC
       LIMIT 4;
     `;
@@ -24,7 +27,7 @@ const getPastInspectionsData = () => {
         return reject(err);
       }
 
-      connection.query(query, (err, result) => {  
+      connection.query(query,[customerName,modelNumber, modelType], (err, result) => {  
         connection.release();
         if (err) {
           return reject(err);
@@ -35,7 +38,7 @@ const getPastInspectionsData = () => {
   });
 };
 
-const getInspectionData = (title) => {
+const getInspectionsData = (title,customerName, modelType, modelNumber) => {
   return new Promise((resolve, reject) => {
     let query = `SELECT 
       i.inspection_id,
@@ -49,6 +52,9 @@ const getInspectionData = (title) => {
       JOIN master_copy m ON i.master_copy_id = m.id
       JOIN shifts s ON i.shift_id = s.id
       WHERE DATE(i.inspection_date) = CURDATE()
+      AND m.customer_name = ?
+      AND m.model_number = ?
+      AND m.model_type = ?
       AND i.data_collection = 0
     `;
 
@@ -65,7 +71,7 @@ const getInspectionData = (title) => {
         return reject(err);
       }
 
-      connection.query(query, (err, result) => {  
+      connection.query(query,[customerName,modelNumber, modelType], (err, result) => {  
         connection.release();
         if (err) {
           return reject(err);
@@ -76,22 +82,28 @@ const getInspectionData = (title) => {
   });
 };
 
-  const getPastInspectionsSummary = () => {
+  const getPastInspectionsSummary = (customerName, modelType, modelNumber) => {
   return new Promise((resolve, reject) => {
 
     let query = `SELECT 
             COUNT(*) AS total_inspections,
-            CAST(SUM(CASE WHEN inspection_result = 'OK' THEN 1 ELSE 0 END) AS SIGNED) AS ok_inspections,
-            CAST(SUM(CASE WHEN inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections
+            CAST(SUM(CASE WHEN i.inspection_result = 'OK' THEN 1 ELSE 0 END) AS SIGNED) AS ok_inspections,
+            CAST(SUM(CASE WHEN i.inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections
         FROM 
-            inspections
+            inspections i
+        JOIN 
+            master_copy m ON i.master_copy_id = m.id
         WHERE 
-            DATE(inspection_date) = CURDATE() and data_collection = 0`;
+            DATE(i.inspection_date) = CURDATE()
+        AND m.customer_name = ?
+        AND m.model_number = ?
+        AND m.model_type = ?
+        AND i.data_collection = 0`;
     pool.getConnection((err,connection) => {
       if(err) {
         return reject(err);
       }
-      connection.query(query, (err, result) => {
+      connection.query(query,[customerName, modelNumber, modelType], (err, result) => {
         connection.release();
         if (err) {
           return reject(err);
@@ -327,7 +339,9 @@ const getMasterData = ({ customer, model, model_number }) => {
     `;
 
     pool.getConnection((err, connection) => {
-      if (err) return reject(err);
+      if (err) {
+        return reject(err);
+      }
 
       connection.query(query, [customer, model, model_number], (err, rows) => {
         connection.release();
@@ -345,5 +359,5 @@ module.exports = {
     getLastInspectionTime,
     getMasterList,
     getMasterData,
-    getInspectionData
+    getInspectionsData
 };
