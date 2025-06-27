@@ -1,5 +1,4 @@
-import {file_headers} from '../utils/initialData.jsx';
-import vguard_logo from '../assets/images/vguard_logo_pdf.svg';
+import {pdf_file_headers,csv_file_headers} from '../utils/initialData.jsx';
 import jsPDF from "jspdf";
 import autoTable from 'jspdf-autotable';
 
@@ -83,11 +82,12 @@ export const handlePdfDownload = (user,pdfSummaryData,data, fromDate,toDate) => 
         ['Total Bumper Inspections', pdfSummaryData?.total_inspections],
         ['OK Inspections', pdfSummaryData?.ok_inspections || 0],
         ['NG Inspections', pdfSummaryData?.ng_inspections || 0],
+        ['Defects', pdfSummaryData?.defects || 0]
       ],
     });
     autoTable(doc,{
       startY: 100,
-      head: [file_headers],
+      head: [pdf_file_headers],
       body: data.map((item, index) => [item.inspection_id, item?.customer_name, item?.model_type, item?.model_number, item?.date, item?.shift, item?.inspection_result]),
       rowPageBreak: 'avoid',
       styles: {
@@ -110,8 +110,8 @@ export const handlePdfDownload = (user,pdfSummaryData,data, fromDate,toDate) => 
 };
 
 export const handleCsvDownload = (data, fileName) => {
-    const dataArray = data.map((item, index) => [`="${item.inspection_id}"`, item?.customer_name, item?.model_type, item?.model_number, `="${item?.date}"`, item?.shift, item?.inspection_result]);
-    const columnHeadings = file_headers;
+    const dataArray = data.map((item, index) => [`="${item.inspection_id}"`, item?.customer_name, item?.model_type, item?.model_number, `="${item?.date}"`, item?.shift, item?.inspection_result, item?.defects, item?.defects_details?.marking,item?.defects_details?.pattern, item?.defects_details?.separator]);
+    const columnHeadings = csv_file_headers;
     const csvContent = "data:text/csv;charset=utf-8," + [columnHeadings, ...dataArray].map(row => row.join(',')).join('\n');
     const encodedUri = encodeURI(csvContent);
 

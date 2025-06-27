@@ -7,7 +7,7 @@ const Reports = lazy(() => import('./pages/Reports/Reports.jsx'));
 const Configure = lazy(() => import('./pages/Configure/Configure.jsx'));
 const Inspection = lazy(() => import('./pages/Inspection/Inspection.jsx'));
 const InspectionPage = lazy(() => import('./pages/InspectionPage/InspectionPage.jsx'));
-const InspectionDataPage = lazy(() => import('./pages/InspectionData/InspectionDataPage.jsx'));
+const InspectionsData = lazy(() => import('./pages/InspectionsData/InspectionsData.jsx'));
 
 
 import Layout from './layout/Layout.jsx';
@@ -32,8 +32,7 @@ export default function App() {
             <Route path="/inspection" element={<Inspection />} />
             <Route path="/" element={<UserSelectionPage />} />
             <Route path='/inspectionpagesoftware/:data' element={<InspectionPage />} />      
-                        <Route path='/inspectionpagesoftware/data/:title' element={<InspectionDataPage />} />    
-
+            <Route path='/inspectionpagesoftware/data/:title/:paramsData' element={<InspectionsData />} />    
           </Routes>
         </Suspense>
       </AuthProvider>

@@ -40,8 +40,8 @@ export default function DefectSummary({defects_data}) {
     );
     const xAxisData = sortedEntries.map(([key]) => {
       if(key === "marking_ng_count") return "Marking";
-      else if(key === "arrangement_ng_count") return "Arrangement";
-      else if(key === "plates_count_ng_count") return "Plates Count";
+      else if(key === "pattern_ng_count") return "Pattern";
+      else if(key === "separator_ng_count") return "Separator";
       return key;
     });
     const yAxisData = sortedEntries.map(([, value]) => value);

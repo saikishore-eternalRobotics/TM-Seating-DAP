@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { BatteriesSvg, OkSvg, NgSvg,  OverviewSvg, AnalyticsSvg, ReportsSvg, ConfigureSvg, PercentSvg} from '../components/svgicons/SvgIcons.jsx';
+import { BatteriesSvg, OkSvg, NgSvg,  OverviewSvg, AnalyticsSvg, ReportsSvg, ConfigureSvg, DefectsSvg} from '../components/svgicons/SvgIcons.jsx';
 
 export const variants = [
   {
@@ -140,11 +140,11 @@ export const cards_data = [
     key:"ng_inspections"
   },
   {
-    title: "Percent NG Inspections",
+    title: "Defects",
     value:'-',
-    svg: <PercentSvg />,
-    bgColor:"#ffddd6",
-    key:"percentage_ng_inspections"
+    svg: <DefectsSvg />,
+    bgColor:"#ffeecc",
+    key:"defects"
   }
 ]
 
@@ -159,7 +159,7 @@ export const inspection_headers = [
   "ACTION"
 ]
 
-export const file_headers = [
+export const pdf_file_headers = [
   "INSPECTION ID",
   "CUSTOMER NAME",
   "MODEL TYPE",
@@ -167,6 +167,20 @@ export const file_headers = [
   "DATE & TIME",
   "SHIFT",
   "STATUS"
+]
+
+export const csv_file_headers = [
+  "INSPECTION ID",
+  "CUSTOMER NAME",
+  "MODEL TYPE",
+  "MODEL NUMBER",
+  "DATE & TIME",
+  "SHIFT",
+  "STATUS",
+  "DEFECTS",
+  "POLARITY MARKING",
+  "ZIG ZAG PATTERN",
+  "SEPARATOR PRESENCE"
 ]
 
 export const inspection_data = [
@@ -384,8 +398,8 @@ export const dashboard_popup_buttons_data = [
     className: {"Add User" :"popup_main_body_button dashboard_cancel_button", "Edit User":"popup_main_body_button dashboard_cancel_button","Delete Battery":"popup_main_body_button delete_cancel_button","Edit Shift Timings":"popup_main_body_button dashboard_cancel_button","Add Battery":"popup_main_body_button dashboard_cancel_button","Delete User":"popup_main_body_button delete_cancel_button","Edit Battery":"popup_main_body_button dashboard_cancel_button","Disable Data Collection Mode":"popup_main_body_button delete_cancel_button"}
   },
   {
-    title: {"Add User" :"Save Changes", "Edit User":"Save Changes","Delete Battery":"Delete Battery","Edit Shift Timings":"Save Changes","Add Battery":"Add Battery","Delete User":"Delete User","Edit Battery":"Save Changes","Disable Data Collection Mode":"OK"},
-    className: {"Add User" :"popup_main_body_button dashboard_ok_button", "Edit User":"popup_main_body_button dashboard_ok_button","Delete Battery":"popup_main_body_button delete_ok_button","Edit Shift Timings":"popup_main_body_button dashboard_ok_button","Add Battery":"popup_main_body_button dashboard_ok_button","Delete User":"popup_main_body_button delete_ok_button","Edit Battery":"popup_main_body_button dashboard_ok_button","Disable Data Collection Mode":"popup_main_body_button delete_ok_button"}
+    title: {"Add User" :"Save Changes", "Edit User":"Save Changes","Delete Battery":"Delete Battery","Edit Shift Timings":"Save Changes","Add Battery":"Add Battery","Delete User":"Delete User","Edit Battery":"Save Changes","Disable Data Collection Mode":"OK","Error":"OK","Warning":"OK"},
+    className: {"Add User" :"popup_main_body_button dashboard_ok_button", "Edit User":"popup_main_body_button dashboard_ok_button","Delete Battery":"popup_main_body_button delete_ok_button","Edit Shift Timings":"popup_main_body_button dashboard_ok_button","Add Battery":"popup_main_body_button dashboard_ok_button","Delete User":"popup_main_body_button delete_ok_button","Edit Battery":"popup_main_body_button dashboard_ok_button","Disable Data Collection Mode":"popup_main_body_button delete_ok_button","Error":"popup_main_body_button delete_ok_button","Warning":"popup_main_body_button delete_ok_button"}
   }
 ]
 
@@ -447,18 +461,18 @@ export const inspection_page_defect_details_headers = [
 
 export const inspection_page_defect_details_data = [
   {
-    "defect_type": "Marking",
+    "defect_type": "Polarity Marking",
     "status": "",
     "key":"marking"
   },
   {
-    "defect_type": "Arrangement",
+    "defect_type": "Polarity Checking",
     "status": "",
-    "key":"arrangement"
+    "key":"pattern"
   },
   {
-    "defect_type": "Plates Count",
+    "defect_type": "Separator Missing",
     "status": "",
-    "key":"plates_count"
+    "key":"separator"
   }
 ]

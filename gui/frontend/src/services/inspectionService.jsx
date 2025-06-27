@@ -67,28 +67,44 @@ export function InspectionResultApi(data){
   return axios.post(`${baseURL}/api/inspection/`, data)
 }
 
-export function PastInspectionsApi (){
-  return axios.get(`${baseURL}/api/inspection/pastinspections/`)
+export function PastInspectionsApi (data){
+  return axios.get(`${baseURL}/api/inspection/pastinspections/`,data)
 }
 
 export function UploadImagesApi(data) {
   return axios.post(`${baseURL}/api/inspection/uploadimages/`,data);
 }
 
-export function AddBatteryApi(data){
-  return axios.post(`${baseURL}/api/configure/addbattery/`,data)
+export function AddBatteryApi(data,token){
+  return axios.post(`${baseURL}/api/configure/addbattery/`,data,{
+    headers: {
+      'x-token': token
+    }
+  })
 }
 
-export function EditBatteryApi(data){
-  return axios.post(`${baseURL}/api/configure/editbattery/`,data)
+export function EditBatteryApi(data,token){
+  return axios.post(`${baseURL}/api/configure/editbattery/`,data,{
+    headers: {
+      'x-token': token
+    }
+  })
 }
 
-export function DeleteBatteryApi(data){
-  return axios.post(`${baseURL}/api/configure/deletebattery/`,data)
+export function DeleteBatteryApi(data,token){
+  return axios.post(`${baseURL}/api/configure/deletebattery/`,data,{
+    headers: {
+      'x-token': token
+    }
+  })
 }
 
-export function GetBatteriesApi(){
-  return axios.get(`${baseURL}/api/configure/getbatteries/`)
+export function GetBatteriesApi(token){
+  return axios.get(`${baseURL}/api/configure/getbatteries/`,{
+    headers: {
+      'x-token': token
+    }
+  })
 }
 
 export function GetMasterDataApi(data){
@@ -99,12 +115,20 @@ export function GetMasterListApi(data){
   return axios.post(`${baseURL}/api/inspection/getmasterlist/`,data)
 }
 
-export function GetShiftsApi(){
-  return axios.get(`${baseURL}/api/configure/getshifts/`)
+export function GetShiftsApi(token){
+  return axios.get(`${baseURL}/api/configure/getshifts/`,{
+    headers: {
+      'x-token': token
+    }
+  })
 }
 
-export function GetUsersApi(){
-  return axios.get(`${baseURL}/api/configure/userslist/`)
+export function GetUsersApi(token){
+  return axios.get(`${baseURL}/api/configure/userslist/`,{
+    headers: {
+      'x-token': token
+    }
+  })
 }
 
 export function AddUsersApi(data,token){
@@ -139,6 +163,6 @@ export function EditShiftsApi(data,token){
   })
 }
 
-export function GetInspectionsApi(title){
-  return axios.post(`${baseURL}/api/inspection/inspectiondata`,{title})
+export function GetInspectionsApi(title,data){
+  return axios.post(`${baseURL}/api/inspection/inspectionsdata`,{title,data})
 }

@@ -6,10 +6,7 @@ const getTotalInspections = asyncHandler(async (req, res,next) => {
       const inspectionInputs = req?.body
       const inspectionCounts = await analyticsService?.getTotalInspectionsData(inspectionInputs)
       console.log(inspectionCounts,"inspectionCounts");
-      const percentage_ng_inspections = inspectionCounts[0]?.total_inspections ? ((inspectionCounts[0]?.ng_inspections / inspectionCounts[0]?.total_inspections) * 100).toFixed(2) : 0;
-      const finalTotalInspectionCounts = { ...inspectionCounts[0], percentage_ng_inspections };
-      console.log(finalTotalInspectionCounts,"finalTotalInspections");
-      return res?.json(finalTotalInspectionCounts);
+      return res?.json(inspectionCounts);
     } catch (error) {
       next([error?.message, error?.stack]);
     }
@@ -84,6 +81,18 @@ const getTotalInspections = asyncHandler(async (req, res,next) => {
     }
   });
   
+  const getDefects = asyncHandler(async (req, res, next) => {
+    try {
+      const inspectionInputs = req?.body;
+      const result = await analyticsService?.getDefectsData(inspectionInputs);
+      console.log("defects",result);
+      
+      return res.json(result);
+  
+    } catch (error) {
+      next([error?.message, error?.stack]);
+    }
+  });
   
   
 
@@ -92,4 +101,5 @@ module.exports = {
     getModelTypewiseInspections,
     getDailyInspections,
     getVariantwiseInspections,
+    getDefects
 };

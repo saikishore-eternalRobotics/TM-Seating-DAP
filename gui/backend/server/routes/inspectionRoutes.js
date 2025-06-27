@@ -8,7 +8,7 @@ router.get('/pastinspections', inspectionController.getPastInspections);
 router.post('/uploadimages', inspectionController.uploadImages);
 router.post('/getmasterdata', inspectionController.getMasterData);
 router.post('/getmasterlist', inspectionController.getMasterList);
-router.post('/inspectiondata', inspectionController.getInspectionData);
+router.post('/inspectionsdata', inspectionController.getInspectionsData);
 
 
 module.exports = router;

@@ -6,17 +6,18 @@ const sharp = require('sharp');
 
 const getPastInspections = asyncHandler(async (req, res,next) => {
     try {
-        const [pastData, pastSummary, lastInspectionTime] = await Promise.all([
-            inspectionService.getPastInspectionsData(),
-            inspectionService.getPastInspectionsSummary(),
-            inspectionService.getLastInspectionTime()
-        ]);
-        
-        return res.json({
-            data: pastData,
-            summary: pastSummary,
-            lit: lastInspectionTime
-        });
+      const inputs = req?.body
+      const [pastData, pastSummary, lastInspectionTime] = await Promise.all([
+          inspectionService.getPastInspectionsData(inputs?.customerName,inputs?.modelType,inputs?.modelNumber),
+          inspectionService.getPastInspectionsSummary(inputs?.customerName,inputs?.modelType,inputs?.modelNumber),
+          inspectionService.getLastInspectionTime()
+      ]);
+      
+      return res.json({
+          data: pastData,
+          summary: pastSummary,
+          lit: lastInspectionTime
+      });
         
     } catch (error) {
         next([error?.message,error?.stack])
@@ -27,17 +28,18 @@ const insertInspections = asyncHandler(async (req, res,next) => {
     try {
         const inputs = req?.body
         const result = await inspectionService.insertInspectionsData(inputs);
-        const [pastData, pastSummary, lastInspectionTime] = await Promise.all([
-            inspectionService.getPastInspectionsData(),
-            inspectionService.getPastInspectionsSummary(),
+        if(!inputs?.dataCollection){
+          const [pastData, pastSummary, lastInspectionTime] = await Promise.all([
+            inspectionService.getPastInspectionsData(inputs?.customerName,inputs?.modelType,inputs?.modelNumber),
+            inspectionService.getPastInspectionsSummary(inputs?.customerName,inputs?.modelType,inputs?.modelNumber),
             inspectionService.getLastInspectionTime()
-        ]);
-        
-        return res.json({
+          ]);
+          return res.json({
             data: pastData,
             summary: pastSummary,
             lit: lastInspectionTime
-        });
+          });
+        } 
     } catch (error) {
         next([error?.message,error?.stack])
     }
@@ -94,6 +96,9 @@ const uploadImages = asyncHandler(async (req, res) => {
     if (camera2) promises.push(saveCompressedImage(camera2, 'cam2'));
     if (camera3) promises.push(saveCompressedImage(camera3, 'cam3'));
 
+    console.log("called 2");
+    
+
     await Promise.all(promises);
 
     res.status(200).json({ message: 'Images saved and compressed successfully' });
@@ -130,15 +135,15 @@ const getMasterList = asyncHandler(async (req, res,next) => {
     }
 });
 
-const getInspectionData = asyncHandler(async (req, res,next) => {
+const getInspectionsData = asyncHandler(async (req, res,next) => {
     try {
-      const {title} = req?.body || {}
-      console.log(title);
+      const {title,data} = req?.body || {}
+      console.log(title,data?.customerName, data?.modelType, data?.modelNumber);
       
-      const data = await inspectionService.getInspectionData(title);
-      console.log(data,"nspection data");
+      const result = await inspectionService.getInspectionsData(title,data?.customerName, data?.modelType, data?.modelNumber);
+      console.log(result,"inspection data");
       
-      return res?.json(data);
+      return res?.json(result);
     } catch (error) {
       next([error?.message, error?.stack])
     }
@@ -150,5 +155,5 @@ module.exports = {
     uploadImages,
     getMasterData,
     getMasterList,
-    getInspectionData
+    getInspectionsData
 };
