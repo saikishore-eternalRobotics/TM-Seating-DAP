@@ -461,17 +461,17 @@ export const inspection_page_defect_details_headers = [
 
 export const inspection_page_defect_details_data = [
   {
-    "defect_type": "Marking",
+    "defect_type": "Polarity Marking",
     "status": "",
     "key":"marking"
   },
   {
-    "defect_type": "Arrangement",
+    "defect_type": "Polarity Checking",
     "status": "",
     "key":"pattern"
   },
   {
-    "defect_type": "Plates Count",
+    "defect_type": "Separator Missing",
     "status": "",
     "key":"separator"
   }

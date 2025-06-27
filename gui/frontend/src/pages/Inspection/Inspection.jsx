@@ -362,80 +362,80 @@ export default function Inspection() {
   const [pastInspections, setPastInspections] = useState([]);
   const uploadedRef = useRef(false);
 
-  // useEffect(() => {
-  //   const insertData = async () => {
-  //     const customerName = dataCollection ? "--" : dataInputs?.customer_name;
-  //     const modelType = dataCollection
-  //       ? dataCollectionInputs?.model_type
-  //       : dataInputs?.model_type;
-  //     const modelNumber = dataCollection
-  //       ? dataCollectionInputs?.model_number
-  //       : dataInputs?.model_number;
+  useEffect(() => {
+    const insertData = async () => {
+      const customerName = dataCollection ? "--" : dataInputs?.customer_name;
+      const modelType = dataCollection
+        ? dataCollectionInputs?.model_type
+        : dataInputs?.model_type;
+      const modelNumber = dataCollection
+        ? dataCollectionInputs?.model_number
+        : dataInputs?.model_number;
 
-  //     try {
-  //       if (
-  //         isConnected &&
-  //         inspectionResult?.inspection_id &&
-  //         customerName &&
-  //         modelType &&
-  //         modelNumber &&
-  //         user?.username
-  //       ) {
-  //         const inputs = {
-  //           ...inspectionResult,
-  //           customerName: customerName,
-  //           modelType: modelType,
-  //           modelNumber: modelNumber,
-  //           user: user?.username,
-  //           dataCollection: dataCollection,
-  //         };
-  //         const result = await InspectionResultApi(inputs);
-  //         setPastInspections(result?.data);
-  //       }
-  //     } catch (e) {
-  //       console.log(e);
-  //     }
-  //   };
-  //   if (isConnected) {
-  //     insertData();
-  //   }
-  // }, [inspectionResult, isConnected]);
+      try {
+        if (
+          isConnected &&
+          inspectionResult?.inspection_id &&
+          customerName &&
+          modelType &&
+          modelNumber &&
+          user?.username
+        ) {
+          const inputs = {
+            ...inspectionResult,
+            customerName: customerName,
+            modelType: modelType,
+            modelNumber: modelNumber,
+            user: user?.username,
+            dataCollection: dataCollection,
+          };
+          const result = await InspectionResultApi(inputs);
+          setPastInspections(result?.data);
+        }
+      } catch (e) {
+        console.log(e);
+      }
+    };
+    if (isConnected) {
+      insertData();
+    }
+  }, [inspectionResult, isConnected]);
 
-  // useEffect(() => {
-  //   const saveImages = async () => {
-  //     const { camera1, camera2, camera3 } = images || {};
-  //     const inspection_id = inspectionResult?.inspection_id;
+  useEffect(() => {
+    const saveImages = async () => {
+      const { camera1, camera2, camera3 } = images || {};
+      const inspection_id = inspectionResult?.inspection_id;
 
-  //     if (!inspection_id || !camera1 || !camera2 || !camera3) {
-  //       console.log("Images or inspection_id not found");
-  //       return;
-  //     }
+      if (!inspection_id || !camera1 || !camera2 || !camera3) {
+        console.log("Images or inspection_id not found");
+        return;
+      }
 
-  //     if (uploadedRef.current === inspection_id) {
-  //       console.log("Already uploaded images for this inspection");
-  //       return;
-  //     }
+      if (uploadedRef.current === inspection_id) {
+        console.log("Already uploaded images for this inspection");
+        return;
+      }
 
-  //     const data = {
-  //       inspection_id,
-  //       images,
-  //       model_number: dataInputs?.model_number,
-  //     };
+      const data = {
+        inspection_id,
+        images,
+        model_number: dataInputs?.model_number,
+      };
 
-  //     try {
-  //       console.log("Uploading images...", data);
-  //       await UploadImagesApi(data);
-  //       console.log("Images uploaded successfully");
-  //       uploadedRef.current = inspection_id;
-  //     } catch (err) {
-  //       console.error("Error uploading images:", err);
-  //     }
-  //   };
+      try {
+        console.log("Uploading images...", data);
+        await UploadImagesApi(data);
+        console.log("Images uploaded successfully");
+        uploadedRef.current = inspection_id;
+      } catch (err) {
+        console.error("Error uploading images:", err);
+      }
+    };
 
-  //   if (isConnected && images && inspectionResult) {
-  //     saveImages();
-  //   }
-  // }, [inspectionResult, images, isConnected]);
+    if (isConnected && images && inspectionResult) {
+      saveImages();
+    }
+  }, [inspectionResult, images, isConnected]);
 
   const [prevDataInputs, setPrevDataInputs] = useState(null);
   const handleOpenDataPopUp = () => {
@@ -522,7 +522,7 @@ export default function Inspection() {
         <div className="inspection_main_parent_div">
           <div className="inspection_main_cams">
             <Image.PreviewGroup>
-              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_1?.final_result == false ? "rgba(255, 180, 170, 0.6)" : "rgba(170, 220, 200, 0.6)"}}>
+              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_1?.final_result == false ? "rgba(255, 180, 170, 0.6)" : inspectionResult?.camera_1?.final_result == true ? "rgba(170, 220, 200, 0.6)" :null }}>
                 <p>CAM-1</p>
                 {
                   images?.camera1 ?
@@ -536,7 +536,7 @@ export default function Inspection() {
                   </div>
                 }
               </div>
-              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_2?.final_result == false ? "rgba(255, 180, 170, 0.6)" : "rgba(170, 220, 200, 0.6)"}}>
+              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_2?.final_result == false ? "rgba(255, 180, 170, 0.6)" : inspectionResult?.camera_1?.final_result == true ? "rgba(170, 220, 200, 0.6)" :null}}>
                 <p>CAM-2</p>
                 {
                   images?.camera2 ?
@@ -550,7 +550,7 @@ export default function Inspection() {
                   </div>
                 }
               </div>
-              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_3?.final_result == false ? "rgba(255, 180, 170, 0.6)" : "rgba(170, 220, 200, 0.6)"}}>
+              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_3?.final_result == false ? "rgba(255, 180, 170, 0.6)" : inspectionResult?.camera_1?.final_result == true ? "rgba(170, 220, 200, 0.6)" :null}}>
                 <p>CAM-3</p>
                 {
                   images?.camera3 ?
