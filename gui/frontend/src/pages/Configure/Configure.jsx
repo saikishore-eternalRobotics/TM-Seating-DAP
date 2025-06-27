@@ -77,10 +77,32 @@ export default function Configure() {
       setModelsPage(pageValue);
     };
 
+    const [shiftData,setShiftData] = useState([])
+    const [updatedShiftData,setUpdatedShiftData] = useState(shifts_timings)
+    const handleShiftTimeChange = (id, field, value) => {
+      setUpdatedShiftData((prev) =>
+        prev.map((shift) =>
+          shift.id === id ? { ...shift, [field]: value } : shift
+        )
+      );
+    };
+
+
     const handleChangeDataPopup = (title,item) =>{
       setPopupTitle(title)
       setDataPopUp(true)
       console.log(item);
+      if(title === "Edit Shift Timings"){
+        const mappedShifts = shifts_timings.map((defaultShift) => {
+        const matched = shiftData.find((s) => s.id === defaultShift.id);
+          return {
+            ...defaultShift,
+            fromTime: matched?.from_time || "",
+            toTime: matched?.to_time || "",
+          };
+        });
+        setUpdatedShiftData(mappedShifts);
+      }
       if (item) {
         if(title === "Edit User"){
           const updatedFields = user_fields.map((field) => {
@@ -96,6 +118,14 @@ export default function Configure() {
             key: "oldMail",
             value: item.email || "",
           });
+          updatedFields.push({
+            key: "oldUsername",
+            value: item.username || "",
+          });
+          updatedFields.push({
+            key: "oldAccess",
+            value: item.access || "",
+          });
           setUsersData(updatedFields);
         }
         else if(title === "Delete User"){
@@ -109,29 +139,70 @@ export default function Configure() {
         } 
       } 
     }
-
-    const [shiftData,setShiftData] = useState([])
-    const [updatedShiftData,setUpdatedShiftData] = useState(shifts_timings)
-    const handleShiftTimeChange = (id, field, value) => {
-      setUpdatedShiftData((prev) =>
-        prev.map((shift) =>
-          shift.id === id ? { ...shift, [field]: value } : shift
-        )
-      );
-    };
-
     
     useEffect(() => {
       const fetchConfigureData = async () => {
         try {
-          const shiftsdata = await GetShiftsApi();
+          const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
+          if(!token){
+            navigate('/login');
+            return
+          }
+          let shiftsdata = await GetShiftsApi(token);
+          if(shiftsdata?.data === "Token Expired"){
+            const { accessToken } = await refreshToken();
+            if (accessToken) {
+              shiftsdata = await GetShiftsApi(token);
+              if (shiftsdata?.data === 'no token present' || shiftsdata?.data === "Access Denied") {
+                navigate('/login');
+                return
+              }
+            } else {
+                navigate('/login');
+                return
+            }
+          }else if (shiftsdata?.data === 'no token present' || shiftsdata?.data === "Access Denied") {
+            navigate('/login');
+            return
+          }
           setShiftData(shiftsdata?.data);
-          const usersdata = await GetUsersApi();
+          let usersdata = await GetUsersApi(token);
+          if(usersdata?.data === "Token Expired"){
+            const { accessToken } = await refreshToken();
+            if (accessToken) {
+              usersdata = await GetUsersApi(token);
+              if (usersdata?.data === 'no token present' || usersdata?.data === "Access Denied") {
+                navigate('/login');
+                return
+              }
+            } else {
+                navigate('/login');
+                return
+            }
+          }else if (usersdata?.data === 'no token present' || usersdata?.data === "Access Denied") {
+            navigate('/login');
+            return
+          }
           setTableUsersData(usersdata?.data);
-          const batteriesdata = await GetBatteriesApi();
+          let batteriesdata = await GetBatteriesApi(token);
+          if(batteriesdata?.data === "Token Expired"){
+            const { accessToken } = await refreshToken();
+            if (accessToken) {
+              batteriesdata = await GetBatteriesApi(token);
+              if (batteriesdata?.data === 'no token present' || batteriesdata?.data === "Access Denied") {
+                navigate('/login');
+                return
+              }
+            } else {
+                navigate('/login');
+                return
+            }
+          }else if (batteriesdata?.data === 'no token present' || batteriesdata?.data === "Access Denied") {
+            navigate('/login');
+            return
+          }
           setTableBatteriesData(batteriesdata?.data);
           console.log(shiftsdata?.data,usersdata?.data,batteriesdata?.data);
-          
         } catch (error) {
           console.error('Error fetching configure data:', error);
         }
@@ -171,7 +242,12 @@ export default function Configure() {
           }
           else if(result?.data === "Updating Shifts successful"){
             message.success("Shifts updated successfully");
-            setShiftData(updatedShiftData);
+            const cleanedShiftData = updatedShiftData.map(({ id, fromTime, toTime }) => ({
+              id,
+              from_time: fromTime,
+              to_time: toTime,
+            }));
+            setShiftData(cleanedShiftData);            
             setDataPopUp(false);
           }else{
             message.error(result?.data);
@@ -208,6 +284,11 @@ export default function Configure() {
     }
 
     const handleUserSubmit = async() => {      
+      const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
+      if(!token){
+        navigate('/login');
+        return
+      }
       const errors = {};
       usersData.forEach((field) => {
         if (!field?.value || field?.value?.trim() === "") {
@@ -231,11 +312,6 @@ export default function Configure() {
         };
         console.log(userPayload);
         try{
-          const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
-          if(!token){
-            navigate('/login');
-            return
-          }
           const result = await AddUsersApi(userPayload,token);
           if(result?.data === "Token Expired"){
             const { accessToken } = await refreshToken();
@@ -272,9 +348,14 @@ export default function Configure() {
     }
     
     const handleUserEditSubmit = async() => {
+      const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
+      if(!token){
+        navigate('/login');
+        return
+      }
       const errors = {};
       usersData.forEach((field) => {
-        if (!field?.value || field?.value?.trim() === "") {
+        if (field.key !== "password" && (!field?.value || field?.value?.trim() === "")) {
           errors[field.key] = `${field.name} is required`;
         }
       });
@@ -294,13 +375,14 @@ export default function Configure() {
           user: user?.user?.username
         };
         console.log(userPayload);
+        if(userPayload?.oldMail === userPayload?.email && userPayload?.oldUsername === userPayload?.username && userPayload?.oldAccess === userPayload?.access && userPayload?.password === ''){
+          setDataPopUp(false)
+          setUsersData(user_fields)
+          return;
+        }
         try{
-          const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
-          if(!token){
-            navigate('/login');
-            return
-          }
-          const result = await EditUsersApi(userPayload,token);
+
+          let result = await EditUsersApi(userPayload,token);
           if(result?.data === "Token Expired"){
             const { accessToken } = await refreshToken();
             if (accessToken) {
@@ -320,11 +402,24 @@ export default function Configure() {
             message.error("User not found");
           }else if(result.data === "User Details have been changed successfully"){
             message.success(result?.data);
-            const userdata = await GetUsersApi();
+            let userdata = await GetUsersApi(token);
+            if(userdata?.data === "Token Expired"){
+              const { accessToken } = await refreshToken();
+              if (accessToken) {
+                  userdata = await GetUsersApi(token);
+              } else {
+                  navigate('/login');
+                  return
+              }
+            }
+            else if (userdata?.data === 'no token present' || userdata?.data === "Access Denied") {
+              navigate('/login');
+              return
+            }
             setTableUsersData(userdata?.data)
+            setDataPopUp(false)
             setUsersData(user_fields)
             setInputErrors({})
-            setDataPopUp(false)
           }else{
             message.error(result?.data);
           }
@@ -336,7 +431,13 @@ export default function Configure() {
     }
 
     const handleDeleteUser = async() => {
-
+      const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
+      console.log(token);
+      
+      if(!token){
+        navigate('/login');
+        return
+      }
       console.log(deleteUserData.email,user?.user?.email);
       
       if(deleteUserData.email === user?.user?.email){
@@ -344,13 +445,7 @@ export default function Configure() {
         return
       }
       try{
-        const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
-        console.log(token);
-        
-        if(!token){
-          navigate('/login');
-          return
-        }
+
         const result = await DeleteUsersApi({email:deleteUserData.email},token);
         if(result?.data === "Token Expired"){
           const { accessToken } = await refreshToken();
@@ -370,7 +465,20 @@ export default function Configure() {
         }
         else if(result?.data === "User Deleted"){
           message.success("User deleted successfully");
-          const userdata = await GetUsersApi();
+          let userdata = await GetUsersApi(token);
+          if(userdata?.data === "Token Expired"){
+            const { accessToken } = await refreshToken();
+            if (accessToken) {
+                userdata = await GetUsersApi(token);
+            } else {
+                navigate('/login');
+                return
+            }
+          }
+          else if (userdata?.data === 'no token present' || userdata?.data === "Access Denied") {
+            navigate('/login');
+            return
+          }
           setTableUsersData(userdata?.data)
           setUsersData(user_fields)
           setInputErrors({})
@@ -394,7 +502,7 @@ export default function Configure() {
     const usersFilteredData = useMemo(() => {
       if (!usersSearchValue.trim()) return tableUsersData;
       return tableUsersData.filter(item =>
-        item.mail?.toString().toLowerCase().includes(usersSearchValue.toLowerCase())
+        item.email?.toString().toLowerCase().includes(usersSearchValue.toLowerCase())
       );
     }, [usersSearchValue, tableUsersData]);
 
@@ -422,6 +530,11 @@ export default function Configure() {
   const toNumber = (val) => (typeof val === 'string' && !isNaN(val) ? Number(val) : val);
     
   const handleBatteriesSubmit = async() => {
+    const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
+    if(!token){
+      navigate('/login');
+      return
+    }
     const errors = {};
     const requiredFields = {
       customer_name: "Customer Name",
@@ -457,8 +570,21 @@ export default function Configure() {
           user: user?.user?.username
         };
         console.log(finalData);
-        const result = await AddBatteryApi(finalData);
-        if(result?.data === "Battery already exists") return message.error(result?.data);
+        const result = await AddBatteryApi(finalData,token);
+        if(result?.data === "Token Expired"){
+          const { accessToken } = await refreshToken();
+          if (accessToken) {
+              await handleBatteriesSubmit();
+          } else {
+              navigate('/login');
+              return
+          }
+        }
+        else if (result?.data === 'no token present' || result?.data === "Access Denied") {
+          navigate('/login');
+          return
+        }
+        else if(result?.data === "Battery already exists") return message.error(result?.data);
         message.success(result?.data)
         setTableBatteriesData(prev => [...prev, batteriesData]);
         setDataPopUp(false);
@@ -475,6 +601,11 @@ export default function Configure() {
   };
 
     const handleBatteriesEditSubmit = async() => {
+      const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
+      if(!token){
+        navigate('/login');
+        return
+      }
       const errors = {};
       const requiredFields = {
         customer_name: "Customer Name",
@@ -499,9 +630,9 @@ export default function Configure() {
           batteriesData.customer_name !== batteriesData.old_customer_name ||
           batteriesData.model_number !== batteriesData.old_model_number ||
           batteriesData.model_type !== batteriesData.old_model_type ||
-          batteriesData.cam_1_sandwich_count !== batteriesData.old_cam_1_sandwich_count ||
-          batteriesData.cam_2_sandwich_count !== batteriesData.old_cam_2_sandwich_count ||
-          batteriesData.cam_3_sandwich_count !== batteriesData.old_cam_3_sandwich_count;
+          batteriesData.cam_1_sandwich_count != batteriesData.old_cam_1_sandwich_count ||
+          batteriesData.cam_2_sandwich_count != batteriesData.old_cam_2_sandwich_count ||
+          batteriesData.cam_3_sandwich_count != batteriesData.old_cam_3_sandwich_count;
 
         if (!hasChanged) {
           setDataPopUp(false);
@@ -526,10 +657,40 @@ export default function Configure() {
             user: user?.user?.username
           };
           console.log(finalData);
-          const result = await EditBatteryApi(finalData);
-          if(result?.data === "Battery already exists") return message.error(result?.data);
+          const result = await EditBatteryApi(finalData,token);
+          if(result?.data === "Token Expired"){
+            const { accessToken } = await refreshToken();
+            if (accessToken) {
+               await handleBatteriesEditSubmit();
+            } else {
+                navigate('/login');
+                return
+            }
+          }
+          else if (result?.data === 'no token present' || result?.data === "Access Denied") {
+            navigate('/login');
+            return
+          }
+          else if(result?.data === "Battery already exists") return message.error(result?.data);
           message.success(result?.data)
-          const data = await GetBatteriesApi();
+          let data = await GetBatteriesApi(token);
+          if(data?.data === "Token Expired"){
+            const { accessToken } = await refreshToken();
+            if (accessToken) {
+                data = await GetBatteriesApi(token);
+                if (data?.data === 'no token present' || data?.data === "Access Denied") {
+                  navigate('/login');
+                  return
+                }
+            } else {
+                navigate('/login');
+                return
+            }
+          }
+          else if (data?.data === 'no token present' || data?.data === "Access Denied") {
+            navigate('/login');
+            return
+          }
           setTableBatteriesData(data?.data);
           console.log(data?.data);
           setDataPopUp(false);
@@ -546,10 +707,46 @@ export default function Configure() {
   };
 
   const handleDeleteBatterySubmit = async() => {
+    
+    const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
+    if(!token){
+      navigate('/login');
+      return
+    }
     try{
-      const result = await DeleteBatteryApi(batteriesData);
+      const result = await DeleteBatteryApi(batteriesData,token);
+      if(result?.data === "Token Expired"){
+        const { accessToken } = await refreshToken();
+        if (accessToken) {
+            await handleDeleteBatterySubmit(); 
+        } else {
+            navigate('/login');
+            return
+        }
+      }
+      else if (result?.data === 'no token present' || result?.data === "Access Denied") {
+        navigate('/login');
+        return
+      }
       message.success("Battery deleted successfully");
-      const data = await GetBatteriesApi();
+      let data = await GetBatteriesApi(token);
+      if(data?.data === "Token Expired"){
+        const { accessToken } = await refreshToken();
+        if (accessToken) {
+          data = await GetBatteriesApi(token);
+          if (result?.data === 'no token present' || result?.data === "Access Denied") {
+            navigate('/login');
+            return
+          }
+        } else {
+            navigate('/login');
+            return
+        }
+      }
+      else if (result?.data === 'no token present' || result?.data === "Access Denied") {
+        navigate('/login');
+        return
+      }
       setTableBatteriesData(data?.data);
       console.log(data?.data);
       setDataPopUp(false)

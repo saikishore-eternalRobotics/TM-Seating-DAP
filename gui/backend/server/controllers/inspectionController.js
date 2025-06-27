@@ -96,6 +96,9 @@ const uploadImages = asyncHandler(async (req, res) => {
     if (camera2) promises.push(saveCompressedImage(camera2, 'cam2'));
     if (camera3) promises.push(saveCompressedImage(camera3, 'cam3'));
 
+    console.log("called 2");
+    
+
     await Promise.all(promises);
 
     res.status(200).json({ message: 'Images saved and compressed successfully' });
@@ -135,12 +138,12 @@ const getMasterList = asyncHandler(async (req, res,next) => {
 const getInspectionsData = asyncHandler(async (req, res,next) => {
     try {
       const {title,data} = req?.body || {}
-      console.log(title,customerName, modelType, modelNumber);
+      console.log(title,data?.customerName, data?.modelType, data?.modelNumber);
       
       const result = await inspectionService.getInspectionsData(title,data?.customerName, data?.modelType, data?.modelNumber);
       console.log(result,"inspection data");
       
-      return res?.json(data);
+      return res?.json(result);
     } catch (error) {
       next([error?.message, error?.stack])
     }

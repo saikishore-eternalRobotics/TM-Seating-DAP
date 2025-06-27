@@ -79,5 +79,5 @@ export default function InspectionSummary({ inspections_data }) {
     };
   }, [inspections_data]);
 
-  return <div id="main1" style={{ width: "100%", height: "300px" }}></div>;
+  return <div id="main3" style={{ width: "100%", height: "300px" }}></div>;
 }

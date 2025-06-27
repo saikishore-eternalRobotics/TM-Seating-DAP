@@ -124,14 +124,41 @@ const pool = require('../config/db');
     });
   };
 
-  const editUserData = (oldMail, access, username, email, hashedPassword) => {
+  const editUserData = (data) => {
     return new Promise((resolve, reject) => {
-      const query = 'UPDATE user_credentials SET username = ?, access = ?, email = ?, password = ? where email = ?';
+      
+      let query = 'UPDATE user_credentials SET ';
+      let queryParams = [];
+      const updates = [];
+
+      if (data?.oldMail !== data?.email) {
+        updates.push('email = ?');
+        queryParams.push(data?.email);
+      }
+      if (data?.password !== '') {
+        updates.push('password = ?');
+        queryParams.push(data?.password);
+      }
+      if (data?.oldUsername !== data?.username) {
+        updates.push('username = ?');
+        queryParams.push(data?.username);
+      }
+      if (data?.oldAccess !== data?.access) {
+        updates.push('access = ?');
+        queryParams.push(data?.access);
+      }
+
+      query += updates.join(', ');
+      query += ' WHERE email = ?';
+      queryParams.push(data?.oldMail);
+
+      console.log(query,queryParams);
+      
       pool.getConnection((err,connection) => {
         if(err) {
           return reject(err);
         }
-        connection.query(query, [ username, access, email, hashedPassword,oldMail], (err, result) => {
+        connection.query(query, queryParams, (err, result) => {
           connection.release();
           if (err) {
             return reject(err);
@@ -161,302 +188,96 @@ const pool = require('../config/db');
 };
 
 
-const addBatteryData = (data) => {
+  const addBatteryData = (data) => {
   return new Promise((resolve, reject) => {
-    const {
-      customer_name,
-      model_type,
-      model_number,
-      cam_1_sandwich_count,
-      cam_2_sandwich_count,
-      cam_3_sandwich_count,
-      user
-    } = data;
-
-    pool.getConnection((err, connection) => {
-      if (err) return reject(err);
-
-      connection.beginTransaction((err) => {
+    const query = 'INSERT INTO master_copy (customer_name, model_type, model_number, cam_1_sandwich_count, cam_2_sandwich_count, cam_3_sandwich_count, user) VALUES (?,?,?,?,?,?,?)';
+    pool.getConnection((err,connection) => {
+      if(err) {
+        return reject(err);
+      }
+      connection.query(query, [data?.customer_name, data?.model_type, data?.model_number, data?.cam_1_sandwich_count, data?.cam_2_sandwich_count, data?.cam_3_sandwich_count, data?.user], (err, result) => {
+        connection.release();
         if (err) {
-          connection.release();
           return reject(err);
         }
-
-        // Insert into master_copy
-        const masterCopyQuery = `
-          INSERT INTO master_copy (customer_name, model_type, model_number)
-          VALUES (?, ?, ?)
-        `;
-
-        connection.query(
-          masterCopyQuery,
-          [customer_name, model_type, model_number],
-          (err, result) => {
-            if (err) {
-              return connection.rollback(() => {
-                connection.release();
-                reject(err);
-              });
-            }
-
-            const master_copy_id = result.insertId;
-
-            console.log(master_copy_id);
-            
-
-            // Insert into master_copy_data
-            const dataQuery = `
-              INSERT INTO master_copy_data (
-                master_copy_id,
-                cam_1_sandwich_count,
-                cam_2_sandwich_count,
-                cam_3_sandwich_count,
-                user
-              )
-              VALUES (?, ?, ?, ?, ?)
-            `;
-
-            connection.query(
-              dataQuery,
-              [
-                master_copy_id,
-                cam_1_sandwich_count,
-                cam_2_sandwich_count,
-                cam_3_sandwich_count,
-                user
-              ],
-              (err, result) => {
-                if (err) {
-                  return connection.rollback(() => {
-                    connection.release();
-                    reject(err);
-                  });
-                }
-
-                connection.commit((err) => {
-                  if (err) {
-                    return connection.rollback(() => {
-                      connection.release();
-                      reject(err);
-                    });
-                  }
-
-                  connection.release();
-                  resolve(result);
-                });
-              }
-            );
-          }
-        );
+        return resolve(result);
       });
-    });
+    })
   });
 };
 
 
-const editBatteryData = (data) => {
+  const editBatteryData = (data) => {
   return new Promise((resolve, reject) => {
-    const {
-      old_customer_name,
-      old_model_type,
-      old_model_number,
-      customer_name,
-      model_type,
-      model_number,
-      cam_1_sandwich_count,
-      cam_2_sandwich_count,
-      cam_3_sandwich_count,
-      user
-    } = data;
-
-    pool.getConnection((err, connection) => {
-      if (err) return reject(err);
-
-      connection.beginTransaction((err) => {
+    let query = 'UPDATE master_copy SET';
+    let queryParams = [];
+    if(data?.old_customer_name != data?.customer_name){
+      query += ' customer_name = ?,';
+      queryParams.push(data?.customer_name);
+    }
+    if(data?.old_model_type != data?.model_type){
+      query += ' model_type = ?,'; 
+      queryParams.push(data?.model_type);
+    }
+    if(data?.old_model_number != data?.model_number){
+      query += ' model_number = ?,'; 
+      queryParams.push(data?.model_number);
+    }
+    if(data?.old_cam_1_sandwich_count != data?.cam_1_sandwich_count){
+      query += ' cam_1_sandwich_count = ?,'; 
+      queryParams.push(data?.cam_1_sandwich_count);
+    }
+    if(data?.old_cam_2_sandwich_count != data?.cam_2_sandwich_count){
+      query += ' cam_2_sandwich_count = ?,'; 
+      queryParams.push(data?.cam_2_sandwich_count);
+    }
+    if(data?.old_cam_3_sandwich_count != data?.cam_3_sandwich_count){
+      query += ' cam_3_sandwich_count = ?,'; 
+      queryParams.push(data?.cam_3_sandwich_count)
+    }
+    query += ' user = ?';
+    queryParams.push(data?.user);
+    pool.getConnection((err,connection) => {
+      if(err) {
+        return reject(err);
+      }
+      connection.query(query, queryParams, (err, result) => {
+        connection.release();
         if (err) {
-          connection.release();
           return reject(err);
         }
-
-        const getIdQuery = `
-          SELECT id FROM master_copy
-          WHERE customer_name = ? AND model_type = ? AND model_number = ?
-        `;
-
-        connection.query(
-          getIdQuery,
-          [old_customer_name, old_model_type, old_model_number],
-          (err, result) => {
-            if (err || result.length === 0) {
-              return connection.rollback(() => {
-                connection.release();
-                reject(err || new Error("Original battery not found"));
-              });
-            }
-
-            const master_copy_id = result[0].id;
-
-            const updateMasterQuery = `
-              UPDATE master_copy
-              SET customer_name = ?, model_type = ?, model_number = ?
-              WHERE id = ?
-            `;
-
-            connection.query(
-              updateMasterQuery,
-              [customer_name, model_type, model_number, master_copy_id],
-              (err) => {
-                if (err) {
-                  return connection.rollback(() => {
-                    connection.release();
-                    reject(err);
-                  });
-                }
-
-                const updateDataQuery = `
-                  UPDATE master_copy_data
-                  SET cam_1_sandwich_count = ?, cam_2_sandwich_count = ?, cam_3_sandwich_count = ?, user = ?
-                  WHERE master_copy_id = ?
-                `;
-
-                connection.query(
-                  updateDataQuery,
-                  [
-                    cam_1_sandwich_count,
-                    cam_2_sandwich_count,
-                    cam_3_sandwich_count,
-                    user,
-                    master_copy_id
-                  ],
-                  (err) => {
-                    if (err) {
-                      return connection.rollback(() => {
-                        connection.release();
-                        reject(err);
-                      });
-                    }
-
-                    connection.commit((err) => {
-                      if (err) {
-                        return connection.rollback(() => {
-                          connection.release();
-                          reject(err);
-                        });
-                      }
-
-                      connection.release();
-                      resolve("Battery updated successfully");
-                    });
-                  }
-                );
-              }
-            );
-          }
-        );
+        return resolve(result);
       });
-    });
+    })
   });
 };
 
 
-const deleteBatteryData = (data) => {
-  return new Promise((resolve, reject) => {
-    const { customer_name, model_type, model_number } = data;
-
-    pool.getConnection((err, connection) => {
-      if (err) return reject(err);
-
-      connection.beginTransaction((err) => {
-        if (err) {
-          connection.release();
+  const deleteBatteryData = (data) => {
+    return new Promise((resolve, reject) => {
+      const query = 'DELETE FROM master_copy WHERE customer_name = ? AND model_type = ? AND model_number = ?';
+      pool.getConnection((err,connection) => {
+        if(err) {
           return reject(err);
         }
-
-        // Get battery ID
-        const getIdQuery = `
-          SELECT id FROM master_copy
-          WHERE customer_name = ? AND model_type = ? AND model_number = ?
-        `;
-
-        connection.query(
-          getIdQuery,
-          [customer_name, model_type, model_number],
-          (err, result) => {
-            if (err || result.length === 0) {
-              return connection.rollback(() => {
-                connection.release();
-                reject(err || new Error("Battery not found"));
-              });
-            }
-
-            const master_copy_id = result[0].id;
-
-            // Delete from master_copy_data
-            const deleteDataQuery = `
-              DELETE FROM master_copy_data WHERE master_copy_id = ?
-            `;
-
-            connection.query(deleteDataQuery, [master_copy_id], (err) => {
-              if (err) {
-                return connection.rollback(() => {
-                  connection.release();
-                  reject(err);
-                });
-              }
-
-              // Step 3: Delete from master_copy
-              const deleteMasterQuery = `
-                DELETE FROM master_copy WHERE id = ?
-              `;
-
-              connection.query(deleteMasterQuery, [master_copy_id], (err) => {
-                if (err) {
-                  return connection.rollback(() => {
-                    connection.release();
-                    reject(err);
-                  });
-                }
-
-                connection.commit((err) => {
-                  if (err) {
-                    return connection.rollback(() => {
-                      connection.release();
-                      reject(err);
-                    });
-                  }
-
-                  connection.release();
-                  resolve("Battery deleted successfully");
-                });
-              });
-            });
+        connection.query(query, [data?.customer_name, data?.model_type, data?.model_number], (err, result) => {
+          connection.release();
+          if (err) {
+            return reject(err);
           }
-        );
-      });
+          return resolve(result);
+        });
+      })
     });
-  });
-};
+  };
+
 
 
 const getBatteriesData = () => {
   return new Promise((resolve, reject) => {
-    const query = `
-      SELECT 
-        mc.customer_name,
-        mc.model_type,
-        mc.model_number,
-        mcd.cam_1_sandwich_count,
-        mcd.cam_2_sandwich_count,
-        mcd.cam_3_sandwich_count,
-        mcd.user
-      FROM master_copy mc
-      INNER JOIN master_copy_data mcd
-        ON mc.id = mcd.master_copy_id
-    `;
-
+    const query = `SELECT customer_name, model_type,model_number,cam_1_sandwich_count,cam_2_sandwich_count,cam_3_sandwich_count FROM master_copy`;
     pool.getConnection((err, connection) => {
       if (err) return reject(err);
-
       connection.query(query, (err, result) => {
         connection.release();
         if (err) return reject(err);

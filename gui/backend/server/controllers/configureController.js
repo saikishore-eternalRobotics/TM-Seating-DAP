@@ -7,9 +7,14 @@ require('dotenv').config();
 
 const getShifts = asyncHandler(async (req, res,next) => {
     try {
-      const shiftsData = await configureService.getShiftsData()
-      
-      return res.json(shiftsData);
+      const tokenUser = req.user
+      console.log(tokenUser,"tokenuser");
+      if(tokenUser?.role === "Super Admin"){
+        const shiftsData = await configureService.getShiftsData()
+        return res.json(shiftsData);
+      }else{
+        return res.json('Access Denied');
+      }
     } catch (error) {
       next([error?.message,error?.stack])
     }
@@ -52,8 +57,14 @@ const getShifts = asyncHandler(async (req, res,next) => {
 
   const getUsers = asyncHandler(async (req, res,next) => {
     try {
-      const users = await configureService?.getUsers();
-      return res?.json(users)
+      const tokenUser = req.user
+      console.log(tokenUser,"tokenuser");
+      if(tokenUser?.role === "Super Admin"){
+        const users = await configureService?.getUsers();
+        return res?.json(users)
+      }else{
+        res?.json('Access Denied')
+      }
     } catch (error) {
       next([error?.message,error?.stack])
     }
@@ -109,8 +120,7 @@ const getShifts = asyncHandler(async (req, res,next) => {
 
   const editUser = asyncHandler(async (req, res,next) => {
     try {
-      const {  oldMail,email,access,username, password} = req?.body;
-      console.log(oldMail,email,access,username, password);
+      let {  oldMail,email, password,username,oldUsername,access,oldAccess} = req?.body;
       
       const tokenUser = req.user
       console.log(tokenUser,"tokenuser");
@@ -127,9 +137,6 @@ const getShifts = asyncHandler(async (req, res,next) => {
           if (!emailRegex.test(email)){
             return res?.json('Please enter a valid email address');
           } 
-        }
-
-        if(oldMail !== email){
           const newuserExists = await userService?.findUserByEmail(email);
           if (newuserExists[0]) {
             res?.status(200)
@@ -137,15 +144,17 @@ const getShifts = asyncHandler(async (req, res,next) => {
           }
         }
     
-        const decodedPassowrd = atob(password)
-        if (!passwordRegex.test(decodedPassowrd)) {
-          return res?.json('Password must be at least 8 characters long and include one uppercase letter, one lowercase letter, one number, and one special character');
-        } 
+        if(password !== ''){
+          const decodedPassowrd = atob(password)
+          if (!passwordRegex.test(decodedPassowrd)) {
+            return res?.json('Password must be at least 8 characters long and include one uppercase letter, one lowercase letter, one number, and one special character');
+          } 
+          const salt = await bcrypt?.genSalt(10);
+          password = await bcrypt?.hash(decodedPassowrd, salt);
+        }
     
-        const salt = await bcrypt?.genSalt(10);
-        const hashedPassword = await bcrypt?.hash(decodedPassowrd, salt);
-
-        const data = await configureService?.editUserData(oldMail, access, username, email, hashedPassword);
+        const data = await configureService?.editUserData({oldMail,email,password,username,oldUsername,access,oldAccess});
+        console.log(data);
         
         if (data?.changedRows) {
           res?.status(200)
@@ -238,8 +247,14 @@ const getShifts = asyncHandler(async (req, res,next) => {
 
   const getBatteries = asyncHandler(async (req, res,next) => {
     try {
-      const result = await configureService?.getBatteriesData();
-      return res?.json(result)
+      const tokenUser = req.user
+      console.log(tokenUser,"tokenuser");
+      if(tokenUser?.role === "Super Admin"){
+        const result = await configureService?.getBatteriesData();
+        return res?.json(result)
+      }else{
+        return res?.json('Access Denied')
+      }
     } catch (error) {
       next([error?.message,error?.stack])
     }

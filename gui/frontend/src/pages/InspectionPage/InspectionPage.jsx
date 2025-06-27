@@ -13,6 +13,7 @@ import Navbar from '../../components/navbar/Navbar.jsx';
 export default function InspectionPage() {
     const { data } = useParams();
     const [inspectionData, setInspectionData] = useState(null);
+    const [defectsData, setDefectsData] = useState({});
     const location = useLocation()
 
     useEffect(() => {
@@ -22,6 +23,13 @@ export default function InspectionPage() {
             try {
                 const parsedData = JSON.parse(atob(data));
                 setInspectionData(parsedData);
+                const updatedData = inspection_page_defect_details_data.map(item => {
+                    return {
+                        ...item,
+                        status: parsedData?.defect_details[item?.key] || ""
+                    };
+                });
+                setDefectsData(updatedData);
                 console.log(parsedData);
             } catch (err) {
                 console.log("Error in decoding the query parameters");
@@ -66,6 +74,9 @@ export default function InspectionPage() {
                         <Image src={ImageCamApi('cam3',inspectionData?.inspection_id,inspectionData?.model_number)}/>
                     </Image.PreviewGroup>
                 </div>
+            </div>
+            <div className='inspection_page_main_box_bottom_table'>
+                <Table page={0} headers={inspection_page_defect_details_headers} data={defectsData} title="Inspection Page Defects" />
             </div>
         </div>
     </div>

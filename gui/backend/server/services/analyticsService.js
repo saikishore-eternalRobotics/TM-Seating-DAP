@@ -6,17 +6,17 @@ const getTotalInspectionsData = (inspectionInputs) => {
         let query = `
             SELECT 
             COUNT(*) AS total_inspections,
-            CAST(SUM(CASE WHEN i.inspection_result = 'OK' THEN 1 ELSE 0 END) AS SIGNED) AS ok_inspections,
-            CAST(SUM(CASE WHEN i.inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections
-            FROM inspections i
-            JOIN shifts s ON i.shift_id = s.id
-            WHERE DATE(i.inspection_date) BETWEEN ? AND ?
-            AND i.data_collection = 0
+            CAST(SUM(CASE WHEN inspection_result = 'OK' THEN 1 ELSE 0 END) AS SIGNED) AS ok_inspections,
+            CAST(SUM(CASE WHEN inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections,
+            CAST(SUM(defects) AS SIGNED) AS defects
+            FROM inspections
+            WHERE DATE(inspection_date) BETWEEN ? AND ?
+            AND data_collection = 0
         `; 
         const queryParams = [inspectionInputs?.fromDate,inspectionInputs?.toDate];
   
         if (inspectionInputs?.shift != 'All') {
-            query += ' AND s.shift = ?';
+            query += ' AND shift = ?';
             queryParams.push(inspectionInputs?.shift);
         }
   
@@ -39,24 +39,22 @@ const getVariantwiseInspectionsData = (inspectionInputs) => {
     return new Promise((resolve, reject) => {
 
         let query = `SELECT 
-            m.model_number,
-            CAST(SUM(CASE WHEN i.inspection_result = 'OK' THEN 1 ELSE 0 END) AS SIGNED) AS ok_inspections,
-            CAST(SUM(CASE WHEN i.inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections
-            FROM inspections i
-            JOIN master_copy m ON i.master_copy_id = m.id
-            JOIN shifts s ON i.shift_id = s.id
+            model_number,
+            CAST(SUM(CASE WHEN inspection_result = 'OK' THEN 1 ELSE 0 END) AS SIGNED) AS ok_inspections,
+            CAST(SUM(CASE WHEN inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections
+            FROM inspections
             WHERE 
-            DATE(i.inspection_date) BETWEEN ? AND ?
-            AND i.data_collection = 0
+            DATE(inspection_date) BETWEEN ? AND ?
+            AND data_collection = 0
         `; 
         const queryParams = [inspectionInputs?.fromDate,inspectionInputs?.toDate];
   
         if (inspectionInputs?.shift != 'All') {
-            query += ' AND s.shift = ?';
+            query += ' AND shift = ?';
             queryParams.push(inspectionInputs?.shift);
         }     
         
-        query += ' GROUP BY m.model_number ORDER BY ng_inspections DESC;';        
+        query += ' GROUP BY model_number ORDER BY ng_inspections DESC;';        
   
         pool.getConnection((err,connection) => {
             if(err) {
@@ -78,23 +76,22 @@ const getDailyInspectionsData = (inspectionInputs) => {
     return new Promise((resolve, reject) => {
 
         let query = `SELECT 
-            DATE_FORMAT(i.inspection_date,'%d-%m-%Y') as date,
-            CAST(SUM(CASE WHEN i.inspection_result = 'OK' THEN 1 ELSE 0 END) AS SIGNED) AS ok_inspections,
-            CAST(SUM(CASE WHEN i.inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections
+            DATE_FORMAT(inspection_date,'%d-%m-%Y') as date,
+            CAST(SUM(CASE WHEN inspection_result = 'OK' THEN 1 ELSE 0 END) AS SIGNED) AS ok_inspections,
+            CAST(SUM(CASE WHEN inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections
         FROM 
-            inspections i
-        JOIN shifts s ON i.shift_id = s.id
+            inspections
         WHERE 
-            DATE(i.inspection_date) BETWEEN ? AND ?`; 
+            DATE(inspection_date) BETWEEN ? AND ?`; 
         const queryParams = [inspectionInputs?.fromDate,inspectionInputs?.toDate];
   
         if (inspectionInputs?.shift != 'All') {
-            query += ' AND s.shift = ?';
+            query += ' AND shift = ?';
             queryParams.push(inspectionInputs?.shift);
           }
 
-          query+= ` GROUP BY DATE_FORMAT(i.inspection_date,'%d-%m-%Y') 
-                   order by DATE_FORMAT(i.inspection_date,'%d-%m-%Y') asc`
+          query+= ` GROUP BY DATE_FORMAT(inspection_date,'%d-%m-%Y') 
+                   ORDER BY DATE_FORMAT(inspection_date,'%d-%m-%Y') ASC`
         
   
   
@@ -117,22 +114,20 @@ const getModelTypewiseInspectionsData = (inputs) => {
     return new Promise((resolve, reject) => {
 
         let query = `SELECT 
-            m.model_type,
-            CAST(SUM(CASE WHEN i.inspection_result = 'OK' THEN 1 ELSE 0 END) AS SIGNED) AS ok_inspections,
-            CAST(SUM(CASE WHEN i.inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections
-            FROM inspections i
-            JOIN master_copy m ON i.master_copy_id = m.id
-            JOIN shifts s ON i.shift_id = s.id
+            model_type,
+            CAST(SUM(CASE WHEN inspection_result = 'OK' THEN 1 ELSE 0 END) AS SIGNED) AS ok_inspections,
+            CAST(SUM(CASE WHEN inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections
+            FROM inspections
             WHERE 
-            DATE(i.inspection_date) BETWEEN ? AND ?`;
+            DATE(inspection_date) BETWEEN ? AND ?`;
         let queryParams = [inputs?.fromDate,inputs?.toDate];
 
         if (inputs?.shift && inputs?.shift !== 'All') {
-            query += 'AND s.shift = ?';
+            query += 'AND shift = ?';
             queryParams.push(inputs?.shift);
         }
 
-        query += ' GROUP BY m.model_type order by ng_inspections desc;';
+        query += ' GROUP BY model_type order by ng_inspections desc;';
 
         console.log(query,queryParams);
         
@@ -153,10 +148,48 @@ const getModelTypewiseInspectionsData = (inputs) => {
     });
 };
 
+const getDefectsData = (inspectionInputs) => {
+    return new Promise((resolve, reject) => {
+
+        let query = `SELECT
+            CAST(IFNULL(SUM(CASE WHEN JSON_UNQUOTE(defect_details->'$.marking') = 'NG' THEN 1 ELSE 0 END), 0) AS SIGNED) AS marking_ng_count,
+            CAST(IFNULL(SUM(CASE WHEN JSON_UNQUOTE(defect_details->'$.pattern') = 'NG' THEN 1 ELSE 0 END), 0) AS SIGNED) AS pattern_ng_count,
+            CAST(IFNULL(SUM(CASE WHEN JSON_UNQUOTE(defect_details->'$.separator') = 'NG' THEN 1 ELSE 0 END), 0) AS SIGNED) AS separator_ng_count
+        FROM 
+            inspections
+        WHERE 
+            DATE(inspection_date) BETWEEN ? AND ?
+        `; 
+        const queryParams = [inspectionInputs?.fromDate,inspectionInputs?.toDate];
+  
+        if (inspectionInputs?.shift != 'All') {
+            query += ' AND shift = ?';
+            queryParams.push(inspectionInputs?.shift);
+        }
+  
+  
+        pool.getConnection((err,connection) => {
+            if(err) {
+                return reject(err);
+            }
+            connection.query(query, queryParams, (err, result) => {
+                connection.release();
+                if (err) {
+                return reject(err);
+                }
+                
+                return resolve(result);
+            });
+        })
+    });
+};
+
+
   
 module.exports = {
     getTotalInspectionsData,
     getVariantwiseInspectionsData,
     getDailyInspectionsData,
-    getModelTypewiseInspectionsData
+    getModelTypewiseInspectionsData,
+    getDefectsData
 };

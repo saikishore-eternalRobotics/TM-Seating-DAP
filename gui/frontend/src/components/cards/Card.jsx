@@ -74,7 +74,7 @@ export function SummaryCards({ cardsData }) {
               {card?.svg}
             </div>
             <p className='summary_card_title'>{card?.title}</p>
-            <p className='summary_card_value'>{card?.value}{card?.key==="percentage_ng_inspections" ? "%" : ""}</p>
+            <p className='summary_card_value'>{card?.value}</p>
           </div>
         ))
       }

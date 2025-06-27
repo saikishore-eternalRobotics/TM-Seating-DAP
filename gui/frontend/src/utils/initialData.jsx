@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { BatteriesSvg, OkSvg, NgSvg,  OverviewSvg, AnalyticsSvg, ReportsSvg, ConfigureSvg, PercentSvg} from '../components/svgicons/SvgIcons.jsx';
+import { BatteriesSvg, OkSvg, NgSvg,  OverviewSvg, AnalyticsSvg, ReportsSvg, ConfigureSvg, DefectsSvg} from '../components/svgicons/SvgIcons.jsx';
 
 export const variants = [
   {
@@ -140,11 +140,11 @@ export const cards_data = [
     key:"ng_inspections"
   },
   {
-    title: "Percent NG Inspections",
+    title: "Defects",
     value:'-',
-    svg: <PercentSvg />,
-    bgColor:"#ffddd6",
-    key:"percentage_ng_inspections"
+    svg: <DefectsSvg />,
+    bgColor:"#ffeecc",
+    key:"defects"
   }
 ]
 
@@ -159,7 +159,7 @@ export const inspection_headers = [
   "ACTION"
 ]
 
-export const file_headers = [
+export const pdf_file_headers = [
   "INSPECTION ID",
   "CUSTOMER NAME",
   "MODEL TYPE",
@@ -167,6 +167,20 @@ export const file_headers = [
   "DATE & TIME",
   "SHIFT",
   "STATUS"
+]
+
+export const csv_file_headers = [
+  "INSPECTION ID",
+  "CUSTOMER NAME",
+  "MODEL TYPE",
+  "MODEL NUMBER",
+  "DATE & TIME",
+  "SHIFT",
+  "STATUS",
+  "DEFECTS",
+  "MARKING",
+  "ZIG ZAG PATTERN",
+  "SEPARATOR PRESENCE"
 ]
 
 export const inspection_data = [

@@ -4,9 +4,9 @@ import { currentDate, cards_data } from '../../utils/initialData.jsx';
 import { useState,lazy,useEffect, use } from 'react';
 import { BoxHeader } from '../../components/cards/Card.jsx';
 const ModelSummary = lazy(() => import('../../components/charts/GroupedBarChart.jsx'));
-const InspectionSummary = lazy(() => import('../../components/charts/PieChart.jsx'));
 const DailyInspections = lazy(() => import('../../components/charts/DoubleAxisBarChart.jsx'));
 const VariantSummary = lazy(() => import('../../components/charts/HorizontalGroupedBarChart.jsx'));
+const DefectSummary = lazy(() => import('../../components/charts/ParetoChart.jsx'));
 import ChartLoader from '../../components/ChartLoader/ChartLoader.jsx';
 import { updateCardsData } from '../../utils/utilsFunctions.jsx';
 import { AnalyticsTotalInspectionsApi, AnalyticsModelTypewiseInspectionsApi, AnalyticsVariantwiseInspectionsApi, AnalyticsDefectsApi, AnalyticsDailyInspectionsApi } from '../../services/inspectionService.jsx';
@@ -34,15 +34,15 @@ export default function Analytics() {
   const [cardsData,setCardsData] = useState(cards_data)
   const [modelsData,setModelsData] = useState([])
   const [variantsData,setVariantsData] = useState([])
-  const [inspectionsData,setInspectionsData] = useState()
+  const [defectsData,setDefectsData] = useState({})
   const [dailyInspectionsData,setDailyInspectionsData] = useState([])
 
   useEffect(() => {
     const fetchData = async () => {
       setCardsData(cards_data)
-      setInspectionsData({ })
       setModelsData([])
       setVariantsData([])
+      setDefectsData({})
       setDailyInspectionsData([])
         try{
           const data = {fromDate,toDate,shift}
@@ -50,20 +50,11 @@ export default function Analytics() {
           const updatedCards=updateCardsData(cardsData,totalInspectionRes?.data)
           setCardsData(updatedCards);
           const modelSummaryData = await AnalyticsModelTypewiseInspectionsApi(data)
-          if (modelSummaryData?.data?.length) {
-            const totals = modelSummaryData.data.reduce(
-              (acc, curr) => {
-                acc.ok_inspections += curr.ok_inspections || 0;
-                acc.ng_inspections += curr.ng_inspections || 0;
-                return acc;
-              },
-              { ok_inspections: 0, ng_inspections: 0 }
-            );
-            setInspectionsData(totals);
-          }
           setModelsData(modelSummaryData?.data)
           const variantSummaryData = await AnalyticsVariantwiseInspectionsApi(data)          
           setVariantsData(variantSummaryData?.data)
+          const defectSummaryData = await AnalyticsDefectsApi(data)
+          setDefectsData(defectSummaryData?.data[0])
           const dailyInspectionSummaryData = await AnalyticsDailyInspectionsApi(data)
           setDailyInspectionsData(dailyInspectionSummaryData?.data)
         }catch(err){
@@ -80,9 +71,9 @@ export default function Analytics() {
 
     const fetchData = async () => {
       setCardsData(cards_data)
-      setInspectionsData({ })
       setModelsData([])
       setVariantsData([])
+      setDefectsData({})
       setDailyInspectionsData([])
       try{
         if(fromDate && toDate){
@@ -91,20 +82,11 @@ export default function Analytics() {
           const updatedCards=updateCardsData(cardsData,totalInspectionRes?.data)
           setCardsData(updatedCards);
           const modelSummaryData = await AnalyticsModelTypewiseInspectionsApi(data)
-          if (modelSummaryData?.data?.length) {
-            const totals = modelSummaryData.data.reduce(
-              (acc, curr) => {
-                acc.ok_inspections += curr.ok_inspections || 0;
-                acc.ng_inspections += curr.ng_inspections || 0;
-                return acc;
-              },
-              { ok_inspections: 0, ng_inspections: 0 }
-            );
-            setInspectionsData(totals);
-          }
           setModelsData(modelSummaryData?.data)
           const variantSummaryData = await AnalyticsVariantwiseInspectionsApi(data)
           setVariantsData(variantSummaryData?.data)
+          const defectSummaryData = await AnalyticsDefectsApi(data)
+          setDefectsData(defectSummaryData?.data[0])
           const dailyInspectionSummaryData = await AnalyticsDailyInspectionsApi(data)
           setDailyInspectionsData(dailyInspectionSummaryData?.data)
         }
@@ -124,12 +106,12 @@ export default function Analytics() {
       <div className='analytics_charts'>
         <div className='analytics_pie_pareto_charts'>
           <div className='analytics_chart'>
-            <BoxHeader title="Inspections Summary" />
-            <ChartLoader Component={<InspectionSummary inspections_data={inspectionsData} />} />
+            <BoxHeader title="Models Summary" />
+            <ChartLoader Component={<ModelSummary model_summary_data={modelsData}  />} />
           </div>
           <div className='analytics_chart'>
-            <BoxHeader title="Models Summary" />
-            <ChartLoader Component={<ModelSummary model_summary_data={modelsData}/> } />
+            <BoxHeader title="Defects Summary" />
+            <ChartLoader Component={<DefectSummary defects_data={defectsData}/> } />
           </div>
         </div>
         <div className='analytics_models_chart'>

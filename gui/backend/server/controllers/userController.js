@@ -70,11 +70,6 @@ const registerUser = asyncHandler(async (req, res,next) => {
             { expiresIn: '7d' }
         );
 
-        const result = await userService?.saveToken(refreshToken);
-        if (!result) {
-            throw new Error('Failed to save token');
-        }
-
         res.cookie('refreshtoken', refreshToken, { httpOnly: true, secure: false ,sameSite: 'strict'});
         return res.json({ accessToken,refreshToken }); 
     } catch (error) {
@@ -111,30 +106,15 @@ const refreshToken = asyncHandler(async (req,res,next)=>{
       return res.json("no token present"); 
     }
 
-    const tokenExists = await userService?.findToken(refreshToken);
-    if (!tokenExists[0]) {
-      return res.json("Token not valid!"); 
-    }
 
     jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, async(err, user) => {
       if (err) {
-        if (err.name === 'TokenExpiredError') {
-        try {
-            const result = await userService?.deleteToken(refreshToken)
-        } catch (dbErr) {
-          console.error('Failed to delete token from DB:', dbErr);
-        }
-      }
        next([err?.message,err?.stack])
        return
       }
 
       const newAccessToken = jwt.sign({ email: user?.email, role: user?.role, name: user?.name }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '15m' });
       const newRefreshToken = jwt.sign({ email: user?.email, role: user?.role,name: user?.name }, process.env.REFRESH_TOKEN_SECRET, { expiresIn: '7d' });
-      const newExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); 
-
-      const result = await userService?.updateToken(refreshToken,newRefreshToken,newExpiry)
-
 
       res.cookie('refreshtoken', newRefreshToken, { httpOnly: true, secure: false, sameSite: 'strict' });
 
@@ -153,8 +133,6 @@ const logout = asyncHandler(async (req, res,next) => {
     if (!refreshToken) {
       return res.json({ message: 'No refresh token found in cookies' });
     }
-    const data = await userService?.deleteToken(refreshToken)
-    console.log("data logged",data);
     res.clearCookie('refreshtoken');
     res.status(200).send('Logged out successfully');
   }catch(err){

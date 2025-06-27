@@ -3,7 +3,12 @@ CREATE TABLE IF NOT EXISTS master_copy (
     customer_name VARCHAR(255) NOT NULL,
     model_type VARCHAR(255) NOT NULL,
     model_number VARCHAR(255) NOT NULL,
-    UNIQUE (customer_name, model_type, model_number)
+    cam_1_sandwich_count INT NOT NULL,
+    cam_2_sandwich_count INT NOT NULL,
+    cam_3_sandwich_count INT NOT NULL,
+    user VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
 CREATE TABLE IF NOT EXISTS shifts (
@@ -18,29 +23,19 @@ CREATE TABLE IF NOT EXISTS shifts (
 
 CREATE TABLE IF NOT EXISTS inspections (
     inspection_id VARCHAR(255) NOT NULL PRIMARY KEY UNIQUE,
-    master_copy_id INT NOT NULL,
-    shift_id INT NOT NULL,
+    customer_name VARCHAR(255) NOT NULL,
+    model_type VARCHAR(255) NOT NULL,
+    model_number VARCHAR(255) NOT NULL,
+    shift ENUM('A', 'B', 'C') NOT NULL,
     inspection_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     inspection_result VARCHAR(255) NOT NULL,
+    defects INT NOT NULL DEFAULT 0,
+    defects_details JSON,
     ros_details JSON,
     data_collection TINYINT(1) NOT NULL,
     user VARCHAR(255) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (master_copy_id) REFERENCES master_copy(id),
-    FOREIGN KEY (shift_id) REFERENCES shifts(id)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
-
-CREATE TABLE IF NOT EXISTS master_copy_data (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    master_copy_id INT NOT NULL,
-    cam_1_sandwich_count INT NOT NULL,
-    cam_2_sandwich_count INT NOT NULL,
-    cam_3_sandwich_count INT NOT NULL,
-    user VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (master_copy_id) REFERENCES master_copy(id)
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
 CREATE TABLE IF NOT EXISTS user_credentials (
@@ -54,14 +49,6 @@ CREATE TABLE IF NOT EXISTS user_credentials (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
 
-CREATE TABLE IF NOT EXISTS whitelist_tokens (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    token VARCHAR(512) NOT NULL UNIQUE,
-    expires_at DATETIME NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
-
 CREATE TABLE IF NOT EXISTS share_point_upload(
     id INT PRIMARY KEY AUTO_INCREMENT,
     inspection_id VARCHAR(255) NOT NULL,
@@ -70,4 +57,4 @@ CREATE TABLE IF NOT EXISTS share_point_upload(
     uploaded BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;;

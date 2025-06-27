@@ -86,7 +86,7 @@ export default function Popup({
             </div> : (title === "Add User" || title === "Edit User") ? <div className="popup_main_body_inputs">
               {
                 data.map((item,index)=> (
-                  item?.key === "oldMail" ?  null : (item?.type === 'select' ? <Input source="Dashboard" title="User Role" type="select" className="popup_main_body_inputs_input"  placeholder="Select User Role" key={index}  optionsData={user_roles}  value={item?.value} handleKeyChange={handleChange} onChangeKey={item?.key} errorValue={inputErrors[item?.key]}/> :
+                  (item?.key === "oldMail" || item?.key === "oldAccess" || item?.key === "oldUsername") ?  null : (item?.type === 'select' ? <Input source="Dashboard" title="User Role" type="select" className="popup_main_body_inputs_input"  placeholder="Select User Role" key={index}  optionsData={user_roles}  value={item?.value} handleKeyChange={handleChange} onChangeKey={item?.key} errorValue={inputErrors[item?.key]}/> :
                   <div className="popup_main_body_inputs_input" key={index}>
                     <p>{item?.name}</p>
                     <input type="text" className="popup_main_body_inputs_input_field" placeholder={item?.placeholder} value={item?.value || ""} onChange={(e) => handleChange(item?.key, e.target.value)}/>

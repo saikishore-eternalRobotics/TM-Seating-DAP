@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { AuthorizeApi } from '../services/inspectionService.jsx';
 import useRefreshToken from '../hooks/useRefreshtoken.js'; 
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -16,8 +16,6 @@ export const AuthProvider = ({ children }) => {
             const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
             if(token) {
                 const res= await AuthorizeApi(token)
-                console.log("authcontext",res);
-                
                 if(res?.data === "Token Expired"){
                     const { accessToken } = await refreshToken();
                     if (accessToken) {
@@ -29,10 +27,10 @@ export const AuthProvider = ({ children }) => {
                 else if (res?.data === 'no token present' || res?.data === 'User logged out') {
                     navigate('/login');
                 } else {
-                    if(location.pathname.includes('/') || location.pathname.includes('/inspection')){
+                    if(location.pathname =='/' || location.pathname == '/inspection'){
                         setUser(res?.data[0]);
                     }
-                    else{                        
+                    else{                
                         if(res?.data[0]?.access === "Super Admin"){
                             setUser(res?.data[0]);
                         }
