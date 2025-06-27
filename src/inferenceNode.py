@@ -158,8 +158,8 @@ class InferenceNode():
         compressed_msg = CompressedImage()
         compressed_msg.header.stamp = rospy.Time.now()
         compressed_msg.header.frame_id = camera_id
-        compressed_msg.format = "png"
-        success, encoded_image = cv2.imencode('.png', annotation_img)
+        compressed_msg.format = "jpg"
+        success, encoded_image = cv2.imencode('.jpg', annotation_img)
         rospy.logwarn(f"Publishing annotated image for camera {camera_id} with shape: {annotation_img.shape}")
         
         if success:
