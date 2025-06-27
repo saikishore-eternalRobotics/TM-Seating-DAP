@@ -28,7 +28,9 @@ export default function Popup({
   data,
   handleChange,
   handleSubmit,
-  masterData
+  masterData,
+  handleFunc,
+  dataPopupData
 }) {
 
   return (
@@ -36,7 +38,7 @@ export default function Popup({
       {popUp ? (
         <div className="popup_main">
           <div className="popup_main_header">
-            <BoxHeader title={title} />
+            <BoxHeader title={title} handleFunc={handleFunc} />
             <button
               type="button"
               className="popup_main_header_close"
@@ -85,7 +87,7 @@ export default function Popup({
             </div> : (title === "Add User" || title === "Edit User") ? <div className="popup_main_body_inputs">
               {
                 data.map((item,index)=> (
-                  item?.key === "oldMail" ?  null : (item?.type === 'select' ? <Input source="Dashboard" title="User Role" type="select" className="popup_main_body_inputs_input"  placeholder="Select User Role" key={index}  optionsData={user_roles}  value={item?.value} handleKeyChange={handleChange} onChangeKey={item?.key} errorValue={inputErrors[item?.key]}/> :
+                  (item?.key === "oldMail" || item?.key === "oldAccess" || item?.key === "oldUsername") ?  null : (item?.type === 'select' ? <Input source="Dashboard" title="User Role" type="select" className="popup_main_body_inputs_input"  placeholder="Select User Role" key={index}  optionsData={user_roles}  value={item?.value} handleKeyChange={handleChange} onChangeKey={item?.key} errorValue={inputErrors[item?.key]}/> :
                   <div className="popup_main_body_inputs_input" key={index}>
                     <p>{item?.name}</p>
                     <input type="text" className="popup_main_body_inputs_input_field" placeholder={item?.placeholder} value={item?.value || ""} onChange={(e) => handleChange(item?.key, e.target.value)}/>
@@ -104,7 +106,8 @@ export default function Popup({
                 <Input source="Configuration Dashboard" title="CAM - 3" allowFunc={true}  type="number" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={data?.cam_3_sandwich_count} placeholder="Enter Camera - 3 Sandwich Count" onChangeKey="cam_3_sandwich_count" handleKeyChange={handleChange} errorValue={inputErrors?.cam_3_sandwich_count}/>
               </div> : title === "Delete User" ?
               <p>Are you sure want to delete this user - {data?.email}</p> : title === "Disable Data Collection Mode" ?
-              <p>Are you sure want to Disable / OFF the Data Collection Mode</p> : title === "Delete Battery" ? <p>Are you sure want to delete this battery - {data?.customer_name} - {data?.model_type} - {data?.model_number}</p> : <></>}
+              <p>Are you sure want to Disable / OFF the Data Collection Mode</p> : title === "Delete Battery" ? <p>Are you sure want to delete this battery - {data?.customer_name} - {data?.model_type} - {data?.model_number}</p> : 
+              (title === "Error" || title === "Warning") ? <p>{dataPopupData}</p> : <></>}
           </div>
           <div className="popup_main_body_buttons" style={{justifyContent: (title!="Load Recipe" && title != "Data Collection Mode") ? "flex-end" : "space-between"}}>
             {(title === "Load Recipe" || title === "Data Collection Mode") ?
@@ -114,7 +117,7 @@ export default function Popup({
                 handleClear: (button.title[title] == 'LOAD RECIPE' || button.title[title] == 'OK') ? handleLoad : ()=>console.log("no function")}/>
               ))
             : dashboard_popup_buttons_data?.map((button,index)=>(
-                <Button key={index} title={button.title[title]} type="button" className={button.className[title]} handleFunc={button.title[title] === 'Cancel' ? handleCancel : handleSubmit}/>
+                <Button key={index} title={button.title[title]} type="button" className={button.className[title]} handleFunc={(title === "Error" || title === "Warning") ? () => setPopUp(false) : button.title[title] === 'Cancel' ? handleCancel : handleSubmit}/>
               ))}
           </div>
         </div>

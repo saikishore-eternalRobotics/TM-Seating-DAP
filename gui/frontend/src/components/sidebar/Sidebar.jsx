@@ -3,9 +3,11 @@ import './Sidebar.css'
 import { useNavigate, useLocation } from "react-router-dom";
 import {sidebar_data} from '../../utils/initialData.jsx';
 import { LogoutApi } from "../../services/inspectionService.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 
 export default function Sidebar() {
 
+  const {user} = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const handleActivePage = (page) => {

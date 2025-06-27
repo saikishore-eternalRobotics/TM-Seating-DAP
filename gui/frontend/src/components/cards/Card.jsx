@@ -1,6 +1,6 @@
 import { shifts_data, limitedRangePresets,disabledDate,currentDate } from '../../utils/initialData.jsx';
 import './Card.css';
-import { DatePicker } from 'antd';
+import { DatePicker, Tooltip } from 'antd';
 import dayjs from 'dayjs';
 import { RefreshSvg, LeftArrowSvg, RightArrowSvg, BackArrowSvg } from '../svgicons/SvgIcons.jsx';
 import { minMaxDate } from '../../utils/utilsFunctions.jsx';
@@ -74,7 +74,7 @@ export function SummaryCards({ cardsData }) {
               {card?.svg}
             </div>
             <p className='summary_card_title'>{card?.title}</p>
-            <p className='summary_card_value'>{card?.value}{card?.key==="percentage_ng_inspections" ? "%" : ""}</p>
+            <p className='summary_card_value'>{card?.value}</p>
           </div>
         ))
       }
@@ -82,11 +82,12 @@ export function SummaryCards({ cardsData }) {
   );
 }
 
-export function BoxHeader({title,handleFunc}){
+export function BoxHeader({title,handleFunc,source}){
   return (
   <div className="box_header_title">
-    {title === "Inspection Details" ? <BackArrowSvg handleFunc={handleFunc}/> :<div className="box_header_title_div"></div>}
+    {(title === "Inspection Details" || source === "Software Inspections Page") ? <BackArrowSvg handleFunc={handleFunc}/> :<div className="box_header_title_div"></div>}
     <p style={{fontSize: title === "Inspection Details" ? "24px" : null, fontWeight: title === "Inspection Details" ? "600" : null, lineHeight: title === "Inspection Details" ? "1.25": null,color: title === "Inspection Details" ? "#101623" : null}}>{title}</p>
+    {title === "Load Recipe" ? <Tooltip title="Refresh Master Data"><span style={{display:'flex',alignItems:'center',cursor:'pointer'}} onClick={handleFunc}><RefreshSvg /></span></Tooltip> : null }
   </div>
   )
 }

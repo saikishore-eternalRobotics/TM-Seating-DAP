@@ -1,22 +1,25 @@
 const pool = require('../config/db.js');
 
-const getPastInspectionsData = () => {
+const getPastInspectionsData = (customerName, modelType, modelNumber) => {
   return new Promise((resolve, reject) => {
     let query = `SELECT 
-      i.inspection_id,
-      m.model_type,
-      m.model_number,
-      m.customer_name,
-      s.shift,
-      DATE_FORMAT(i.inspection_date, '%d-%m-%Y %H:%i:%s') AS date,
-      i.inspection_result
-      FROM inspections i
-      JOIN master_copy m ON i.master_copy_id = m.id
-      JOIN shifts s ON i.shift_id = s.id
-      WHERE DATE(i.inspection_date) = CURDATE()
-        AND i.data_collection = 0
-      ORDER BY i.inspection_date DESC
-      LIMIT 4;
+      inspection_id,
+      model_type,
+      model_number,
+      customer_name,
+      shift,
+      DATE_FORMAT(inspection_date, '%d-%m-%Y %H:%i:%s') AS date,
+      inspection_result,
+      defects,
+      defects_details
+      FROM inspections
+      WHERE DATE(inspection_date) = CURDATE()
+      AND customer_name = ?
+      AND model_number = ?
+      AND model_type = ?
+      AND data_collection = 0
+      ORDER BY inspection_date DESC
+      LIMIT 3;
     `;
 
     pool.getConnection((err, connection) => {
@@ -24,7 +27,7 @@ const getPastInspectionsData = () => {
         return reject(err);
       }
 
-      connection.query(query, (err, result) => {  
+      connection.query(query,[customerName,modelNumber, modelType], (err, result) => {  
         connection.release();
         if (err) {
           return reject(err);
@@ -35,37 +38,40 @@ const getPastInspectionsData = () => {
   });
 };
 
-const getInspectionData = (title) => {
+const getInspectionsData = (title,customerName, modelType, modelNumber) => {
   return new Promise((resolve, reject) => {
     let query = `SELECT 
-      i.inspection_id,
-      m.model_type,
-      m.model_number,
-      m.customer_name,
-      s.shift,
-      DATE_FORMAT(i.inspection_date, '%d-%m-%Y %H:%i:%s') AS date,
-      i.inspection_result
-      FROM inspections i
-      JOIN master_copy m ON i.master_copy_id = m.id
-      JOIN shifts s ON i.shift_id = s.id
-      WHERE DATE(i.inspection_date) = CURDATE()
-      AND i.data_collection = 0
+      inspection_id,
+      model_type,
+      model_number,
+      customer_name,
+      shift,
+      DATE_FORMAT(inspection_date, '%d-%m-%Y %H:%i:%s') AS date,
+      inspection_result,
+      defects,
+      defects_details
+      FROM inspections
+      WHERE DATE(inspection_date) = CURDATE()
+      AND customer_name = ?
+      AND model_number = ?
+      AND model_type = ?
+      AND data_collection = 0
     `;
 
-    if(title === "ok"){
-      query += ` AND i.inspection_result = 'OK'`;
-    }else if(title === "ng"){
-      query += ` AND i.inspection_result = 'NG'`;
+    if(title === "OK"){
+      query += ` AND inspection_result = 'OK'`;
+    }else if(title === "NG"){
+      query += ` AND inspection_result = 'NG'`;
     }
 
-    query += ` ORDER BY i.inspection_date DESC`;
+    query += ` ORDER BY inspection_date DESC`;
 
     pool.getConnection((err, connection) => {
       if (err) {
         return reject(err);
       }
 
-      connection.query(query, (err, result) => {  
+      connection.query(query,[customerName,modelNumber, modelType], (err, result) => {  
         connection.release();
         if (err) {
           return reject(err);
@@ -76,22 +82,27 @@ const getInspectionData = (title) => {
   });
 };
 
-  const getPastInspectionsSummary = () => {
+  const getPastInspectionsSummary = (customerName, modelType, modelNumber) => {
   return new Promise((resolve, reject) => {
 
     let query = `SELECT 
             COUNT(*) AS total_inspections,
             CAST(SUM(CASE WHEN inspection_result = 'OK' THEN 1 ELSE 0 END) AS SIGNED) AS ok_inspections,
-            CAST(SUM(CASE WHEN inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections
+            CAST(SUM(CASE WHEN inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections,
+            CAST(SUM(defects) AS SIGNED) AS defects
         FROM 
             inspections
         WHERE 
-            DATE(inspection_date) = CURDATE() and data_collection = 0`;
+            DATE(inspection_date) = CURDATE()
+        AND customer_name = ?
+        AND model_number = ?
+        AND model_type = ?
+        AND data_collection = 0`;
     pool.getConnection((err,connection) => {
       if(err) {
         return reject(err);
       }
-      connection.query(query, (err, result) => {
+      connection.query(query,[customerName, modelNumber, modelType], (err, result) => {
         connection.release();
         if (err) {
           return reject(err);
@@ -107,12 +118,7 @@ const insertInspectionsData = (inputs) => {
     pool.getConnection((err, connection) => {
       if (err) return reject(err);
 
-      connection.beginTransaction(async (err) => {
-        if (err) {
-          connection.release();
-          return reject(err);
-        }
-
+      connection.beginTransaction(() => {
         const {
           inspection_id,
           customerName,
@@ -120,20 +126,56 @@ const insertInspectionsData = (inputs) => {
           modelNumber,
           inspection_date,
           overall_result,
-          marking_point,
+          Zig_Zag_pattern,
           camera_1,
           camera_2,
           camera_3,
           dataCollection,
-          user
+          user,
         } = inputs;
 
-        const getMasterIdQuery = `
-          SELECT id FROM master_copy 
-          WHERE customer_name = ? AND model_type = ? AND model_number = ?
+        let defects = 0;
+        const defects_details = {};
+
+        if (Zig_Zag_pattern == false) {
+          defects += 1;
+          defects_details.pattern = "NG";
+        }else{
+          defects_details.pattern = "OK";
+        }
+
+        const cameras = [camera_1, camera_2, camera_3];
+
+        if (cameras.some(cam => cam?.polarity_marking == false)) {
+          defects += 1;
+          defects_details.marking = "NG";
+        }
+        else{
+          defects_details.marking = "OK";
+        }
+
+        if (cameras.some(cam => cam?.separator_missing ==false )) {
+          defects += 1;
+          defects_details.separator = "NG";
+        }else{
+          defects_details.separator = "OK";
+        }
+
+
+        const inspectionDate = new Date(inspection_date);
+        const inspectionTime = inspectionDate.toTimeString().split(' ')[0];
+
+        // Get shift enum value (A, B, C) from time
+        const getShiftQuery = `
+          SELECT shift FROM shifts
+          WHERE (
+            from_time < to_time AND TIME(?) BETWEEN from_time AND to_time
+          ) OR (
+            from_time > to_time AND (TIME(?) >= from_time OR TIME(?) <= to_time)
+          )
         `;
 
-        connection.query(getMasterIdQuery, [customerName, modelType, modelNumber], (err, masterRows) => {
+        connection.query(getShiftQuery, [inspectionTime, inspectionTime, inspectionTime], (err, shiftRows) => {
           if (err) {
             return connection.rollback(() => {
               connection.release();
@@ -141,29 +183,56 @@ const insertInspectionsData = (inputs) => {
             });
           }
 
-          if (masterRows.length === 0) {
+          if (shiftRows.length === 0) {
             return connection.rollback(() => {
-              connection.release();  
-              reject(new Error("Battery not found in master_copy"));
+              connection.release();
+              reject(new Error("No matching shift found for inspection time"));
             });
           }
 
-          const master_copy_id = masterRows[0].id;
+          const shift = shiftRows[0].shift;
 
-          const inspectionDate = new Date(inspection_date);
-          inspectionDate.setMinutes(inspectionDate.getMinutes());
-          const inspectionTime = inspectionDate.toTimeString().split(' ')[0];
-          
-          const getShiftQuery = `
-            SELECT id FROM shifts
-            WHERE (
-              from_time < to_time AND TIME(?) BETWEEN from_time AND to_time
-            ) OR (
-              from_time > to_time AND (TIME(?) >= from_time OR TIME(?) <= to_time)
+          const rosDetails = JSON.stringify({
+            Zig_Zag_pattern,
+            camera_1,
+            camera_2,
+            camera_3
+          });
+
+          const insertQuery = `
+            INSERT INTO inspections (
+              inspection_id,
+              customer_name,
+              model_type,
+              model_number,
+              shift,
+              inspection_date,
+              inspection_result,
+              defects,
+              defects_details,
+              ros_details,
+              data_collection,
+              user
             )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           `;
 
-          connection.query(getShiftQuery, [inspectionTime,inspectionTime,inspectionTime], (err, shiftRows) => {
+          const values = [
+            inspection_id,
+            customerName,
+            modelType,
+            modelNumber,
+            shift,
+            inspection_date,
+            overall_result ? 'OK' : 'NG',
+            defects,
+            JSON.stringify(defects_details),
+            rosDetails,
+            dataCollection,
+            user
+          ];
+
+          connection.query(insertQuery, values, (err, result) => {
             if (err) {
               return connection.rollback(() => {
                 connection.release();
@@ -171,55 +240,7 @@ const insertInspectionsData = (inputs) => {
               });
             }
 
-            if (shiftRows.length === 0) {
-              return connection.rollback(() => {
-                connection.release(); 
-                reject(new Error("No shift matched the inspection time"));
-              });
-            }
-
-            const shift_id = shiftRows[0].id;
-
-            const insertQuery = `
-              INSERT INTO inspections (
-                inspection_id, master_copy_id, shift_id, inspection_date, 
-                inspection_result, ros_details, data_collection, user
-              )
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            `;
-
-            let rosDetails;
-
-            const hasRosData =
-              typeof marking_point !== 'undefined' ||
-              typeof camera_1 !== 'undefined' ||
-              typeof camera_2 !== 'undefined' ||
-              typeof camera_3 !== 'undefined';
-
-            if (hasRosData) {
-              rosDetails = JSON.stringify({
-                marking_point,
-                camera_1,
-                camera_2,
-                camera_3
-              });
-            } else {
-              rosDetails = JSON.stringify({});
-            }
-
-
-            const values = [
-              inspection_id,
-              master_copy_id,
-              shift_id,
-              inspection_date,
-              overall_result ? 'OK' : 'NG',
-              rosDetails,
-              dataCollection,
-              user
-            ];
-
-            connection.query(insertQuery, values, (err, result) => {
+            connection.commit((err) => {
               if (err) {
                 return connection.rollback(() => {
                   connection.release();
@@ -227,16 +248,8 @@ const insertInspectionsData = (inputs) => {
                 });
               }
 
-              connection.commit((err) => {
-                if (err) {
-                  return connection.rollback(() => {
-                    connection.release();
-                    reject(err);
-                  });
-                }
-                connection.release(); 
-                resolve(result);
-              });
+              connection.release();
+              resolve(result);
             });
           });
         });
@@ -314,20 +327,21 @@ const getMasterData = ({ customer, model, model_number }) => {
   return new Promise((resolve, reject) => {
     const query = `
       SELECT 
-        mc.customer_name,
-        mc.model_type,
-        mc.model_number,
-        mcd.cam_1_sandwich_count,
-        mcd.cam_2_sandwich_count,
-        mcd.cam_3_sandwich_count,
-        mcd.user
-      FROM master_copy mc
-      JOIN master_copy_data mcd ON mc.id = mcd.master_copy_id
-      WHERE mc.customer_name = ? AND mc.model_type = ? AND mc.model_number = ?
+        customer_name,
+        model_type,
+        model_number,
+        cam_1_sandwich_count,
+        cam_2_sandwich_count,
+        cam_3_sandwich_count,
+        user
+      FROM master_copy
+      WHERE customer_name = ? AND model_type = ? AND model_number = ?
     `;
 
     pool.getConnection((err, connection) => {
-      if (err) return reject(err);
+      if (err) {
+        return reject(err);
+      }
 
       connection.query(query, [customer, model, model_number], (err, rows) => {
         connection.release();
@@ -345,5 +359,5 @@ module.exports = {
     getLastInspectionTime,
     getMasterList,
     getMasterData,
-    getInspectionData
+    getInspectionsData
 };
