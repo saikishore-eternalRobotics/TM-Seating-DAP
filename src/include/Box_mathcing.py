@@ -39,14 +39,14 @@ class BoxMatching:
             label_list (list): list of labels to count
         """
         label_count_json = {}
-        print("IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIcount_all_labels")
-        print(cell_1,cell_2)
+        # print("IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIcount_all_labels")
+        # print(cell_1,cell_2)
         for label in label_list:
             count_1 = len(cell_1.get(label, []))
-            print(count_1)
+            # print(count_1)
             
             count_2 = len(cell_2.get(label, []))
-            print(count_2)
+            # print(count_2)
             label_count_json[label] = count_1 + count_2
         
         return label_count_json
@@ -89,25 +89,25 @@ class BoxMatching:
         try:
             coor_cell_1 =  tuple(data_json.get("cell")[0].get(k) for k in coor_key)        
             coor_cell_2 =  tuple(data_json.get("cell")[1].get(k) for k in coor_key) 
-            print(coor_cell_1,coor_cell_2)
+            # print(coor_cell_1,coor_cell_2)
             
             for key, value in data_json.items():
 
                 temp_box_1 = []
                 temp_box_2 = []
                 for box in value:
-                    print(box)
+                    # print(box)
 
                     box_coor = tuple(box.get(k) for k in coor_key)
-                    print(box_coor)
-                    print(self.is_inside(coor_cell_1, box_coor))
+                    # print(box_coor)
+                    # print(self.is_inside(coor_cell_1, box_coor))
                     if self.is_inside(coor_cell_1, box_coor):
                         temp_box_1.append(box)
-                        print("box_1")
+                        # print("box_1")
 
                     elif self.is_inside(coor_cell_2, box_coor):
                         temp_box_2.append(box)
-                        print("box_2")
+                        # print("box_2")
                         
                 cell_1[key] = temp_box_1
                 cell_2[key] = temp_box_2

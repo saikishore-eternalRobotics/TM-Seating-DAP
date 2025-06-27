@@ -76,7 +76,7 @@ class InferenceNode():
         
         for camera_id in self.camera_id_list:
             image = self.camera_object_list[camera_id].captureCallback(msg)
-            cv2.imwrite("/home/jay/catkin_ws/src/vguard/src/include/cameraNodeimage.png",image)
+            # cv2.imwrite("/home/jay/catkin_ws/src/vguard/src/include/cameraNodeimage.png",image)
             self.raw_image_callback(image,camera_id)
             # time.sleep(.200)
             
@@ -158,8 +158,8 @@ class InferenceNode():
         compressed_msg = CompressedImage()
         compressed_msg.header.stamp = rospy.Time.now()
         compressed_msg.header.frame_id = camera_id
-        compressed_msg.format = "jpg"
-        success, encoded_image = cv2.imencode('.jpg', annotation_img)
+        compressed_msg.format = "png"
+        success, encoded_image = cv2.imencode('.png', annotation_img)
         rospy.logwarn(f"Publishing annotated image for camera {camera_id} with shape: {annotation_img.shape}")
         
         if success:
@@ -229,20 +229,23 @@ class InferenceNode():
             
         print( "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj")
         try:
-            print("image shape ", str(np.shape(image)))
+            # print("image shape ", str(np.shape(image)))
             results,annotation_img = self.inference_model.predict(image)
-            print( "jjjjjjjjjjjjjjjj8888888888888888888888jjjjjjjjjjjjjjj")
+            # print( "jjjjjjjjjjjjjjjj8888888888888888888888jjjjjjjjjjjjjjj")
             
-            self.imagePublisherfun(camera_id, annotation_img)
             
             self.annotation_img_list[camera_id] = annotation_img
             self.all_infernce_results[camera_id] = results
             print(f"Received image from camera {camera_id} with results: {len(results)}")
             # print(self.all_infernce_results)
             if len(self.all_infernce_results) == 3:
-                matched_results,ok_ng_result,labels_to_plot = self.logic_class.check_all_param(self.all_infernce_results)
                 
-                # self.plotLabels(labels_to_plot)
+                matched_results,ok_ng_result,data_to_plot = self.logic_class.check_all_param(self.all_infernce_results)
+                print("inspection in done EEEEEEEEEEEEEEEE")
+                
+                print(data_to_plot)
+                self.plotBoxImage(data_to_plot)
+                print("plotting  the box is done ")
                 
                 inspection_id, inspection_date = self.generate_inspection_id()
                 print(type(matched_results))
@@ -257,6 +260,7 @@ class InferenceNode():
 
                 # Publish results
                 self.inference_pub.publish(json.dumps(matched_results))
+            
            
         except Exception as e:
             time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
@@ -271,23 +275,54 @@ class InferenceNode():
 
         rospy.loginfo("Shutting down inference node")
         rospy.signal_shutdown("Shutting down inference node")
-        
-    # def plotLabels(self,plot_labels):
-    #     """plot labels will plot the labels in Red color in annotated image
 
-    #     Args:
-    #         plot_labels (list): [{camera:["camera_1"]},{"camera":["camera_1","camera_2"],cell:[1,2,3]}]
-    #     """
+    def plotBoxImage(self,plot_labels):
+        """plot labels will plot the labels in Red color in annotated image
+
+        Args:
+            plot_labels (Tupple): ([( 1,{x,y,w,h}),...]),["camera_1",..])
+        """
         
-    #     camera = []
-    #     cell = []
-    #     for dic_p in plot_labels:
-    #         camera += dic_p.get("camera",[])
-    #         cell += dic_p.get("cell",[])
-        
-    #     cell = list(set(cell))
-    #     camera = list(set(camera))
-        
+        cell_list , camera_list = plot_labels
+        for cell in cell_list:
+            cell_number, cell_coordinate = cell
+            if cell_number == 1 or cell_number == 2:
+                image = self.annotation_img_list[self.camera_id_list[1]]
+                x,y,w,h,_ = cell_coordinate
+                red_color = (0, 0, 255)  # BGR format for red
+                top_left = (int(x - w / 2), int(y - h / 2))
+                bottom_right = (int(x + w / 2), int(y + h / 2))
+                cv2.rectangle(image, top_left, bottom_right, red_color, 2)
+                self.annotation_img_list[self.camera_id_list[1]] = image
+            elif cell_number == 3 or cell_number == 4:
+                image = self.annotation_img_list[self.camera_id_list[2]]
+                x,y,w,h,_ = cell_coordinate
+                red_color = (0, 0, 255)  # BGR format for red
+                top_left = (int(x - w / 2), int(y - h / 2))
+                bottom_right = (int(x + w / 2), int(y + h / 2))
+                cv2.rectangle(image, top_left, bottom_right, red_color, 2)
+                self.annotation_img_list[self.camera_id_list[2]] = image
+            else:
+                image = self.annotation_img_list[self.camera_id_list[3]]
+                x,y,w,h,_ = cell_coordinate
+                red_color = (0, 0, 255)  # BGR format for red
+                top_left = (int(x - w / 2), int(y - h / 2))
+                bottom_right = (int(x + w / 2), int(y + h / 2))
+                cv2.rectangle(image, top_left, bottom_right, red_color, 2)
+                self.annotation_img_list[self.camera_id_list[3]] = image
+            
+        for i in range(3):
+            image = self.annotation_img_list[self.camera_id_list[i]]
+            (h, w) = image.shape[:2]
+            center = (w // 2, h // 2)
+            if self.is_horizontal:
+                angle = -90
+            else:
+                angle = -90
+            M = cv2.getRotationMatrix2D(center, angle, 1.0)
+            rotated = cv2.warpAffine(image, M, (w, h))  
+            self.imagePublisherfun(self.camera_id_list[i], rotated)
+            
     def cameraObjectInitialization(self):
         
         # camera Node configuration _id

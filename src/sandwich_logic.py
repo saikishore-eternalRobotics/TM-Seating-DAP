@@ -41,11 +41,10 @@ class LogicClass:
         final_result = {}
         mark_detection = []
         self.all_detection = all_detection
-        camera_1 = all_detection.get("camera_1", {})
-        camera_2 = all_detection.get("camera_2", {})
-        camera_3 = all_detection.get("camera_3", {})
+
         camera_keys= ["camera_1","camera_2","camera_3"]
         cell_coordinate_lables = []
+        inference_label_list = ["cam1","cam2","cam2"]
         
         plot_camera = []
         for i in range(3):
@@ -59,15 +58,20 @@ class LogicClass:
             print("printing cell data")
             print(cell_1)
             
-            cell_coordinate_lables.append[cell_1]
-            cell_coordinate_lables.append[cell_2]
+            cell_coordinate_lables.append(cell_1)
+            # print(cell_coordinate_lables)
+            cell_coordinate_lables.append(cell_2)
             
-            mark_detection.append(cell_1.get("marking_point"))
-            mark_detection.append(cell_2.get("marking_point"))
+            # print(cell_1.get("marking_points",[]))
             
+            mark_detection.append(cell_1.get("marking_point",[]))
+            mark_detection.append(cell_2.get("marking_point",[]))
+            
+            # print("after the mark_detction line ")
             # getting the count and mathcing the master
             count_json = self.boxmathcing.count_all_labels(cell_1,cell_2,["sandwich","polarity_marking"])       
-            match_count,count_result = self.matchCounting(count_json, "cam1",["sandwich","polarity_marking"])
+            match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["sandwich","polarity_marking"])
+            # print("count json ",count_json)
             
             if not count_result:
                 plot_camera.append(camera_keys[i])       
@@ -77,18 +81,21 @@ class LogicClass:
             result_camera_1["count"] = count_json
             final_result[camera_keys[i]] = result_camera_1
             
-            
+        print("finish the for loop ")
         labels_to_plot.append({"camera":plot_camera})
-        
+        print(mark_detection)
         mark_result,plot_dic = self.check_marking_point(mark_detection)
+        print(f"zig zag checking is done {mark_result} ")
         labels_to_plot.append(plot_dic)
+        print("added to labels")
         final_result["Zig_Zag_pattern"] = mark_result
         ok_ng_result &= mark_result
         final_result["overall_result"] = ok_ng_result 
-        self.plotLabels(labels_to_plot)
+        print(" second last line of logic function ")
+        tupple_coordinate = self.plotLabels(labels_to_plot,cell_coordinate_lables)
         
         
-        return final_result, ok_ng_result , labels_to_plot
+        return final_result, ok_ng_result ,tupple_coordinate
     
     def matchCounting(self, count_json,camera_id,label):
         """Count the number of pos plates and separators in two cells.
@@ -138,17 +145,17 @@ class LogicClass:
             key = "y"
             threshold = self.is_veritical_mark_threshold
         
+        overall_result = True
+        flattened = [item for sublist in mark_detection for item in sublist]
+        
         for i in range(0,6,2):
             
             if key == "x":
-                if flattened[i].get(key) > flattened[i+1].get(key):
+                if flattened[i].get(key,0) > flattened[i+1].get(key,0):
                     (flattened[i],flattened[i+1]) = (flattened[i+1],flattened[i])
             else:
                 if flattened[i].get(key) < flattened[i+1].get(key):
                     (flattened[i],flattened[i+1]) = (flattened[i+1],flattened[i])
-                
-        overall_result = True
-        flattened = [item for sublist in mark_detection for item in sublist]
         
         cell = []
         camera = []
