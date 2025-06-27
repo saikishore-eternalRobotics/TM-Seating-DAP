@@ -68,9 +68,9 @@ class CameraNode:
         
         
         
-        self.cam_capture_sub = rospy.Subscriber("plc/camera_capture",Bool,self.captureCallback)
-        self.data_collection_flag_sub = rospy.Subscriber("/data_collection",Bool,self.dataCollectionFlagCallback)
-        self.master_recipe = rospy.Subscriber("/master_data",String, self.masterRecipeCallback)
+        # self.cam_capture_sub = rospy.Subscriber("plc/camera_capture",Bool,self.captureCallback)
+        # self.data_collection_flag_sub = rospy.Subscriber("/data_collection",Bool,self.dataCollectionFlagCallback)
+        # self.master_recipe = rospy.Subscriber("/master_data",String, self.masterRecipeCallback)
         
         #camera Health publisher 
         self.camera_1_health = rospy.Publisher("/camera_status_1",Bool,queue_size=5)
@@ -84,8 +84,8 @@ class CameraNode:
             "camera_3":self.camera_3_health
         }
 
-        self.image_publisher = rospy.Publisher("camera/raw_image",CompressedImage,queue_size=3)
-        self.grab_done_pub = rospy.Publisher("camera/grab_done", String, queue_size=10)
+        # self.image_publisher = rospy.Publisher("camera/raw_image",CompressedImage,queue_size=3)
+        # self.grab_done_pub = rospy.Publisher("camera/grab_done", String, queue_size=10)
         # self.camera_health_pub = rospy.Publisher("camera/health", String, queue_size=1)
         
         

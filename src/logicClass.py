@@ -27,17 +27,16 @@ class LogicClass:
         camera_2 = all_dection.get("camera_2", {})
         camera_3 = all_dection.get("camera_3", {})
 
-        mark_detection.append(camera_1.get("marking_point"))
-        mark_detection.append(camera_2.get("marking_point"))
-        mark_detection.append(camera_3.get("marking_point"))
+        # mark_detection.append(camera_1.get("marking_point"))
+        # mark_detection.append(camera_2.get("marking_point"))
+        # mark_detection.append(camera_3.get("marking_point"))
 
-        mark_result = self.check_marking_point(mark_detection)
-        final_result["marking_point"] = mark_result
-        ok_ng_result &= mark_result
 
         result_camera_1 = {}
         result_camera_1["pos_plate_separation"] = True
         cell_1, cell_2 = self.boxmathcing.cell_separator(camera_1)
+        mark_detection.append(cell_1.get("marking_point"))
+        mark_detection.append(cell_2.get("marking_point"))
         count_json = self.boxmathcing.count_all_labels(cell_1,cell_2,["pos_plate","separator"])
         match_count,count_result = self.matchCounting(count_json, "camera_1")
         ok_ng_result &= count_result
@@ -54,6 +53,8 @@ class LogicClass:
         result_camera_2 = {}
         result_camera_2["pos_plate_separation"] = True
         cell_1, cell_2 = self.boxmathcing.cell_separator(camera_2)
+        mark_detection.append(cell_1.get("marking_point"))
+        mark_detection.append(cell_2.get("marking_point"))
         count_json = self.boxmathcing.count_all_labels(cell_1,cell_2,["pos_plate","separator"])
         match_count,count_result = self.matchCounting(count_json, "camera_2")
         ok_ng_result &= count_result
@@ -69,6 +70,8 @@ class LogicClass:
         result_camera_3 = {}   
         result_camera_3["pos_plate_separation"] = True 
         cell_1, cell_2 = self.boxmathcing.cell_separator(camera_3)
+        mark_detection.append(cell_1.get("marking_point"))
+        mark_detection.append(cell_2.get("marking_point"))
         count_json = self.boxmathcing.count_all_labels(cell_1,cell_2,["pos_plate","separator"])
         match_count,count_result = self.matchCounting(count_json, "camera_3")
         ok_ng_result &= count_result
@@ -81,7 +84,14 @@ class LogicClass:
         result_camera_3["pos_plate_separation"] = pos_separation_result
         final_result["camera_3"] = result_camera_3
         final_result["overall_result"] = ok_ng_result
-
+        
+        #marking point check
+        print("mark detection00000000000000000000000000000000000")
+        print(mark_detection)
+        mark_result = self.check_marking_point(mark_detection)
+        final_result["marking_point"] = mark_result
+        ok_ng_result &= mark_result
+        
         return final_result, ok_ng_result
     
     def matchCounting(self, count_json,camera_id):
