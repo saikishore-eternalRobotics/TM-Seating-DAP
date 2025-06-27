@@ -137,19 +137,19 @@ const insertInspectionsData = (inputs) => {
         let defects = 0;
         const defects_details = {};
 
-        if (Zig_Zag_pattern == False) {
+        if (Zig_Zag_pattern == false) {
           defects += 1;
           defects_details.pattern = "NG";
         }
 
         const cameras = [camera_1, camera_2, camera_3];
 
-        if (cameras.some(cam => cam?.polarity_marking ==False)) {
+        if (cameras.some(cam => cam?.polarity_marking == false)) {
           defects += 1;
           defects_details.marking = "NG";
         }
 
-        if (cameras.some(cam => cam?.separator_missing ==False)) {
+        if (cameras.some(cam => cam?.separator_missing ==false )) {
           defects += 1;
           defects_details.separator = "NG";
         }
@@ -186,7 +186,7 @@ const insertInspectionsData = (inputs) => {
           const shift = shiftRows[0].shift;
 
           const rosDetails = JSON.stringify({
-            marking_point,
+            Zig_Zag_pattern,
             camera_1,
             camera_2,
             camera_3

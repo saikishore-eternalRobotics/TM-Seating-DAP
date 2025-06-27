@@ -400,7 +400,7 @@ export default function Inspection() {
       }
 
       if (uploadedRef.current === inspection_id) {
-        // console.log("Already uploaded images for this inspection");
+        console.log("Already uploaded images for this inspection");
         return;
       }
 
@@ -411,9 +411,9 @@ export default function Inspection() {
       };
 
       try {
-        // console.log("Uploading images...", data);
+        console.log("Uploading images...", data);
         await UploadImagesApi(data);
-        // console.log("Images uploaded successfully");
+        console.log("Images uploaded successfully");
         uploadedRef.current = inspection_id;
       } catch (err) {
         console.error("Error uploading images:", err);
@@ -432,64 +432,64 @@ export default function Inspection() {
     setPrevDataInputs(JSON.parse(JSON.stringify(dataInputs)));
   };
 
-  // const [delayPassed, setDelayPassed] = useState(false);
+  const [delayPassed, setDelayPassed] = useState(false);
 
-  // useEffect(() => {
-  //   if (isConnected) {
-  //     const timer = setTimeout(() => setDelayPassed(true), 5000);
-  //     return () => clearTimeout(timer);
-  //   } else {
-  //     setDelayPassed(false);
-  //   }
-  // }, [isConnected]);
+  useEffect(() => {
+    if (isConnected) {
+      const timer = setTimeout(() => setDelayPassed(true), 5000);
+      return () => clearTimeout(timer);
+    } else {
+      setDelayPassed(false);
+    }
+  }, [isConnected]);
 
-  //   // If ROS is not connected, block rendering
-  //   if (!isConnected) {
-  //     return (
-  //       <div className="inspection_main_cameras_not_connected" style={{ color: "#395dab" }}>
-  //         Wait while ROS connects...
-  //       </div>
-  //     );
-  //   }
+    // If ROS is not connected, block rendering
+    if (!isConnected) {
+      return (
+        <div className="inspection_main_cameras_not_connected" style={{ color: "#395dab" }}>
+          Wait while ROS connects...
+        </div>
+      );
+    }
 
-  //   // After ROS connects, wait 5 seconds
-  //   if (!delayPassed) {
-  //     return (
-  //       <div className="inspection_main_cameras_not_connected" style={{ color: "#395dab" }}>
-  //         ROS connected. Waiting for System status...
-  //       </div>
-  //     );
-  //   }
+    // After ROS connects, wait 5 seconds
+    if (!delayPassed) {
+      return (
+        <div className="inspection_main_cameras_not_connected" style={{ color: "#395dab" }}>
+          ROS connected. Waiting for System status...
+        </div>
+      );
+    }
 
-  //   const cameraStatuses = [
-  //   { name: "Camera 1", status: cameraStatus1 },
-  //   { name: "Camera 2", status: cameraStatus2 },
-  //   { name: "Camera 3", status: cameraStatus3 },
-  // ];
+    const cameraStatuses = [
+    { name: "Camera 1", status: cameraStatus1 },
+    { name: "Camera 2", status: cameraStatus2 },
+    { name: "Camera 3", status: cameraStatus3 },
+  ];
 
-  //   const disconnected = cameraStatuses.filter(cam => !cam?.status);
-  //   const connected = cameraStatuses.filter(cam => cam?.status);
+    const disconnected = cameraStatuses.filter(cam => !cam?.status);
+    const connected = cameraStatuses.filter(cam => cam?.status);
 
-  //   if(connected?.length != 3){
-  //     return (
-  //       <div className="inspection_main_cameras_not_connected">
-  //         {connected?.length > 0 && (
-  //           <p style={{ color: "green" }}>✅ Connected: {connected?.map(cam => cam.name).join(", ")}</p>
-  //         )}
-  //         {disconnected?.length > 0 && (
-  //           <p style={{ color: "red" }}>❌ Disconnected: {disconnected?.map(cam => cam.name).join(", ")}</p>
-  //         )}
-  //       </div>
-  //     );
-  //   }
+    if(connected?.length != 3){
+      return (
+        <div className="inspection_main_cameras_not_connected">
+          {connected?.length > 0 && (
+            <p style={{ color: "green" }}>✅ Connected: {connected?.map(cam => cam.name).join(", ")}</p>
+          )}
+          {disconnected?.length > 0 && (
+            <p style={{ color: "red" }}>❌ Disconnected: {disconnected?.map(cam => cam.name).join(", ")}</p>
+          )}
+        </div>
+      );
+    }
 
-  //   if(plc === "--"){
-  //     return (
-  //       <div className="inspection_main_cameras_not_connected">
-  //         <p style={{color: "red"}}>❌ PLC not connected</p>
-  //       </div>
-  //     );
-  //   }
+    if(plc === "--"){
+      return (
+        <div className="inspection_main_cameras_not_connected">
+          <p style={{color: "red"}}>❌ PLC not connected</p>
+        </div>
+      );
+    }
 
   const handleLogout = async () => {
     try {
@@ -510,7 +510,7 @@ export default function Inspection() {
         <div className="inspection_main_parent_div">
           <div className="inspection_main_cams">
             <Image.PreviewGroup>
-              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera1?.finalResult == false ? "rgba(255, 221, 214, 0.5);" : "rgba(215, 240, 229, 0.5)"}}>
+              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_1?.final_result == false ? "rgba(255, 221, 214, 0.5);" : "rgba(215, 240, 229, 0.5)"}}>
                 <p>CAM-1</p>
                 {
                   // images?.camera1 ?
@@ -524,7 +524,7 @@ export default function Inspection() {
                   // </div>
                 }
               </div>
-              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera2?.finalResult == true ? "rgba(255, 221, 214, 0.5);" : "rgba(215, 240, 229, 0.5)"}}>
+              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_2?.final_result == true ? "rgba(255, 221, 214, 0.5);" : "rgba(215, 240, 229, 0.5)"}}>
                 <p>CAM-2</p>
                 {
                   // images?.camera2 ?
@@ -538,7 +538,7 @@ export default function Inspection() {
                   // </div>
                 }
               </div>
-              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera3?.finalResult == false ? "rgba(255, 221, 214, 0.5);" : "rgba(215, 240, 229, 0.5)"}}>
+              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_3?.final_result == false ? "rgba(255, 221, 214, 0.5);" : "rgba(215, 240, 229, 0.5)"}}>
                 <p>CAM-3</p>
                 {
                   // images?.camera3 ?
