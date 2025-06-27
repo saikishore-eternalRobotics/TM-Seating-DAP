@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import ROSLIB from 'roslib';
-
+import { ToastContainer, toast } from 'react-toastify';
 export default function useROS({ url = 'ws://localhost:9090' } = {}) {
   const rosRef = useRef(null);
-
+  let alreadySubscribed = false;
   const [images, setImages] = useState({ camera1: null, camera2: null, camera3: null });
   const [inspectionResult, setInspectionResult] = useState(null);
   const [machineState, setMachineState] = useState('--');
@@ -14,6 +14,9 @@ export default function useROS({ url = 'ws://localhost:9090' } = {}) {
   const [power, setPower] = useState('--');
 
   const [isConnected, setIsConnected] = useState(false);
+
+  const notify = (data) => toast(data); 
+  const [popupData,setPopupData] = useState(null)
 
   const connectToROS = () => {
     const ros = new ROSLIB.Ros({ url });
@@ -36,6 +39,8 @@ export default function useROS({ url = 'ws://localhost:9090' } = {}) {
   };
 
   const subscribeToTopics = (ros) => {
+    if (alreadySubscribed) return;
+    alreadySubscribed = true;
     ['camera1', 'camera2', 'camera3'].forEach((cam) => {
       new ROSLIB.Topic({
         ros,
@@ -78,6 +83,21 @@ export default function useROS({ url = 'ws://localhost:9090' } = {}) {
 
     new ROSLIB.Topic({ ros, name: '/power', messageType: 'std_msgs/String' })
       .subscribe((msg) => setPower(msg.data));
+
+    new ROSLIB.Topic({ ros, name: '/info', messageType: 'std_msgs/String' })
+      .subscribe((msg) => {
+        notify(msg?.data);
+      });
+
+    new ROSLIB.Topic({ ros, name: '/warning', messageType: 'std_msgs/String' })
+      .subscribe((msg) => {
+        setPopupData({title:"Warning",data:msg?.data})
+      });
+
+    new ROSLIB.Topic({ ros, name: '/error', messageType: 'std_msgs/String' })
+      .subscribe((msg) => {
+        setPopupData({title:"Error",data:msg?.data})
+      });
   };
 
   const publishToTopic = (topicName, messageType, data) => {
@@ -120,9 +140,12 @@ export default function useROS({ url = 'ws://localhost:9090' } = {}) {
     cameraStatus2,
     cameraStatus3,
     power,
+    popupData,
     publishStartStop: (val) => publishToTopic('/inspection_command', 'std_msgs/String', val),
     publishDataCollection: (val) => publishToTopic('/data_collection', 'std_msgs/Bool', val),
     publishMasterData: (val) => publishToTopic('/master_data', 'std_msgs/String', val),
     publishDataCollectionData: (val) => publishToTopic('/data_collection_data', 'std_msgs/String', val),
+    publishShutdown: (val) => publishToTopic('/shutdown', 'std_msgs/Bool', val)
   };
+  
 }

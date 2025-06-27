@@ -29,7 +29,8 @@ export default function Popup({
   handleChange,
   handleSubmit,
   masterData,
-  handleFunc
+  handleFunc,
+  dataPopupData
 }) {
 
   return (
@@ -105,7 +106,8 @@ export default function Popup({
                 <Input source="Configuration Dashboard" title="CAM - 3" allowFunc={true}  type="number" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={data?.cam_3_sandwich_count} placeholder="Enter Camera - 3 Sandwich Count" onChangeKey="cam_3_sandwich_count" handleKeyChange={handleChange} errorValue={inputErrors?.cam_3_sandwich_count}/>
               </div> : title === "Delete User" ?
               <p>Are you sure want to delete this user - {data?.email}</p> : title === "Disable Data Collection Mode" ?
-              <p>Are you sure want to Disable / OFF the Data Collection Mode</p> : title === "Delete Battery" ? <p>Are you sure want to delete this battery - {data?.customer_name} - {data?.model_type} - {data?.model_number}</p> : <></>}
+              <p>Are you sure want to Disable / OFF the Data Collection Mode</p> : title === "Delete Battery" ? <p>Are you sure want to delete this battery - {data?.customer_name} - {data?.model_type} - {data?.model_number}</p> : 
+              (title === "Error" || title === "Warning") ? <p>{dataPopupData}</p> : <></>}
           </div>
           <div className="popup_main_body_buttons" style={{justifyContent: (title!="Load Recipe" && title != "Data Collection Mode") ? "flex-end" : "space-between"}}>
             {(title === "Load Recipe" || title === "Data Collection Mode") ?
@@ -115,7 +117,7 @@ export default function Popup({
                 handleClear: (button.title[title] == 'LOAD RECIPE' || button.title[title] == 'OK') ? handleLoad : ()=>console.log("no function")}/>
               ))
             : dashboard_popup_buttons_data?.map((button,index)=>(
-                <Button key={index} title={button.title[title]} type="button" className={button.className[title]} handleFunc={button.title[title] === 'Cancel' ? handleCancel : handleSubmit}/>
+                <Button key={index} title={button.title[title]} type="button" className={button.className[title]} handleFunc={(title === "Error" || title === "Warning") ? () => setPopUp(false) : button.title[title] === 'Cancel' ? handleCancel : handleSubmit}/>
               ))}
           </div>
         </div>
