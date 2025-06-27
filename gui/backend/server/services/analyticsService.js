@@ -152,9 +152,9 @@ const getDefectsData = (inspectionInputs) => {
     return new Promise((resolve, reject) => {
 
         let query = `SELECT
-            CAST(IFNULL(SUM(CASE WHEN JSON_UNQUOTE(defect_details->'$.marking') = 'NG' THEN 1 ELSE 0 END), 0) AS SIGNED) AS marking_ng_count,
-            CAST(IFNULL(SUM(CASE WHEN JSON_UNQUOTE(defect_details->'$.pattern') = 'NG' THEN 1 ELSE 0 END), 0) AS SIGNED) AS pattern_ng_count,
-            CAST(IFNULL(SUM(CASE WHEN JSON_UNQUOTE(defect_details->'$.separator') = 'NG' THEN 1 ELSE 0 END), 0) AS SIGNED) AS separator_ng_count
+            CAST(IFNULL(SUM(CASE WHEN JSON_UNQUOTE(defects_details->'$.marking') = 'NG' THEN 1 ELSE 0 END), 0) AS SIGNED) AS marking_ng_count,
+            CAST(IFNULL(SUM(CASE WHEN JSON_UNQUOTE(defects_details->'$.pattern') = 'NG' THEN 1 ELSE 0 END), 0) AS SIGNED) AS pattern_ng_count,
+            CAST(IFNULL(SUM(CASE WHEN JSON_UNQUOTE(defects_details->'$.separator') = 'NG' THEN 1 ELSE 0 END), 0) AS SIGNED) AS separator_ng_count
         FROM 
             inspections
         WHERE 

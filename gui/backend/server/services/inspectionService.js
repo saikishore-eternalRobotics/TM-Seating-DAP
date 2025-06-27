@@ -49,7 +49,7 @@ const getInspectionsData = (title,customerName, modelType, modelNumber) => {
       DATE_FORMAT(inspection_date, '%d-%m-%Y %H:%i:%s') AS date,
       inspection_result,
       defects,
-      defects_list
+      defects_details
       FROM inspections
       WHERE DATE(inspection_date) = CURDATE()
       AND customer_name = ?
@@ -140,6 +140,8 @@ const insertInspectionsData = (inputs) => {
         if (Zig_Zag_pattern == false) {
           defects += 1;
           defects_details.pattern = "NG";
+        }else{
+          defects_details.pattern = "OK";
         }
 
         const cameras = [camera_1, camera_2, camera_3];
@@ -148,10 +150,15 @@ const insertInspectionsData = (inputs) => {
           defects += 1;
           defects_details.marking = "NG";
         }
+        else{
+          defects_details.marking = "OK";
+        }
 
         if (cameras.some(cam => cam?.separator_missing ==false )) {
           defects += 1;
           defects_details.separator = "NG";
+        }else{
+          defects_details.separator = "OK";
         }
 
 

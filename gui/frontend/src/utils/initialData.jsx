@@ -178,7 +178,7 @@ export const csv_file_headers = [
   "SHIFT",
   "STATUS",
   "DEFECTS",
-  "MARKING",
+  "POLARITY MARKING",
   "ZIG ZAG PATTERN",
   "SEPARATOR PRESENCE"
 ]
@@ -468,11 +468,11 @@ export const inspection_page_defect_details_data = [
   {
     "defect_type": "Arrangement",
     "status": "",
-    "key":"arrangement"
+    "key":"pattern"
   },
   {
     "defect_type": "Plates Count",
     "status": "",
-    "key":"plates_count"
+    "key":"separator"
   }
 ]

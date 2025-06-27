@@ -510,46 +510,46 @@ export default function Inspection() {
         <div className="inspection_main_parent_div">
           <div className="inspection_main_cams">
             <Image.PreviewGroup>
-              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_1?.final_result == false ? "rgba(255, 221, 214, 0.5);" : "rgba(215, 240, 229, 0.5)"}}>
+              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_1?.final_result == false ? "rgba(255, 180, 170, 0.6)" : "rgba(170, 220, 200, 0.6)"}}>
                 <p>CAM-1</p>
                 {
-                  // images?.camera1 ?
+                  images?.camera1 ?
                   <Image
-                    src={vertical}
+                    src={images?.camera1}
                     style={{ width: "100%", height: "calc(60vh - 60px)" }}
                   />
-                  // :
-                  // <div className="inspection_main_cam_no_image">
-                  //   <img src={ defualt_camera_icon} alt="Default Camera" />
-                  // </div>
+                  :
+                  <div className="inspection_main_cam_no_image">
+                    <img src={ defualt_camera_icon} alt="Default Camera" />
+                  </div>
                 }
               </div>
-              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_2?.final_result == true ? "rgba(255, 221, 214, 0.5);" : "rgba(215, 240, 229, 0.5)"}}>
+              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_2?.final_result == false ? "rgba(255, 180, 170, 0.6)" : "rgba(170, 220, 200, 0.6)"}}>
                 <p>CAM-2</p>
                 {
-                  // images?.camera2 ?
+                  images?.camera2 ?
                   <Image
-                    src={vertical}
+                    src={images?.camera2}
                     style={{ width: "100%", height: "calc(60vh - 60px)" }}
                   />
-                  // :
-                  // <div className="inspection_main_cam_no_image">
-                  //   <img src={ defualt_camera_icon} alt="Default Camera" />
-                  // </div>
+                  :
+                  <div className="inspection_main_cam_no_image">
+                    <img src={ defualt_camera_icon} alt="Default Camera" />
+                  </div>
                 }
               </div>
-              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_3?.final_result == false ? "rgba(255, 221, 214, 0.5);" : "rgba(215, 240, 229, 0.5)"}}>
+              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_3?.final_result == false ? "rgba(255, 180, 170, 0.6)" : "rgba(170, 220, 200, 0.6)"}}>
                 <p>CAM-3</p>
                 {
-                  // images?.camera3 ?
+                  images?.camera3 ?
                   <Image
-                    src={vertical}
+                    src={images?.camera3}
                     style={{ width: "100%", height: "calc(60vh - 60px)" }}
                   />
-                  // :
-                  // <div className="inspection_main_cam_no_image">
-                  //   <img src={ defualt_camera_icon} alt="Default Camera" />
-                  // </div>
+                  :
+                  <div className="inspection_main_cam_no_image">
+                    <img src={ defualt_camera_icon} alt="Default Camera" />
+                  </div>
                 }
               </div>
             </Image.PreviewGroup>

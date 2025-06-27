@@ -26,7 +26,7 @@ export default function InspectionPage() {
                 const updatedData = inspection_page_defect_details_data.map(item => {
                     return {
                         ...item,
-                        status: parsedData?.defect_details[item?.key] || ""
+                        status: parsedData?.defects_details[item?.key] || ""
                     };
                 });
                 setDefectsData(updatedData);
@@ -59,6 +59,7 @@ export default function InspectionPage() {
                 />
                 <Card title="Inspection Date & Time" value={inspectionData?.date} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>
                 <Card title="Shift" value={inspectionData?.shift} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>
+                <Card title="Defects" value={inspectionData?.defects} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2={`inspection_page_main_box_top_item_value ${inspectionData?.defects === 0  ? "ok_colored_text" : "ng_colored_text"}`}/>
             </div>
             <div className='inspection_page_main_box_images'>
                 <p>INSPECTION IMAGES</p>

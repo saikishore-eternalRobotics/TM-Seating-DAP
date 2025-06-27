@@ -47,7 +47,7 @@ export default function Analytics() {
         try{
           const data = {fromDate,toDate,shift}
           const totalInspectionRes = await AnalyticsTotalInspectionsApi(data);
-          const updatedCards=updateCardsData(cardsData,totalInspectionRes?.data)
+          const updatedCards=updateCardsData(cardsData,totalInspectionRes?.data[0])
           setCardsData(updatedCards);
           const modelSummaryData = await AnalyticsModelTypewiseInspectionsApi(data)
           setModelsData(modelSummaryData?.data)
@@ -79,7 +79,7 @@ export default function Analytics() {
         if(fromDate && toDate){
           const data = {fromDate,toDate,shift}
           const totalInspectionRes = await AnalyticsTotalInspectionsApi(data);
-          const updatedCards=updateCardsData(cardsData,totalInspectionRes?.data)
+          const updatedCards=updateCardsData(cardsData,totalInspectionRes?.data[0])
           setCardsData(updatedCards);
           const modelSummaryData = await AnalyticsModelTypewiseInspectionsApi(data)
           setModelsData(modelSummaryData?.data)

@@ -94,7 +94,11 @@ export default function Table({page,headers,data,title,handleChangeDataPopup,loa
                     </tr> : title === "Inspection Page Defects" ? <tr key={index}>
                         <td>{index+1}</td>
                         <td>{item?.defect_type}</td>
-                        <td>{item?.status}</td>
+                        <td>
+                            <p style={{color:`${item?.status === "OK" ? "#36b37e" : "#ff5630"}`,fontWeight:'600'}}>
+                                {item?.status}
+                            </p>
+                        </td>
                     </tr> :  null
                 ))) :
                 <tr>
