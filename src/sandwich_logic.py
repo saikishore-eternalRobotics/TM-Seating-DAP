@@ -50,13 +50,14 @@ class LogicClass:
         for i in range(3):
             
             result_camera_1 = {}
+            camera_result = True
             result_camera_1["separator_missing"] = True
             result_camera_1["polarity_marking"] = True
             camera_1 = all_detection.get(camera_keys[i])
             ## separate the cell from camera_1
             cell_1, cell_2 = self.boxmathcing.cell_separator(camera_1)
             print("printing cell data")
-            print(cell_1)
+            # print(cell_1)
             
             cell_coordinate_lables.append(cell_1)
             # print(cell_coordinate_lables)
@@ -69,15 +70,25 @@ class LogicClass:
             
             # print("after the mark_detction line ")
             # getting the count and mathcing the master
-            count_json = self.boxmathcing.count_all_labels(cell_1,cell_2,["sandwich","polarity_marking"])       
-            match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["sandwich","polarity_marking"])
+            count_json = self.boxmathcing.count_all_labels(cell_1,cell_2,["sandwich","marking_point"]) 
+                  
+            match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["sandwich"])
+            result_camera_1["separator_missing"] &= count_result
+            camera_result &= count_result
+            
+            match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["marking_point"])
+            result_camera_1["polarity_marking"] &= count_result 
+            camera_result &= count_result
+            
+            result_camera_1["final_result"]  = camera_result
+            
+            
             # print("count json ",count_json)
             
             if not count_result:
                 plot_camera.append(camera_keys[i])       
             
             ok_ng_result &= count_result
-            result_camera_1["separator_missing"] = count_result
             result_camera_1["count"] = count_json
             final_result[camera_keys[i]] = result_camera_1
             
@@ -148,13 +159,13 @@ class LogicClass:
         overall_result = True
         flattened = [item for sublist in mark_detection for item in sublist]
         
-        for i in range(0,6,2):
+        for i in range(0,len(flattened) ,2):
             
             if key == "x":
-                if flattened[i].get(key,0) > flattened[i+1].get(key,0):
+                if flattened[i].get("y",0) > flattened[i+1].get("y",0):
                     (flattened[i],flattened[i+1]) = (flattened[i+1],flattened[i])
             else:
-                if flattened[i].get(key) < flattened[i+1].get(key):
+                if flattened[i].get("x") < flattened[i+1].get("x"):
                     (flattened[i],flattened[i+1]) = (flattened[i+1],flattened[i])
         
         cell = []

@@ -41,8 +41,8 @@ class InferenceNode():
         self.confidence_threshold = rospy.get_param("~confidence_threshold", 0.5)
         self.image_size = rospy.get_param("~image_size", [640, 640])
         self.pos_plate_threshold = rospy.get_param("~pos_plate_threshold", 100)
-        self.horizonatal_battery_mark_threshold = rospy.get_param("~horizontal_mark",400)
-        self.vertical_battery_mark_threshold = rospy.get_param("~vertical_mark",1000)
+        self.horizonatal_battery_mark_threshold = rospy.get_param("~horizontal_mark",800)
+        self.vertical_battery_mark_threshold = rospy.get_param("~vertical_mark",400)
         self.all_infernce_results = {}
         self.annotation_img_list = {}
         self.data_collection_flag = False
@@ -287,36 +287,45 @@ class InferenceNode():
         for cell in cell_list:
             cell_number, cell_coordinate = cell
             if cell_number == 1 or cell_number == 2:
-                image = self.annotation_img_list[self.camera_id_list[1]]
-                x,y,w,h,_ = cell_coordinate
+                image = self.annotation_img_list[self.camera_id_list[0]]
+                x = cell_coordinate.get("x",0)
+                y = cell_coordinate.get("y",0)
+                w = cell_coordinate.get("w",0)
+                h = cell_coordinate.get("h",0)
                 red_color = (0, 0, 255)  # BGR format for red
                 top_left = (int(x - w / 2), int(y - h / 2))
                 bottom_right = (int(x + w / 2), int(y + h / 2))
-                cv2.rectangle(image, top_left, bottom_right, red_color, 2)
-                self.annotation_img_list[self.camera_id_list[1]] = image
+                cv2.rectangle(image, top_left, bottom_right, red_color, 4)
+                self.annotation_img_list[self.camera_id_list[0]] = image
             elif cell_number == 3 or cell_number == 4:
-                image = self.annotation_img_list[self.camera_id_list[2]]
-                x,y,w,h,_ = cell_coordinate
+                image = self.annotation_img_list[self.camera_id_list[1]]
+                x = cell_coordinate.get("x",0)
+                y = cell_coordinate.get("y",0)
+                w = cell_coordinate.get("w",0)
+                h = cell_coordinate.get("h",0)
                 red_color = (0, 0, 255)  # BGR format for red
                 top_left = (int(x - w / 2), int(y - h / 2))
                 bottom_right = (int(x + w / 2), int(y + h / 2))
-                cv2.rectangle(image, top_left, bottom_right, red_color, 2)
-                self.annotation_img_list[self.camera_id_list[2]] = image
+                cv2.rectangle(image, top_left, bottom_right, red_color, 4)
+                self.annotation_img_list[self.camera_id_list[1]] = image
             else:
-                image = self.annotation_img_list[self.camera_id_list[3]]
-                x,y,w,h,_ = cell_coordinate
+                image = self.annotation_img_list[self.camera_id_list[2]]
+                x = cell_coordinate.get("x",0)
+                y = cell_coordinate.get("y",0)
+                w = cell_coordinate.get("w",0)
+                h = cell_coordinate.get("h",0)
                 red_color = (0, 0, 255)  # BGR format for red
                 top_left = (int(x - w / 2), int(y - h / 2))
                 bottom_right = (int(x + w / 2), int(y + h / 2))
-                cv2.rectangle(image, top_left, bottom_right, red_color, 2)
-                self.annotation_img_list[self.camera_id_list[3]] = image
+                cv2.rectangle(image, top_left, bottom_right, red_color, 4)
+                self.annotation_img_list[self.camera_id_list[2]] = image
             
         for i in range(3):
             image = self.annotation_img_list[self.camera_id_list[i]]
             (h, w) = image.shape[:2]
             center = (w // 2, h // 2)
             if self.is_horizontal:
-                angle = -90
+                angle = 90
             else:
                 angle = -90
             M = cv2.getRotationMatrix2D(center, angle, 1.0)

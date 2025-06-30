@@ -101,7 +101,7 @@ class YoloInference:
         print("%sample 3$")
 
  
-        annotated_img = results[0].plot()
+        annotated_img = results[0].plot(labels=False,probs=False)
         # cv2.imwrite("/home/eternal/catkin_ws/src/vguard/json_file/annotated_img.png",annotated_img)
         predictions = {}
         results = results[0]
