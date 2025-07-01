@@ -144,6 +144,19 @@ export default function Inspection() {
 
   const [inspectionStatus, setInspectionStatus] = useState("Stop");
 
+  useEffect(() => {
+    if (inspectionStatus === "Start") {
+      window.history.pushState(null, '', window.location.href);
+      const handlePopState = () => {
+        window.history.pushState(null, '', window.location.href);
+      };
+      window.addEventListener('popstate', handlePopState);
+      return () => {
+        window.removeEventListener('popstate', handlePopState);
+      };
+    }
+  }, [inspectionStatus]);
+
   const handleDataCollection = () => {
     if (inspectionStatus === "Start") {
       message.error(
