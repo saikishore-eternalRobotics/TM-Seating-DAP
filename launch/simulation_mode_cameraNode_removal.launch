@@ -1,8 +1,8 @@
 <launch>
 
 
-    <param name="data_collection_image_path" value="(find vguard)/data/data_collection" />
-    <param name="ng_image_save_path" value="(find vguard)/data/NG_images_data" />
+    <param name="data_collection_image_path" value="$(find vguard)/data/data_collection" />
+    <param name="ng_image_save_path" value="$(find vguard)/data/NG_images_data" />
     <param name="log_folder" value="$(find vguard)/logs" />
 
     
@@ -11,10 +11,10 @@
 
     <!-- <param name="port" value="85" /> -->
         <!-- Launch npm start node -->
-    <node pkg="vguard" type="UI.py" name="npm_start_node" output="screen" />
+    <!-- <node pkg="vguard" type="UI.py" name="npm_start_node" output="screen" /> -->
 
     <!-- Launch node server.js node -->
-    <node pkg="vguard" type="nodeBackend.py" name="node_server_node" output="screen" />
+    <!-- <node pkg="vguard" type="nodeBackend.py" name="node_server_node" output="screen" /> -->
 
     	<node name="camera_node_1" pkg="vguard" type="cameraNode.py" output="screen">
         <param name="serial_number" value="24940176" />

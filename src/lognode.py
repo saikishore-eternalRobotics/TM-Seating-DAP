@@ -25,18 +25,18 @@ class FileManagerNode:
         """
         Initialize the FileManagerNode with default parameters.
         """
-        rospy.init_node("file_manager_node", anonymous=True) # missing
+        rospy.init_node("lognode", anonymous=True) # missing
         
-        self.sharepoint_key = rospy.get_param("~sharepoint_key", "")
-        self.sharepoint_lib_name = rospy.get_param("~sharepoint_lib_name", "Shared Documents")
+        # self.sharepoint_key = rospy.get_param("~sharepoint_key", "")
+        # self.sharepoint_lib_name = rospy.get_param("~sharepoint_lib_name", "Shared Documents")
         self.data_collection_img_path  = rospy.get_param("data_collection_image_path", "/home/jay/catkin_ws/src/vguard/data/data_collection")
         self.ng_image_save_path =  rospy.get_param("ng_image_save_path", "/home/jay/catkin_ws/src/vguard/data/NG_images_data")
         self.inspection_result_base_path = rospy.get_param("~inspection_result_base_path", "/home/jay/catkin_ws/src/vguard/data/inspection_result")
-        self.db_host = rospy.get_param("~db_host", "localhost")
-        self.db_user = rospy.get_param("~db_user", "root")
-        self.db_password = rospy.get_param("~db_password", "password")
-        self.db_database = rospy.get_param("~db_database", "vguard_db")
-        self.db_schema_file_path = rospy.get_param("~db_schema_file_path", "/home/jay/catkin_ws/src/vguard/db/schema.sql")
+        # self.db_host = rospy.get_param("~db_host", "localhost")
+        # self.db_user = rospy.get_param("~db_user", "root")
+        # self.db_password = rospy.get_param("~db_password", "password")
+        # self.db_database = rospy.get_param("~db_database", "vguard_db")
+        # self.db_schema_file_path = rospy.get_param("~db_schema_file_path", "/home/jay/catkin_ws/src/vguard/db/schema.sql")
         
         
         self.db_handler = DatabaseHandler(

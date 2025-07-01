@@ -72,7 +72,7 @@ class SimulatedCamera:
     def __del__(self):
         self.disconnect()
 if __name__ == "__main__":
-    camera = SimulatedCamera("/home/jay/catkin_ws/src/vguard/data/simulation_images/camera_1")
+    camera = SimulatedCamera("/home/jay/catkin_ws/src/vguard/data/simulation_images/camera_2")
     camera.connect()
 
     while True:

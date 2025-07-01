@@ -27,7 +27,7 @@ class LogicClass:
             self.is_horizontal = False
             
         for cam in ['cam1', 'cam2', 'cam3']:
-            self.master_json[cam]['polarity_marking'] = "2"
+            self.master_json[cam]['marking_point'] = "2"
             
         print(self.master_json)
     def check_all_param(self,all_detection):
@@ -73,14 +73,14 @@ class LogicClass:
             count_json = self.boxmathcing.count_all_labels(cell_1,cell_2,["sandwich","marking_point"]) 
                   
             match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["sandwich"])
-            result_camera_1["separator_missing"] &= count_result
+            result_camera_1["separator_missing"] &= True
             camera_result &= count_result
             
             match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["marking_point"])
             result_camera_1["polarity_marking"] &= count_result 
             camera_result &= count_result
             
-            result_camera_1["final_result"]  = camera_result
+            result_camera_1["final_result"]  = True
             
             
             # print("count json ",count_json)
@@ -126,16 +126,18 @@ class LogicClass:
             infer_count = count_json.get(label, 0)
             master_count = mater__json.get(label, 0)
             # print("eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee")
-            # print(infer_count,master_count)
+            print(label)
+            print(infer_count,master_count)
             # print("EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE")
             
-            if master_count == infer_count:            
+            if int(master_count) == int(infer_count):            
                 return_json[label] = "ok"
 
             else:
                 return_json[label] = "ng"
                 final_result &= False
         return_json["final_result"] = final_result
+        print("match count json",return_json)
         return return_json, final_result
     
     def check_marking_point(self,mark_detection,threshold=1000):

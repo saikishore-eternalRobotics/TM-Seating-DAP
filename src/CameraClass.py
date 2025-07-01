@@ -108,11 +108,7 @@ class CameraClass:
         # self.camera_health_pub = rospy.Publisher("camera/health", String, queue_size=1)
         
         
-        # self.image_path_publisher = rospy.Publisher("camera/image_path", String, queue_size=10)
-        
-        self.camera_health_thread = threading.Thread(target=self.connectivity_checker)
-        self.camera_health_thread.daemon = True 
-        self.camera_health_thread.start()
+        self.image_path_publisher = rospy.Publisher("camera/image_path", String, queue_size=10)
         
     def masterRecipeCallback(self, msg):
         """Call back recieve the master recipe from GUI.
@@ -158,22 +154,11 @@ class CameraClass:
         print("captureCallback called with msg: ", msg.data)
         try:
             if msg.data:
-                # if self.camera_id == "camera_1":
-                #     time.sleep(0.4)
-                #     time.sleep(0.1)
-                # elif self.camera_id == "camera_2":
-                #     time.sleep(0.3)
-                # else:
-                #     time.sleep(0.15)
                 
                 if self.simulation_mode:
-                    image = self.simulation_camera.grab_frame()
-                    cv2.imwrite("/home/jay/catkin_ws/src/vguard/src/include/image_from_simu_lib.png",image)
-                    
-                else:
-                    
+                    image = self.simulation_camera.grab_frame()                    
+                else: 
                     image = self.ip_camera.captureImage()
-                
                     
                 self.saveImage(image)
                 return image
@@ -199,6 +184,7 @@ class CameraClass:
     
     def saveImage(self,image):
         try:
+            print("in the image saving Function")
             image_name = self.uniqueId() + ".png"
             image_folder = os.path.join(self.image_saving_path,self.model_name,self.variant_name,self.camera_id)
             os.makedirs(image_folder, exist_ok=True)
@@ -218,58 +204,29 @@ class CameraClass:
             }
             self.error_log_pub.publish(json.dumps(log_msg))
 
-        
-    def connectivity_checker(self):
-        """
-        Check the connectivity of the camera.
-        """
-        rate = rospy.Rate(1/2)
-        while not rospy.is_shutdown():
-            try:
-
-                if self.simulation_mode:
-                    self.camera_health_publisher_dic[self.camera_id].publish(True)
-
-                else:
-
-                    if self.ip_camera.camera_concetivity():
-                        self.camera_health_publisher_dic[self.camera_id].publish(True)
-                    else:
-                        self.camera_health_publisher_dic[self.camera_id].publish(False)
-                        time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
-                        log_msg = {
-                            "node_name":"CameraNode",
-                            "time_stamp":time_string,
-                            "camera_id":self.camera_id,
-                            "function_name":"connectivity_checker",
-                            "error_msg": str(f" camera is disconnected not able to ping the ip  {self.camera_ip} ")
-                        }
-                        self.error_log_pub.publish(json.dumps(log_msg))
-            except Exception as e:
-                time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
-                log_msg = {
-                    "node_name":"CameraNode",
-                    "time_stamp":time_string,
-                    "camera_id":self.camera_id,
-                    "function_name":"connectivity_checker",
-                    "error_msg": str(f" {e}")
-                }
-                self.error_log_pub.publish(json.dumps(log_msg))
-
-            
-            rate.sleep()
 
 def main():
     time.sleep(0.4)
-    CameNode = CameraNode()
+    CameNode = CameraClass()
     rospy.on_shutdown(lambda: rospy.loginfo("Shutting down camera node..."))
     rospy.loginfo("Camera Node is running...")
     rospy.spin()
 
 
 if __name__ == "__main__":
-    main()
+    # main()
+    camera_object = CameraClass(           
 
+        camera_id = "camera_1",
+        simulation_mode = True,
+        camera_port = 1.1 ,
+        password = 12345,
+        camera_ip = 12345465,
+        id = "admin",
+        simulation_image_path = "/home/jay/catkin_ws/src/vguard/data/simulation_images/camera_1/",          
+        data_collection_img_path  = "/home/jay/catkin_ws/src/vguard/data/data_collection/",
+        ng_image_save_path =  "/home/jay/catkin_ws/src/vguard/data/NG_images_data"
+        )
 
 
 
