@@ -108,7 +108,11 @@ export default function useROS({ url = 'ws://localhost:9090', maxRetries = 5,bas
 
     new ROSLIB.Topic({ ros, name: '/error', messageType: 'std_msgs/String' })
       .subscribe((msg) => {
-        setPopupData({title:"Error",data:msg?.data})
+        try {
+          setPopupData({title:"Error",data:JSON.parse(msg?.data)})
+        } catch (e) {
+          console.error('Invalid JSON in /error:', e);
+        }
       });
   };
 

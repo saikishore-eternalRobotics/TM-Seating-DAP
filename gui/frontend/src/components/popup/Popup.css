@@ -215,3 +215,39 @@
     width: 100px;
     border-radius: 5px
 }
+
+.popup_error_warning_main{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.popup_error_warning_main_child{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-radius: 5px;
+    padding: 12px;
+}
+
+.cause{
+    background-color: #fdecea;
+}
+
+.note{
+    background-color: #fff9db;
+}
+
+.remedy{
+    background-color: #e6f4ea;
+}
+
+.popup_error_warning_main_child p:first-of-type {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.popup_error_warning_main_child p:last-of-type {
+  font-size: 15px;
+  color: #232b39;
+}

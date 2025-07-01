@@ -50,13 +50,11 @@ export default function Inspection() {
 
   const [dataPopUptitle, setDataPopUpTitle] = useState(type);  
   const [dataPopUp, setDataPopUp] = useState(true);
-  const [dataPopupData,setDataPopupData] = useState(null)
 
   useEffect(() => {
     if (popupData) {
       setDataPopUp(true);
       setDataPopUpTitle(popupData?.title)
-      setDataPopupData(popupData?.data)
     }
   }, [popupData]);
 
@@ -871,7 +869,7 @@ export default function Inspection() {
             ? dataInputs
             : null
         }
-        dataPopupData={dataPopupData}
+        dataPopupData={popupData?.data}
         title={dataPopUptitle}
         handleKeyChange={handleSelectChange}
         handleCancel={handleCancel}

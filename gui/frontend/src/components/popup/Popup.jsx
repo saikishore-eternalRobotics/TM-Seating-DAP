@@ -108,7 +108,20 @@ export default function Popup({
               </div> : title === "Delete User" ?
               <p>Are you sure want to delete this user - {data?.email}</p> : title === "Disable Data Collection Mode" ?
               <p>Are you sure want to exit the Data Collection Mode</p> : title === "Delete Battery" ? <p>Are you sure want to delete this battery - {data?.customer_name} - {data?.model_type} - {data?.model_number}</p> : 
-              (title === "Error" || title === "Warning") ? <p>{dataPopupData}</p> : <></>}
+              title === "Error"  ? <div className="popup_error_warning_main">
+                <div className="popup_error_warning_main_child cause">
+                  <p>CAUSE:</p>
+                  {dataPopupData?.cause?.map((item,index)=>(<p key={index}>{index+1}. {item}</p>))}
+                </div>
+                <div className="popup_error_warning_main_child note">
+                  <p>NOTE:</p>
+                  {dataPopupData?.note?.map((item,index)=>(<p key={index}>{index+1}. {item}</p>))}
+                </div>
+                <div className="popup_error_warning_main_child remedy">
+                  <p>REMEDY:</p>
+                  {dataPopupData?.remedy?.map((item,index)=>(<p key={index}>{index+1}. {item}</p>))}
+                </div>
+              </div>: title === "Warning" ? <p>{dataPopupData}</p> : <></>}
           </div>
           <div className="popup_main_body_buttons" style={{justifyContent: (title!="Load Recipe" && title != "Data Collection Mode") ? "flex-end" : "space-between"}}>
             {(title === "Load Recipe" || title === "Data Collection Mode") ?
