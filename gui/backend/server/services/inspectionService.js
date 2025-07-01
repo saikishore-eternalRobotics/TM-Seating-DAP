@@ -137,29 +137,34 @@ const insertInspectionsData = (inputs) => {
         let defects = 0;
         const defects_details = {};
 
-        if (Zig_Zag_pattern == false) {
-          defects += 1;
-          defects_details.pattern = "NG";
-        }else{
-          defects_details.pattern = "OK";
+        if(Zig_Zag_pattern){
+          if (Zig_Zag_pattern == false) {
+            defects += 1;
+            defects_details.pattern = "NG";
+          }else{
+            defects_details.pattern = "OK";
+          }
         }
-
+        
         const cameras = [camera_1, camera_2, camera_3];
 
-        if (cameras.some(cam => cam?.polarity_marking == false)) {
-          defects += 1;
-          defects_details.marking = "NG";
-        }
-        else{
-          defects_details.marking = "OK";
+        if(cameras?.length){
+          if (cameras.some(cam => cam?.polarity_marking == false)) {
+            defects += 1;
+            defects_details.marking = "NG";
+          }
+          else{
+            defects_details.marking = "OK";
+          }
+
+          if (cameras.some(cam => cam?.separator_missing ==false )) {
+            defects += 1;
+            defects_details.separator = "NG";
+          }else{
+            defects_details.separator = "OK";
+          }
         }
 
-        if (cameras.some(cam => cam?.separator_missing ==false )) {
-          defects += 1;
-          defects_details.separator = "NG";
-        }else{
-          defects_details.separator = "OK";
-        }
 
 
         const inspectionDate = new Date(inspection_date);
@@ -192,12 +197,10 @@ const insertInspectionsData = (inputs) => {
 
           const shift = shiftRows[0].shift;
 
-          const rosDetails = JSON.stringify({
-            Zig_Zag_pattern,
-            camera_1,
-            camera_2,
-            camera_3
-          });
+          const rosDetails = Zig_Zag_pattern || camera_1 || camera_2 || camera_3
+            ? JSON.stringify({ Zig_Zag_pattern, camera_1, camera_2, camera_3 })
+            : JSON.stringify({});
+
 
           const insertQuery = `
             INSERT INTO inspections (

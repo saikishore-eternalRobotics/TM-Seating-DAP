@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }) => {
                 else if (res?.data === 'no token present' || res?.data === 'User logged out') {
                     navigate('/login');
                 } else {
-                    if(location.pathname =='/' || location.pathname == '/inspection'){
+                    if(location.pathname =='/' || location.pathname.includes('/inspection/')){
                         setUser(res?.data[0]);
                     }
                     else{                

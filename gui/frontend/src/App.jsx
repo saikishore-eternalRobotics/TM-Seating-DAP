@@ -1,5 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Suspense, lazy } from 'react';
+import { ToastContainer } from 'react-toastify';
+
 
 const Overview = lazy(() => import('./pages/Overview/Overview.jsx'));
 const Analytics = lazy(() => import('./pages/Analytics/Analytics.jsx'));
@@ -17,6 +19,7 @@ const Login = lazy(() => import('./pages/Authentication/Login/Login.jsx'));
 
 export default function App() {
   return (
+    <>
     <Router>
       <AuthProvider>
         <Suspense fallback={<div>Loading...</div>}>
@@ -29,7 +32,7 @@ export default function App() {
               <Route path="/configure" element={<Configure />} />
               <Route path="/inspectionpage/:data" element={<InspectionPage />} />
             </Route>
-            <Route path="/inspection" element={<Inspection />} />
+            <Route path="/inspection/:type" element={<Inspection />} />
             <Route path="/" element={<UserSelectionPage />} />
             <Route path='/inspectionpagesoftware/:data' element={<InspectionPage />} />      
             <Route path='/inspectionpagesoftware/data/:title/:paramsData' element={<InspectionsData />} />    
@@ -37,5 +40,7 @@ export default function App() {
         </Suspense>
       </AuthProvider>
     </Router>
+    <ToastContainer position="bottom-right" newestOnTop={true}/>
+</>
   );
 }

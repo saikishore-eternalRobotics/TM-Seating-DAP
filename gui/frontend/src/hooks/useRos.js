@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import ROSLIB from 'roslib';
-import { ToastContainer, toast } from 'react-toastify';
-export default function useROS({ url = 'ws://localhost:9090' } = {}) {
+import { toast } from 'react-toastify';
+export default function useROS({ url = 'ws://localhost:9090', maxRetries = 5,baseRetryDelay = 3000} = {}) {
   const rosRef = useRef(null);
+  const retryCount = useRef(0);
+  const reconnectTimeout = useRef(null);
   let alreadySubscribed = false;
   const [images, setImages] = useState({ camera1: null, camera2: null, camera3: null });
   const [inspectionResult, setInspectionResult] = useState(null);
@@ -19,10 +21,16 @@ export default function useROS({ url = 'ws://localhost:9090' } = {}) {
   const [popupData,setPopupData] = useState(null)
 
   const connectToROS = () => {
+    if (retryCount.current >= maxRetries) {
+      console.error(`[ROS] Max retries reached (${maxRetries}). Stopping attempts.`);
+      setIsConnected(false);
+      return;
+    }
     const ros = new ROSLIB.Ros({ url });
 
     ros.on('connection', () => {
       console.log('[ROS] Connected');
+      retryCount.current = 0;
       rosRef.current = ros;
       setIsConnected(true);
       subscribeToTopics(ros);
@@ -33,8 +41,12 @@ export default function useROS({ url = 'ws://localhost:9090' } = {}) {
     });
 
     ros.on('close', () => {
-      console.warn('[ROS] Connection closed');
       setIsConnected(false);
+      retryCount.current += 1;
+      const delay = Math.min(baseRetryDelay * 2 ** (retryCount.current - 1), 30000);
+      console.warn(`[ROS] Connection closed. Retrying (${retryCount.current}/${maxRetries}) in ${delay / 1000}s...`);
+
+      reconnectTimeout.current = setTimeout(connectToROS, delay);
     });
   };
 
@@ -127,6 +139,7 @@ export default function useROS({ url = 'ws://localhost:9090' } = {}) {
         rosRef.current.close();
         rosRef.current = null;
       }
+      clearTimeout(reconnectTimeout.current);
     };
   }, []);
 

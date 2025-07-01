@@ -444,10 +444,6 @@ export const user_roles = [
     label: "Super Admin"
   },
   {
-    value: "Admin",
-    label: "Admin"
-  },
-  {
     value: "Operator",
     label: "Operator"
   }

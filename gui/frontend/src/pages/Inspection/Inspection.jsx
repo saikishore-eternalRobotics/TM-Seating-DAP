@@ -1,6 +1,7 @@
 import Navbar from "../../components/navbar/Navbar.jsx";
 import "./Inspection.css";
 import { useState, useEffect, useRef } from "react";
+import { useParams } from "react-router-dom";
 import Popup from "../../components/popup/Popup.jsx";
 import { Switch, Image, message } from "antd";
 import { data_headers, result_data } from "../../utils/initialData.jsx";
@@ -20,8 +21,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import defualt_camera_icon from "../../assets/images/default_camera_icon.png";
 import horizontal from "../../assets/images/horizontal_reverse.jpg";
 import vertical from "../../assets/images/vertical_reverse.jpg";
-import { EditSvg } from "../../components/svgicons/SvgIcons.jsx";
-import { ToastContainer, toast } from 'react-toastify';
+import { EditSvg} from "../../components/svgicons/SvgIcons.jsx";
 
 export default function Inspection() {
   const {
@@ -39,13 +39,16 @@ export default function Inspection() {
     publishDataCollection,
     publishMasterData,
     publishDataCollectionData,
+    publishShutdown
   } = useROS();
 
   const { user } = useAuth();
 
+  const {type} = useParams();
+
   const navigate = useNavigate();
 
-  const [dataPopUptitle, setDataPopUpTitle] = useState("Load Recipe");
+  const [dataPopUptitle, setDataPopUpTitle] = useState(type);  
   const [dataPopUp, setDataPopUp] = useState(true);
   const [dataPopupData,setDataPopupData] = useState(null)
 
@@ -143,25 +146,21 @@ export default function Inspection() {
 
   const [inspectionStatus, setInspectionStatus] = useState("Stop");
 
-  const [dataCollection, setDataCollection] = useState(false);
-
   const handleDataCollection = () => {
     if (inspectionStatus === "Start") {
       message.error(
-        "Please stop the inspection to change the data collection mode."
+        "Please stop the inspection to EXIT"
       );
-    } else {
+    } else if(type === "Data Collection Mode"){
       setDataPopUp(true);
-      const newValue = !dataCollection;
-      if (newValue) {
-        setDataPopUpTitle("Data Collection Mode");
-      } else {
-        setDataPopUpTitle("Disable Data Collection Mode");
-      }
+      setDataPopUpTitle("Disable Data Collection Mode");
+    } else if(type === "Load Recipe"){
+      navigate('/')
     }
   };
 
   const [dataCollectionInputs, setDataCollectionInputs] = useState(null);
+  const [prevDataCollectionInputs, setPrevDataCollectionInputs] = useState(null);
   const [dataCollectionInputErrors, setDataCollectionInputErrors] = useState({
     customer_name: null,
     model_number: null,
@@ -218,9 +217,12 @@ export default function Inspection() {
   const handleCancel = () => {
     setDataPopUp(false);
     if (dataPopUptitle === "Data Collection Mode") {
-      setDataCollectionInputs(null);
+      if (JSON.stringify(dataCollectionInputs) !== JSON.stringify(prevDataCollectionInputs)) {
+        setDataCollectionInputs(prevDataCollectionInputs);
+      }
       setDataCollectionInputErrors({
         customer_name: null,
+        model_type: null,
         model_number: null,
       });
     } else if (dataPopUptitle === "Load Recipe") {
@@ -233,19 +235,16 @@ export default function Inspection() {
         model_number: null,
       });
       // setMasterData({});
+    }else{
+      setDataPopUpTitle(type)
     }
   };
 
   const handleDisableDataCollection = () => {
     if (isConnected) {
       publishDataCollection(false);
-      setDataPopUp(false);
-      setDataCollection(false);
-      setDataCollectionInputs(null);
-      setDataCollectionInputErrors({
-        customer_name: null,
-        model_number: null,
-      });
+      console.log("[ROS] Published data collection status: false");
+      navigate('/')
     } else {
       console.error("ROS is not connected. Could not publish data");
       message.error("Something went wrong.");
@@ -257,6 +256,7 @@ export default function Inspection() {
       setDataCollectionInputs(null);
       setDataCollectionInputErrors({
         customer_name: null,
+        model_type:null,
         model_number: null,
       });
     } else if (dataPopUptitle === "Load Recipe") {
@@ -331,8 +331,12 @@ export default function Inspection() {
             dataCollectionInputs && dataCollectionInputs.model_number
               ? ""
               : "Model Number is required.",
+          model_type:
+            dataCollectionInputs && dataCollectionInputs.model_type
+              ? ""
+              : "Model Type is required.",
         };
-        const hasError = errors.customer_name || errors.model_number;
+        const hasError = errors.customer_name || errors.model_number || errors.model_type;
         if (hasError) {
           setDataCollectionInputErrors(errors);
           return;
@@ -345,7 +349,6 @@ export default function Inspection() {
               dataCollectionInputs
             )}`
           );
-          setDataCollection(true);
           setDataPopUp(false);
         } else {
           console.log(
@@ -364,14 +367,9 @@ export default function Inspection() {
 
   useEffect(() => {
     const insertData = async () => {
-      const customerName = dataCollection ? "--" : dataInputs?.customer_name;
-      const modelType = dataCollection
-        ? dataCollectionInputs?.model_type
-        : dataInputs?.model_type;
-      const modelNumber = dataCollection
-        ? dataCollectionInputs?.model_number
-        : dataInputs?.model_number;
-
+      const customerName = (type === "Data Collection Mode") ? dataCollectionInputs?.customer_name : dataInputs?.customer_name;
+      const modelType = (type === "Data Collection Mode") ? dataCollectionInputs?.model_type : dataInputs?.model_type;
+      const modelNumber = (type === "Data Collection Mode") ? dataCollectionInputs?.model_number : dataInputs?.model_number;
       try {
         if (
           isConnected &&
@@ -387,7 +385,7 @@ export default function Inspection() {
             modelType: modelType,
             modelNumber: modelNumber,
             user: user?.username,
-            dataCollection: dataCollection,
+            dataCollection: (type === "Data Collection Mode") ? true : false
           };
           const result = await InspectionResultApi(inputs);
           setPastInspections(result?.data);
@@ -432,7 +430,7 @@ export default function Inspection() {
       }
     };
 
-    if (isConnected && images && inspectionResult) {
+    if (isConnected && images && inspectionResult && type === "Load Recipe") {
       saveImages();
     }
   }, [inspectionResult, images, isConnected]);
@@ -440,15 +438,18 @@ export default function Inspection() {
   const [prevDataInputs, setPrevDataInputs] = useState(null);
   const handleOpenDataPopUp = () => {
     setDataPopUp(true);
-    setDataPopUpTitle("Load Recipe");
-    setPrevDataInputs(JSON.parse(JSON.stringify(dataInputs)));
+    if(type === "Load Recipe"){
+      setPrevDataInputs(JSON.parse(JSON.stringify(dataInputs)));
+    }else if(type === "Data Collection Mode"){
+      setPrevDataCollectionInputs(JSON.parse(JSON.stringify(dataCollectionInputs)));
+    }
   };
 
   const [delayPassed, setDelayPassed] = useState(false);
 
   useEffect(() => {
     if (isConnected) {
-      const timer = setTimeout(() => setDelayPassed(true), 5000);
+      const timer = setTimeout(() => setDelayPassed(true), 2000);
       return () => clearTimeout(timer);
     } else {
       setDelayPassed(false);
@@ -515,12 +516,19 @@ export default function Inspection() {
     }
   };
 
+  const handleShutDownPublish = () => {
+    if (isConnected) {
+      publishShutdown(true);
+      console.log("[ROS] Published shutdown status: true");
+    }
+  }
+
   return (
     <>
-      <Navbar />
+      <Navbar handleFunc = {handleDataCollection} title="inspection software" handleShutDown={handleShutDownPublish}/>
       <div className="inspection_main">
         <div className="inspection_main_parent_div">
-          <div className="inspection_main_cams">
+          <div className="inspection_main_cams" style={{height: type === "Data Collection Mode" ? '100%': null}}>
             <Image.PreviewGroup>
               <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_1?.final_result == false ? "rgba(255, 180, 170, 0.6)" : inspectionResult?.camera_1?.final_result == true ? "rgba(170, 220, 200, 0.6)" :null }}>
                 <p>CAM-1</p>
@@ -528,10 +536,10 @@ export default function Inspection() {
                   images?.camera1 ?
                   <Image
                     src={images?.camera1}
-                    style={{ width: "100%", height: "calc(60vh - 60px)" }}
+                    style={{ width: "100%", height: type === "Data Collection Mode" ? "calc(84vh - 60px)"  : "calc(60vh - 60px)" }}
                   />
                   :
-                  <div className="inspection_main_cam_no_image">
+                  <div className="inspection_main_cam_no_image" style={{height: type === "Data Collection Mode" ? "calc(84vh - 60px)"  : null}}>
                     <img src={ defualt_camera_icon} alt="Default Camera" />
                   </div>
                 }
@@ -542,10 +550,10 @@ export default function Inspection() {
                   images?.camera2 ?
                   <Image
                     src={images?.camera2}
-                    style={{ width: "100%", height: "calc(60vh - 60px)" }}
+                    style={{ width: "100%", height: type === "Data Collection Mode" ? "calc(84vh - 60px)"  : "calc(60vh - 60px)" }}
                   />
                   :
-                  <div className="inspection_main_cam_no_image">
+                  <div className="inspection_main_cam_no_image" style={{height: type === "Data Collection Mode" ? "calc(84vh - 60px)"  : null}}>
                     <img src={ defualt_camera_icon} alt="Default Camera" />
                   </div>
                 }
@@ -556,371 +564,203 @@ export default function Inspection() {
                   images?.camera3 ?
                   <Image
                     src={images?.camera3}
-                    style={{ width: "100%", height: "calc(60vh - 60px)" }}
+                    style={{ width: "100%", height: type === "Data Collection Mode" ? "calc(84vh - 60px)"  : "calc(60vh - 60px)" }}
                   />
                   :
-                  <div className="inspection_main_cam_no_image">
+                  <div className="inspection_main_cam_no_image" style={{height: type === "Data Collection Mode" ? "calc(84vh - 60px)"  : null}}>
                     <img src={ defualt_camera_icon} alt="Default Camera" />
                   </div>
                 }
               </div>
             </Image.PreviewGroup>
           </div>
-          <div style={{display:'flex',flexWrap:'wrap',gap:'24px',width:'100%',height:'30%'}}>
-          <div className="inspection_main_analytics" style={{width:"calc(40% - 12px)"}}>
-            <p className="inspection_main_analytics_head_text">
-              Inspections (
-              {pastInspections?.data?.length
-                ? pastInspections?.data[0]?.date.split(" ")[0]
-                : new Date().toLocaleDateString("en-GB").replace(/\//g, "-")}
-              )
-            </p>
-            <div className="inspection_main_analytics_counts">
-              <Card
-                title="Total Batteries"
-                value={pastInspections?.summary?.total_inspections || 0}
-                parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_blue"
-                childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_blue_text"
-                childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_blue_text"
-                handleClick={() =>
-                  window.open(
-                    `/inspectionpagesoftware/data/Total/${btoa(
-                      JSON.stringify({
-                        customerName: dataInputs?.customer_name,
-                        modelType: dataInputs?.model_type,
-                        modelNumber: dataInputs?.model_number,
-                      })
-                    )}`,
-                    "_blank"
-                  )
-                }
-                source="inspections"
-              />
-              <Card
-                title="OK Batteries"
-                value={pastInspections?.summary?.ok_inspections || 0}
-                parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_green"
-                childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_green_text"
-                childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_green_text"
-                handleClick={() =>
-                  window.open(
-                    `/inspectionpagesoftware/data/OK/${btoa(
-                      JSON.stringify({
-                        customerName: dataInputs?.customer_name,
-                        modelType: dataInputs?.model_type,
-                        modelNumber: dataInputs?.model_number,
-                      })
-                    )}`,
-                    "_blank"
-                  )
-                }
-                source="inspections"
-              />
-              <Card
-                title="NG Batteries"
-                value={pastInspections?.summary?.ng_inspections || 0}
-                parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_red"
-                childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_red_text"
-                childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_red_text"
-                handleClick={() =>
-                  window.open(
-                    `/inspectionpagesoftware/data/NG/${btoa(
-                      JSON.stringify({
-                        customerName: dataInputs?.customer_name,
-                        modelType: dataInputs?.model_type,
-                        modelNumber: dataInputs?.model_number,
-                      })
-                    )}`,
-                    "_blank"
-                  )
-                }
-                source="inspections"
-              />
-              <Card
-                title="Percent NG Batteries"
-                value={`${
-                  pastInspections?.summary?.total_inspections
-                    ? (
-                        (pastInspections.summary.ng_inspections /
-                          pastInspections.summary.total_inspections) *
-                        100
-                      ).toFixed(2)
-                    : 0
-                }%`}
-                parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_dark_red"
-                childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_dark_red_text"
-                childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_dark_red_text"
-              />
+          {type === "Load Recipe"  ? <div style={{display:'flex',flexWrap:'wrap',gap:'24px',width:'100%',height:'30%'}}>
+            <div className="inspection_main_analytics" style={{width:"calc(40% - 12px)"}}>
+              <p className="inspection_main_analytics_head_text">
+                Inspections (
+                {pastInspections?.data?.length
+                  ? pastInspections?.data[0]?.date.split(" ")[0]
+                  : new Date().toLocaleDateString("en-GB").replace(/\//g, "-")}
+                )
+              </p>
+              <div className="inspection_main_analytics_counts">
+                <Card
+                  title="Total Batteries"
+                  value={pastInspections?.summary?.total_inspections || 0}
+                  parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_blue"
+                  childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_blue_text"
+                  childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_blue_text"
+                  handleClick={() =>
+                    window.open(
+                      `/inspectionpagesoftware/data/Total/${btoa(
+                        JSON.stringify({
+                          customerName: dataInputs?.customer_name,
+                          modelType: dataInputs?.model_type,
+                          modelNumber: dataInputs?.model_number,
+                        })
+                      )}`,
+                      "_blank"
+                    )
+                  }
+                  source="inspections"
+                />
+                <Card
+                  title="OK Batteries"
+                  value={pastInspections?.summary?.ok_inspections || 0}
+                  parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_green"
+                  childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_green_text"
+                  childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_green_text"
+                  handleClick={() =>
+                    window.open(
+                      `/inspectionpagesoftware/data/OK/${btoa(
+                        JSON.stringify({
+                          customerName: dataInputs?.customer_name,
+                          modelType: dataInputs?.model_type,
+                          modelNumber: dataInputs?.model_number,
+                        })
+                      )}`,
+                      "_blank"
+                    )
+                  }
+                  source="inspections"
+                />
+                <Card
+                  title="NG Batteries"
+                  value={pastInspections?.summary?.ng_inspections || 0}
+                  parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_red"
+                  childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_red_text"
+                  childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_red_text"
+                  handleClick={() =>
+                    window.open(
+                      `/inspectionpagesoftware/data/NG/${btoa(
+                        JSON.stringify({
+                          customerName: dataInputs?.customer_name,
+                          modelType: dataInputs?.model_type,
+                          modelNumber: dataInputs?.model_number,
+                        })
+                      )}`,
+                      "_blank"
+                    )
+                  }
+                  source="inspections"
+                />
+                <Card
+                  title="Percent NG Batteries"
+                  value={`${
+                    pastInspections?.summary?.total_inspections
+                      ? (
+                          (pastInspections.summary.ng_inspections /
+                            pastInspections.summary.total_inspections) *
+                          100
+                        ).toFixed(2)
+                      : 0
+                  }%`}
+                  parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_dark_red"
+                  childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_dark_red_text"
+                  childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_dark_red_text"
+                />
+              </div>
             </div>
-            {/* <p className="inspection_main_analytics_head_text">
-              Previous Inspections ({pastInspections?.data?.length || 0})
-            </p> */}
-            {/* <div className="inspection_main_analytics_data">
-              <div className="inspection_main_analytics_data_item">
-                {data_headers.map((header, index) => (
-                  <p
+            <div className="inspection_main_analytics" style={{width:"calc(60% - 12px)"}}>
+              <p className="inspection_main_analytics_head_text">
+                Previous Inspections ({pastInspections?.data?.length || 0}) - (
+                {pastInspections?.data?.length
+                  ? pastInspections?.data[0]?.date.split(" ")[0]
+                  : new Date().toLocaleDateString("en-GB").replace(/\//g, "-")}
+                )
+              </p>
+              <div className="inspection_main_analytics_data">
+                <div className="inspection_main_analytics_data_item">
+                  {data_headers.map((header, index) => (
+                    <p
+                      key={index}
+                      className="inspection_main_analytics_data_item_text bold-text"
+                    >
+                      {header}
+                    </p>
+                  ))}
+                </div>
+                {pastInspections?.data?.map((item, index) => (
+                  <div
+                    className="inspection_main_analytics_data_item"
                     key={index}
-                    className="inspection_main_analytics_data_item_text bold-text"
                   >
-                    {header}
-                  </p>
+                    <p
+                      className={`inspection_main_analytics_data_item_text${
+                        item?.inspection_result == "NG"
+                          ? " ng_colored_bg"
+                          : item?.inspection_result == "OK"
+                          ? " ok_colored_bg"
+                          : ""
+                      }`}
+                    >
+                      {item?.customer_name}
+                    </p>
+                    <p
+                      className={`inspection_main_analytics_data_item_text${
+                        item?.inspection_result == "NG"
+                          ? " ng_colored_bg"
+                          : item?.inspection_result == "OK"
+                          ? " ok_colored_bg"
+                          : ""
+                      }`}
+                    >
+                      {item?.model_number}
+                    </p>
+                    <p
+                      className={`inspection_main_analytics_data_item_text${
+                        item?.inspection_result == "NG"
+                          ? " ng_colored_bg"
+                          : item?.inspection_result == "OK"
+                          ? " ok_colored_bg"
+                          : ""
+                      }`}
+                    >
+                      {item?.inspection_result}
+                    </p>
+                    <p
+                      className={`inspection_main_analytics_data_item_text${
+                        item?.inspection_result == "NG"
+                          ? " ng_colored_bg"
+                          : item?.inspection_result == "OK"
+                          ? " ok_colored_bg"
+                          : ""
+                      }`}
+                    >
+                      {item?.date.split(" ")[1]}
+                    </p>
+                    <a
+                      className={`inspection_main_analytics_data_item_text${
+                        item?.inspection_result == "NG"
+                          ? " ng_colored_bg"
+                          : item?.inspection_result == "OK"
+                          ? " ok_colored_bg"
+                          : ""
+                      }`}
+                      style={{
+                        fontWeight: "600",
+                        textDecoration: "underline",
+                        cursor: "pointer",
+                        color: "#395dab",
+                      }}
+                      href={`/inspectionpagesoftware/${btoa(
+                        JSON.stringify(item)
+                      )}`}
+                      target="_blank"
+                    >
+                      Details
+                    </a>
+                  </div>
                 ))}
               </div>
-              {pastInspections?.data?.map((item, index) => (
-                <div
-                  className="inspection_main_analytics_data_item"
-                  key={index}
-                >
-                  <p
-                    className={`inspection_main_analytics_data_item_text${
-                      item?.inspection_result == "NG"
-                        ? " ng_colored_bg"
-                        : item?.inspection_result == "OK"
-                        ? " ok_colored_bg"
-                        : ""
-                    }`}
-                  >
-                    {item?.customer_name}
-                  </p>
-                  <p
-                    className={`inspection_main_analytics_data_item_text${
-                      item?.inspection_result == "NG"
-                        ? " ng_colored_bg"
-                        : item?.inspection_result == "OK"
-                        ? " ok_colored_bg"
-                        : ""
-                    }`}
-                  >
-                    {item?.model_number}
-                  </p>
-                  <p
-                    className={`inspection_main_analytics_data_item_text${
-                      item?.inspection_result == "NG"
-                        ? " ng_colored_bg"
-                        : item?.inspection_result == "OK"
-                        ? " ok_colored_bg"
-                        : ""
-                    }`}
-                  >
-                    {item?.inspection_result}
-                  </p>
-                  <p
-                    className={`inspection_main_analytics_data_item_text${
-                      item?.inspection_result == "NG"
-                        ? " ng_colored_bg"
-                        : item?.inspection_result == "OK"
-                        ? " ok_colored_bg"
-                        : ""
-                    }`}
-                  >
-                    {item?.date.split(" ")[1]}
-                  </p>
-                  <a
-                    className={`inspection_main_analytics_data_item_text${
-                      item?.inspection_result == "NG"
-                        ? " ng_colored_bg"
-                        : item?.inspection_result == "OK"
-                        ? " ok_colored_bg"
-                        : ""
-                    }`}
-                    style={{
-                      fontWeight: "600",
-                      textDecoration: "underline",
-                      cursor: "pointer",
-                      color: "#395dab",
-                    }}
-                    href={`/inspectionpagesoftware/${btoa(
-                      JSON.stringify(item)
-                    )}`}
-                    target="_blank"
-                  >
-                    Details
-                  </a>
-                </div>
-              ))}
-            </div> */}
-          </div>
-          <div className="inspection_main_analytics" style={{width:"calc(60% - 12px)"}}>
-            {/* <p className="inspection_main_analytics_head_text">
-              Inspections (
-              {pastInspections?.data?.length
-                ? pastInspections?.data[0]?.date.split(" ")[0]
-                : new Date().toLocaleDateString("en-GB").replace(/\//g, "-")}
-              )
-            </p> */}
-            {/* <div className="inspection_main_analytics_counts">
-              <Card
-                title="Total"
-                value={pastInspections?.summary?.total_inspections || 0}
-                parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_blue"
-                childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_blue_text"
-                childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_blue_text"
-                handleClick={() =>
-                  window.open(
-                    `/inspectionpagesoftware/data/Total/${btoa(
-                      JSON.stringify({
-                        customerName: dataInputs?.customer_name,
-                        modelType: dataInputs?.model_type,
-                        modelNumber: dataInputs?.model_number,
-                      })
-                    )}`,
-                    "_blank"
-                  )
-                }
-                source="inspections"
-              />
-              <Card
-                title="OK"
-                value={pastInspections?.summary?.ok_inspections || 0}
-                parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_green"
-                childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_green_text"
-                childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_green_text"
-                handleClick={() =>
-                  window.open(
-                    `/inspectionpagesoftware/data/OK/${btoa(
-                      JSON.stringify({
-                        customerName: dataInputs?.customer_name,
-                        modelType: dataInputs?.model_type,
-                        modelNumber: dataInputs?.model_number,
-                      })
-                    )}`,
-                    "_blank"
-                  )
-                }
-                source="inspections"
-              />
-              <Card
-                title="NG"
-                value={pastInspections?.summary?.ng_inspections || 0}
-                parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_red"
-                childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_red_text"
-                childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_red_text"
-                handleClick={() =>
-                  window.open(
-                    `/inspectionpagesoftware/data/NG/${btoa(
-                      JSON.stringify({
-                        customerName: dataInputs?.customer_name,
-                        modelType: dataInputs?.model_type,
-                        modelNumber: dataInputs?.model_number,
-                      })
-                    )}`,
-                    "_blank"
-                  )
-                }
-                source="inspections"
-              />
-              <Card
-                title="Percent NG"
-                value={`${
-                  pastInspections?.summary?.total_inspections
-                    ? (
-                        (pastInspections.summary.ng_inspections /
-                          pastInspections.summary.total_inspections) *
-                        100
-                      ).toFixed(2)
-                    : 0
-                }%`}
-                parentClassName="inspection_main_analytics_counts_item inspection_main_analytics_counts_item_border_dark_red"
-                childClassName="inspection_main_analytics_counts_item_head inspection_main_analytics_counts_item_dark_red_text"
-                childClassName2="inspection_main_analytics_counts_item_value inspection_main_analytics_counts_item_dark_red_text"
-              />
-            </div> */}
-            <p className="inspection_main_analytics_head_text">
-              Previous Inspections ({pastInspections?.data?.length || 0}) - (
-              {pastInspections?.data?.length
-                ? pastInspections?.data[0]?.date.split(" ")[0]
-                : new Date().toLocaleDateString("en-GB").replace(/\//g, "-")}
-              )
-            </p>
-            <div className="inspection_main_analytics_data">
-              <div className="inspection_main_analytics_data_item">
-                {data_headers.map((header, index) => (
-                  <p
-                    key={index}
-                    className="inspection_main_analytics_data_item_text bold-text"
-                  >
-                    {header}
-                  </p>
-                ))}
-              </div>
-              {pastInspections?.data?.map((item, index) => (
-                <div
-                  className="inspection_main_analytics_data_item"
-                  key={index}
-                >
-                  <p
-                    className={`inspection_main_analytics_data_item_text${
-                      item?.inspection_result == "NG"
-                        ? " ng_colored_bg"
-                        : item?.inspection_result == "OK"
-                        ? " ok_colored_bg"
-                        : ""
-                    }`}
-                  >
-                    {item?.customer_name}
-                  </p>
-                  <p
-                    className={`inspection_main_analytics_data_item_text${
-                      item?.inspection_result == "NG"
-                        ? " ng_colored_bg"
-                        : item?.inspection_result == "OK"
-                        ? " ok_colored_bg"
-                        : ""
-                    }`}
-                  >
-                    {item?.model_number}
-                  </p>
-                  <p
-                    className={`inspection_main_analytics_data_item_text${
-                      item?.inspection_result == "NG"
-                        ? " ng_colored_bg"
-                        : item?.inspection_result == "OK"
-                        ? " ok_colored_bg"
-                        : ""
-                    }`}
-                  >
-                    {item?.inspection_result}
-                  </p>
-                  <p
-                    className={`inspection_main_analytics_data_item_text${
-                      item?.inspection_result == "NG"
-                        ? " ng_colored_bg"
-                        : item?.inspection_result == "OK"
-                        ? " ok_colored_bg"
-                        : ""
-                    }`}
-                  >
-                    {item?.date.split(" ")[1]}
-                  </p>
-                  <a
-                    className={`inspection_main_analytics_data_item_text${
-                      item?.inspection_result == "NG"
-                        ? " ng_colored_bg"
-                        : item?.inspection_result == "OK"
-                        ? " ok_colored_bg"
-                        : ""
-                    }`}
-                    style={{
-                      fontWeight: "600",
-                      textDecoration: "underline",
-                      cursor: "pointer",
-                      color: "#395dab",
-                    }}
-                    href={`/inspectionpagesoftware/${btoa(
-                      JSON.stringify(item)
-                    )}`}
-                    target="_blank"
-                  >
-                    Details
-                  </a>
-                </div>
-              ))}
             </div>
-          </div>
-          </div>
+          </div> : null }
         </div>
         <div className="inspection_main_status">
           <div className="inspection_main_status_child">
+            {type === "Data Collection Mode" ? <div className="inspection_main_data_collection_heading">
+              <BoxHeader title="Data Collection" />
+            </div> : null}
             <button
               type="button"
               className={
@@ -938,31 +778,31 @@ export default function Inspection() {
             <div className="inspection_main_status_metadata">
               <Card
                 title="Customer Name"
-                value={dataInputs?.customer_name || "--"}
+                value={type === "Data Collection Mode" ? (dataCollectionInputs?.customer_name || "--") : (dataInputs?.customer_name || "--")}
                 parentClassName="inspection_main_status_metadata_item"
                 childClassName="inspection_main_status_metadata_item_head"
                 childClassName2="inspection_main_status_metadata_item_text"
               />
               <Card
                 title="Model Type"
-                value={dataInputs?.model_type || "--"}
+                value={type === "Data Collection Mode" ? (dataCollectionInputs?.model_type || "--") : (dataInputs?.model_type || "--")}
                 parentClassName="inspection_main_status_metadata_item"
                 childClassName="inspection_main_status_metadata_item_head"
                 childClassName2="inspection_main_status_metadata_item_text"
               />
               <Card
                 title="Model Number"
-                value={dataInputs?.model_number || "--"}
+                value={type === "Data Collection Mode" ? (dataCollectionInputs?.model_number || "--") : (dataInputs?.model_number || "--")}
                 parentClassName="inspection_main_status_metadata_item"
                 childClassName="inspection_main_status_metadata_item_head"
                 childClassName2="inspection_main_status_metadata_item_text"
               />
-              <button type="button" className="inspection_main_status_metadata_edit_button" disabled={dataCollection === true || inspectionStatus === "Start"} onClick={handleOpenDataPopUp} style={{backgroundColor: dataCollection || inspectionStatus === "Start" ? "#ccc": null }}>
+              <button type="button" className="inspection_main_status_metadata_edit_button" disabled={inspectionStatus === "Start"} onClick={handleOpenDataPopUp} style={{backgroundColor: inspectionStatus === "Start" ? "#ccc": null }}>
                 <p>Load Recipe</p>
                 <EditSvg />
               </button>
             </div>
-            <div
+            {type === "Load Recipe" ?<div
               className={`inspection_main_status_result${
                 inspectionResult?.overall_result === true
                   ? " background_ok"
@@ -982,7 +822,7 @@ export default function Inspection() {
                 }
                 parentClassName="inspection_main_status_result_item"
               />
-            </div>
+            </div> : null }
             <Card
               title="Machine State"
               value={machineState}
@@ -1017,31 +857,6 @@ export default function Inspection() {
                 childClassName="inspection_main_hardware_status_item_title"
               />
             </div>
-            {/* {user?.access === "Super Admin"  && <div className="inspection_main_data_collection_parent">
-              <div className="inspection_main_data_collection">
-              <p>Data Collection</p>
-              <Switch
-                checkedChildren="ON"
-                unCheckedChildren="OFF"
-                checked={dataCollection}
-                onChange={handleDataCollection}
-              />
-              </div>
-              {dataCollection && <><Card
-                title="Customer Name"
-                value={dataCollectionInputs?.customer_name || "--"}
-                parentClassName="inspection_main_status_metadata_item"
-                childClassName="inspection_main_status_metadata_item_head data_Collection_text"
-                childClassName2="inspection_main_status_metadata_item_text data_Collection_text"
-              />
-              <Card
-                title="Model Number"
-                value={dataCollectionInputs?.model_number || "--"}
-                parentClassName="inspection_main_status_metadata_item"
-                childClassName="inspection_main_status_metadata_item_head data_Collection_text"
-                childClassName2="inspection_main_status_metadata_item_text data_Collection_text"
-              /> </> }
-            </div>} */}
           </div>
           <SignoutButton handleFunc={handleLogout} title={user?.username} />
         </div>
@@ -1077,7 +892,6 @@ export default function Inspection() {
         }
       />
       {dataPopUp && <div className="popup_overlay" />}
-      <ToastContainer />
     </>
   );
 }

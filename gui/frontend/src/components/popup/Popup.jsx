@@ -58,6 +58,7 @@ export default function Popup({
               <Input source="Inspection Software" title="CAM-3" type="text" allowFunc={false} className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={masterData?.cam_3_sandwich_count || ''} />
             </div> : title === "Data Collection Mode" ? <div className="popup_main_body_inputs">
               <Input source="Inspection Software" allowFunc={true}  title="Customer Name" type="text" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={inputData?.customer_name} placeholder="Enter Customer Name" onChangeKey="customer_name" handleKeyChange={handleKeyChange} errorValue={inputErrors?.customer_name}/>
+              <Input source="Inspection Software" allowFunc={true}  title="Model Type" type="text" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={inputData?.model_type} placeholder="Enter Model type" onChangeKey="model_type" handleKeyChange={handleKeyChange} errorValue={inputErrors?.model_type}/>
               <Input source="Inspection Software" allowFunc={true}  title="Model Number" type="text" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={inputData?.model_number} placeholder="Enter Model Number" onChangeKey="model_number"  handleKeyChange={handleKeyChange} errorValue={inputErrors?.model_number}/>
               </div>
             : title === "Edit Shift Timings" ? <div className="popup_main_body_inputs" style={{alignItems:'center',gap:'24px',padding:"12px 16px"}}>
@@ -106,7 +107,7 @@ export default function Popup({
                 <Input source="Configuration Dashboard" title="CAM - 3" allowFunc={true}  type="number" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={data?.cam_3_sandwich_count} placeholder="Enter Camera - 3 Sandwich Count" onChangeKey="cam_3_sandwich_count" handleKeyChange={handleChange} errorValue={inputErrors?.cam_3_sandwich_count}/>
               </div> : title === "Delete User" ?
               <p>Are you sure want to delete this user - {data?.email}</p> : title === "Disable Data Collection Mode" ?
-              <p>Are you sure want to Disable / OFF the Data Collection Mode</p> : title === "Delete Battery" ? <p>Are you sure want to delete this battery - {data?.customer_name} - {data?.model_type} - {data?.model_number}</p> : 
+              <p>Are you sure want to exit the Data Collection Mode</p> : title === "Delete Battery" ? <p>Are you sure want to delete this battery - {data?.customer_name} - {data?.model_type} - {data?.model_number}</p> : 
               (title === "Error" || title === "Warning") ? <p>{dataPopupData}</p> : <></>}
           </div>
           <div className="popup_main_body_buttons" style={{justifyContent: (title!="Load Recipe" && title != "Data Collection Mode") ? "flex-end" : "space-between"}}>
@@ -117,7 +118,7 @@ export default function Popup({
                 handleClear: (button.title[title] == 'LOAD RECIPE' || button.title[title] == 'OK') ? handleLoad : ()=>console.log("no function")}/>
               ))
             : dashboard_popup_buttons_data?.map((button,index)=>(
-                <Button key={index} title={button.title[title]} type="button" className={button.className[title]} handleFunc={(title === "Error" || title === "Warning") ? () => setPopUp(false) : button.title[title] === 'Cancel' ? handleCancel : handleSubmit}/>
+                <Button key={index} title={button.title[title]} type="button" className={button.className[title]} handleFunc={(title === "Error" || title === "Warning" || button.title[title] === 'Cancel') ? handleCancel  : handleSubmit}/>
               ))}
           </div>
         </div>

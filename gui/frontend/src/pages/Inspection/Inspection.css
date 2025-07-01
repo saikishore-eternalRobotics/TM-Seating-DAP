@@ -17,7 +17,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    width: calc(72% - 12px);
+    width: calc(78% - 12px);
     height: calc(100vh - 110px);
     gap:12px;
 }
@@ -187,7 +187,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    width: calc(28% - 12px);
+    width: calc(22% - 12px);
     height: calc(100vh - 110px);
     background-color: #fff;
     border-radius: 10px;
@@ -513,7 +513,7 @@
 
 .inspection_main_cam_no_image{
     width: 100%;
-    height: calc(50vh - 125px);
+    height: calc(60vh - 60px);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -547,4 +547,8 @@
     text-align: center;
     cursor: pointer;
     color: #fff;
+}
+
+.inspection_main_data_collection_heading{
+    padding: 12px 0px;
 }

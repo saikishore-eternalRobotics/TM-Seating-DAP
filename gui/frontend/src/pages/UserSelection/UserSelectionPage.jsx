@@ -21,9 +21,11 @@ export default function UserSelectionPage() {
         <div className='userselectionpage_main_right'>
             <Card title="Hi There!" value="Please select the required screen to continue" parentClassName="userselectionpage_main_right_title_text" childClassName="userselectionpage_main_right_title" childClassName2="userselectionpage_main_right_text"/>
             <div className='userselectionpage_main_right_btns'>
-                <button className='userselectionpage_main_right_btn' onClick={() => navigate('/inspection')}>Inspection Software</button>
+                <button className='userselectionpage_main_right_btn' onClick={() => navigate(`/inspection/${"Load Recipe"}`)}>Inspection Software</button>
                 <div className='userselectionpage_main_right_line'></div>
                 <button className='userselectionpage_main_right_btn' onClick={() => navigate('/overview')}>Analytics Dashboard</button>
+                <div className='userselectionpage_main_right_line'></div>
+                <button className='userselectionpage_main_right_btn' onClick={() => navigate(`/inspection/${"Data Collection Mode"}`)}>Data Collection</button>
             </div>
         </div>
     </div>
