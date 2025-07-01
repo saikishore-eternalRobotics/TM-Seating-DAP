@@ -207,3 +207,11 @@ export function WarningIcon() {
     </svg>
     )
 }
+
+export function RedirectIcon() {
+    return (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="#395dab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M5 19L19 5M19 5H9M19 5V15"/>
+        </svg>
+    )
+}

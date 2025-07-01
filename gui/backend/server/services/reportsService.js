@@ -11,7 +11,8 @@ const pool = require('../config/db.js');
       DATE_FORMAT(inspection_date, '%d-%m-%Y %H:%i:%s') AS date,
       inspection_result,
       defects,
-      defects_details
+      defects_details,
+      ros_details
       FROM inspections
       WHERE DATE(inspection_date) BETWEEN ? AND ?
       AND data_collection = 0`;

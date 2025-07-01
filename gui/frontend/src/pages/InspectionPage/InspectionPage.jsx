@@ -9,12 +9,14 @@ import { useParams, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { ImageCamApi } from '../../services/inspectionService.jsx';
 import Navbar from '../../components/navbar/Navbar.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function InspectionPage() {
     const { data } = useParams();
     const [inspectionData, setInspectionData] = useState(null);
     const [defectsData, setDefectsData] = useState({});
     const location = useLocation()
+    const {user} = useAuth();
 
     useEffect(() => {
         console.log(data);
@@ -43,7 +45,7 @@ export default function InspectionPage() {
   return (
     <>{location.pathname.includes('/inspectionpagesoftware/') ? <Navbar /> : null}
     <div className='inspection_page_main'>
-        <BoxHeader title="Inspection Details" handleFunc={handleGoBack}/>
+        <BoxHeader title="Inspection Details" handleFunc={handleGoBack} user={user} data={inspectionData} />
         <div className='inspection_page_main_box'>
             <div className='inspection_page_main_box_top'>
                 <Card title="Inspection ID" value={inspectionData?.inspection_id} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>
@@ -65,9 +67,9 @@ export default function InspectionPage() {
                 <p>INSPECTION IMAGES</p>
                 <div className='inspection_page_main_box_images_images'>
                     <div className='inspection_page_main_box_images_images_title'>
-                        <p>CAM 1</p>
-                        <p>CAM 2</p>
-                        <p>CAM 3</p>
+                        <p className={inspectionData?.ros_details?.camera_1?.final_result ? 'ok_colored_text' : 'ng_colored_text' }>CAM 1</p>
+                        <p className={inspectionData?.ros_details?.camera_2?.final_result ? 'ok_colored_text' : 'ng_colored_text' }>CAM 2</p>
+                        <p className={inspectionData?.ros_details?.camera_3?.final_result ? 'ok_colored_text' : 'ng_colored_text' }>CAM 3</p>
                     </div>
                     <Image.PreviewGroup>
                         <Image src={ImageCamApi('cam1',inspectionData?.inspection_id,inspectionData?.model_number)}/>

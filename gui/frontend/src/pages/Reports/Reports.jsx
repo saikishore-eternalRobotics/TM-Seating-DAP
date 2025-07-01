@@ -115,7 +115,7 @@ export default function Reports() {
         <div className='reports_main_content_header'>
           <SearchButton value={searchValue} handleChange={handleSearchChange} />
           <div className='reports_main_content_header_right'>
-            <CommonButton title="PDF" svg={<PdfSvg />} handleFunc={() => handlePdfDownload(user?.username,pdfSummaryData,data,fromDate, toDate)}/>
+            <CommonButton title="PDF" svg={<PdfSvg />} handleFunc={() => handlePdfDownload({user:user?.username,pdfSummaryData,data,fromDate, toDate,source:"Inspections"})}/>
             <CommonButton title="CSV" svg={<CsvSvg />} handleFunc={() => handleCsvDownload(data,`${fromDate} To ${toDate}`)}/>
             <DateRangePicker onRangeChange={onRangeChange} />
             <RefreshButton handleFunc={fetchData}/>

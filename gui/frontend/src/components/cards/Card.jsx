@@ -2,9 +2,10 @@ import { shifts_data, limitedRangePresets,disabledDate,currentDate } from '../..
 import './Card.css';
 import { DatePicker, Tooltip } from 'antd';
 import dayjs from 'dayjs';
-import { RefreshSvg, LeftArrowSvg, RightArrowSvg, BackArrowSvg, ErrorIcon, WarningIcon } from '../svgicons/SvgIcons.jsx';
+import { RefreshSvg, LeftArrowSvg, RightArrowSvg, BackArrowSvg, ErrorIcon, WarningIcon, PdfSvg, CsvSvg } from '../svgicons/SvgIcons.jsx';
 import { minMaxDate } from '../../utils/utilsFunctions.jsx';
-import { useEffect } from 'react';
+import { CommonButton } from '../buttons/Button.jsx';
+import { handlePdfDownload, handleCsvDownload } from '../../utils/utilsFunctions.jsx';
 
 export default function Card({ title, value, parentClassName, childClassName, childClassName2,handleClick,source }) {
   return (
@@ -82,12 +83,21 @@ export function SummaryCards({ cardsData }) {
   );
 }
 
-export function BoxHeader({title,handleFunc,source}){
+export function BoxHeader({title,handleFunc,source,user,data,date}){
   return (
-  <div className="box_header_title">
+  <div className="box_header_title_parent">
+    <div className="box_header_title">
     {(title === "Inspection Details" || source === "Software Inspections Page") ? <BackArrowSvg handleFunc={handleFunc}/> : title==="Error" ? <ErrorIcon /> : title === "Warning" ? <WarningIcon /> :<div className="box_header_title_div"></div>}
     <p style={{fontSize: title === "Inspection Details" ? "24px" : null, fontWeight: title === "Inspection Details" ? "600" : null, lineHeight: title === "Inspection Details" ? "1.25": null,color: title === "Inspection Details" ? "#101623" : null}}>{title}</p>
     {title === "Load Recipe" ? <Tooltip title="Refresh Master Data"><span style={{display:'flex',alignItems:'center',cursor:'pointer'}} onClick={handleFunc}><RefreshSvg /></span></Tooltip> : null }
+    </div>
+    {title === "Inspection Details" ? <CommonButton title="PDF" svg={<PdfSvg />} handleFunc={() => handlePdfDownload({user:user?.username,data,date,source:"Inspection Details"})}/> : null }
+    {source === "Software Inspections Page" ? 
+      <div className='box_header_export_btns'>
+        <CommonButton title="PDF" svg={<PdfSvg />} handleFunc={() => handlePdfDownload({user:user?.username,data,date,source:"Software Inspections Page",title})}/>
+        <CommonButton title="CSV" svg={<CsvSvg />} handleFunc={() => handleCsvDownload(data,date)}/>
+      </div>
+    : null }
   </div>
   )
 }

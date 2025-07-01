@@ -1,10 +1,22 @@
 import { Select } from "antd";
+import './Input.css';
+import {RedirectIcon} from '../svgicons/SvgIcons.jsx'
 
 export default function Input({source, type, inputClassName,title,allowFunc, className, value, placeholder, onChangeKey, optionsData , errorValue,handleKeyChange}) {
   
   return (
     <div className={className}>
-        <p>{title}</p>
+        {(title === "CAM - 1" || title === "CAM - 2" || title === "CAM - 3") ? <div className="input_image_text">
+            <p>{title}</p>
+            <a
+                href={`${title}.jpg`} 
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{  textDecoration: "none" }}
+            >
+                <p style={{color:"#395dab",cursor:'pointer',display:'flex',alignItems:'center',gap:'3px'}}>Reference Image <RedirectIcon /></p>
+            </a>
+        </div> : <p>{title}</p>}
         {type === "select" ? <Select
             style={{ height: "48px", borderRadius: "8px" }}
             showSearch

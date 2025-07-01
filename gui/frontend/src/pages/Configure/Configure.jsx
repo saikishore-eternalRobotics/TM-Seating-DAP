@@ -242,8 +242,9 @@ export default function Configure() {
           }
           else if(result?.data === "Updating Shifts successful"){
             message.success("Shifts updated successfully");
-            const cleanedShiftData = updatedShiftData.map(({ id, fromTime, toTime }) => ({
+            const cleanedShiftData = updatedShiftData.map(({ id, shift, fromTime, toTime }) => ({
               id,
+              shift,
               from_time: fromTime,
               to_time: toTime,
             }));

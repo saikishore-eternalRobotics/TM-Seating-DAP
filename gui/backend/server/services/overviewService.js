@@ -46,7 +46,8 @@ const getRecentInspections = (date,shift) => {
       DATE_FORMAT(inspection_date, '%d-%m-%Y %H:%i:%s') AS date,
       inspection_result,
       defects,
-      defects_details
+      defects_details,
+      ros_details
       FROM inspections
       WHERE DATE(inspection_date) = ?
       AND data_collection = 0` ;

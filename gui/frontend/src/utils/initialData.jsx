@@ -336,21 +336,24 @@ export const shifts_timings = [
     fromTime : "",
     toTime: "",
     id:1,
-    label:"Shift - A"
+    label:"Shift - A",
+    shift:"A"
   },
   {
     title: "Shift B Timings",
     fromTime : "",
     toTime: "",
     id:2,
-    label:"Shift - B"
+    label:"Shift - B",
+    shift:"B"
   },
   {
     title: "Shift C Timings",
     fromTime : "",
     toTime: "",
     id:3,
-    label:"Shift - C"
+    label:"Shift - C",
+    shift:"C"
   }
 ]
 

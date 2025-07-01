@@ -120,6 +120,14 @@
     color: #101623;
 }
 
+.box_header_title_parent{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
 .box_header_title{
     display: flex;
     flex-wrap: wrap;
@@ -242,4 +250,12 @@
 
 .pagination_main_right_number_active p{
     color: #fff;
+}
+
+.box_header_export_btns{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
 }
