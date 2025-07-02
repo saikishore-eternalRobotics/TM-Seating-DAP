@@ -28,6 +28,8 @@ export default function Inspection() {
     isConnected,
     images,
     inspectionResult,
+    setImages,
+    setInspectionResult,
     machineState,
     plc,
     cameraStatus1,
@@ -145,16 +147,33 @@ export default function Inspection() {
   const [inspectionStatus, setInspectionStatus] = useState("Stop");
 
   useEffect(() => {
-    if (inspectionStatus === "Start") {
+    if (inspectionStatus !== "Start") return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'F5' || (e.ctrlKey && e.key.toLowerCase() === 'r')) {
+        e.preventDefault();
+      }
+    };
+
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = ''; 
+    };
+
+    const handlePopState = () => {
       window.history.pushState(null, '', window.location.href);
-      const handlePopState = () => {
-        window.history.pushState(null, '', window.location.href);
-      };
-      window.addEventListener('popstate', handlePopState);
-      return () => {
-        window.removeEventListener('popstate', handlePopState);
-      };
-    }
+    };
+
+    window.history.pushState(null, '', window.location.href);
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('popstate', handlePopState);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('popstate', handlePopState);
+    };
   }, [inspectionStatus]);
 
   const handleDataCollection = () => {
@@ -321,11 +340,13 @@ export default function Inspection() {
             modelType: masterData?.model_type,
             modelNumber: masterData?.model_number,
           });
+          setImages({ camera1: null, camera2: null, camera3: null });
+          setInspectionResult(null)
           setPastInspections(pastData?.data);
-          setDataPopUp(false);
           console.log(
             `[ROS] Published live data: ${JSON.stringify(finalMasterData)}`
           );
+          setDataPopUp(false);
         } else {
           console.log(
             "ROS not connected. Could not publish inspection status."
@@ -355,6 +376,7 @@ export default function Inspection() {
         if (isConnected) {
           publishDataCollection(true);
           publishDataCollectionData(dataCollectionInputs);
+          setImages({ camera1: null, camera2: null, camera3: null });
           console.log(
             `[ROS] Published data collection status: ${true}, data published is ${JSON.stringify(
               dataCollectionInputs
@@ -460,7 +482,7 @@ export default function Inspection() {
 
   useEffect(() => {
     if (isConnected) {
-      const timer = setTimeout(() => setDelayPassed(true), 2000);
+      const timer = setTimeout(() => setDelayPassed(true), 5000);
       return () => clearTimeout(timer);
     } else {
       setDelayPassed(false);

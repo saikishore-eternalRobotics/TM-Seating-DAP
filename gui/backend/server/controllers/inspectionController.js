@@ -60,7 +60,6 @@ const uploadImages = asyncHandler(async (req, res) => {
       const formatMatch = base64.match(/^data:image\/(\w+);base64,/);
       if (!formatMatch) throw new Error('Unsupported image format');
 
-      const format = formatMatch[1].toLowerCase(); // jpg, jpeg, png
       const base64Data = base64.replace(/^data:image\/\w+;base64,/, '');
       const buffer = Buffer.from(base64Data, 'base64');
 
@@ -71,9 +70,7 @@ const uploadImages = asyncHandler(async (req, res) => {
 
       while (quality >= 30) {
         const sharpInstance = sharp(buffer);
-        compressedBuffer = (format === 'png')
-          ? await sharpInstance.png({ compressionLevel: Math.floor((100 - quality) / 10) }).toBuffer()
-          : await sharpInstance.jpeg({ quality }).toBuffer();
+        compressedBuffer = await sharpInstance.jpeg({ quality }).toBuffer();
 
         if (compressedBuffer.length < 1024 * 1024) break;
         quality -= 10;
@@ -85,7 +82,7 @@ const uploadImages = asyncHandler(async (req, res) => {
 
       console.log(`[${camera}] Compressed size: ${(compressedBuffer.length / 1024).toFixed(2)} KB`);
 
-      const ext = format === 'jpeg' ? 'jpg' : format;
+      const ext = 'jpg';
       const filePath = path.join(dir, `${model_number}_${inspection_id}.${ext}`);
       fs.writeFileSync(filePath, compressedBuffer);
     };

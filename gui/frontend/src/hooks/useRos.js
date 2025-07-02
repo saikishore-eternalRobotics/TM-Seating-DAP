@@ -151,6 +151,8 @@ export default function useROS({ url = 'ws://localhost:9090', maxRetries = 5,bas
     isConnected,
     images,
     inspectionResult,
+    setImages,
+    setInspectionResult,
     machineState,
     plc,
     cameraStatus1,

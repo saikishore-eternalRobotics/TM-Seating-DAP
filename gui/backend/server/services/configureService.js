@@ -1,4 +1,6 @@
 const pool = require('../config/db');
+const {cancelScheduledJob} = require('../utils/sendEmail.js')
+const { scheduleShiftJob } = require('../utils/sendEmail.js');
 
   const updateShiftsData = (shift,name) => {
     return new Promise((resolve, reject) => {
@@ -44,6 +46,8 @@ const pool = require('../config/db');
               if (err) {
                 return reject(err);
               }
+              cancelScheduledJob(shift?.id); 
+              scheduleShiftJob({...shift,to_time:shift?.toTime,from_time:shift?.fromTime}); 
               return resolve(result);  
             });
   
@@ -67,7 +71,8 @@ const pool = require('../config/db');
                     return reject(err);
                   }
                   console.log(result,"result");
-                  
+                  cancelScheduledJob(shift?.id); 
+                  scheduleShiftJob({...shift,to_time:shift?.toTime,from_time:shift?.fromTime}); 
                 return resolve(result);  
               });
             }

@@ -67,7 +67,7 @@ export function InspectionResultApi(data){
   return axios.post(`${baseURL}/api/inspection`, data)
 }
 
-export function PastInspectionsApi (data){
+export function PastInspectionsApi(data){
   return axios.post(`${baseURL}/api/inspection/pastinspections`,data)
 }
 
