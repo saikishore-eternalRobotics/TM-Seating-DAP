@@ -324,7 +324,7 @@ export default function Inspection() {
         }
 
         const finalMasterData = {
-          customer_name: masterData?.customer_ame,
+          customer_name: masterData?.customer_name,
           model_type: masterData?.model_type,
           model_number: masterData?.model_number,
           cam1: { sandwich: masterData?.cam_1_sandwich_count },
