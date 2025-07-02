@@ -6,7 +6,7 @@ export default function Input({source, type, inputClassName,title,allowFunc, cla
   
   return (
     <div className={className}>
-        {(title === "CAM - 1" || title === "CAM - 2" || title === "CAM - 3") ? <div className="input_image_text">
+        {source === "Configuration Dashboard"  ? <div className="input_image_text">
             <p>{title}</p>
             <a
                 href={`${title}.jpg`} 
