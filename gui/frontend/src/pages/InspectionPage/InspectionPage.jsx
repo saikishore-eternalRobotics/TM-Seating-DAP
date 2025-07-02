@@ -44,9 +44,9 @@ export default function InspectionPage() {
     }    
   return (
     <>{location.pathname.includes('/inspectionpagesoftware/') ? <Navbar /> : null}
-    <div className='inspection_page_main'>
+    <div className='inspection_page_main' style={{padding:location.pathname.includes('/inspectionpagesoftware/') ? '90px 40px 30px 40px' : null,backgroundColor:location.pathname.includes('/inspectionpagesoftware/') ? '#f4f5f6' : null }}>
         <BoxHeader title="Inspection Details" handleFunc={handleGoBack} user={user} data={inspectionData} />
-        <div className='inspection_page_main_box'>
+        <div className='inspection_page_main_box' style={{backgroundColor:location.pathname.includes('/inspectionpagesoftware/') ? '#fff' : null }}>
             <div className='inspection_page_main_box_top'>
                 <Card title="Inspection ID" value={inspectionData?.inspection_id} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>
                 <Card title="Customer Name" value={inspectionData?.customer_name} parentClassName="inspection_page_main_box_top_item" childClassName="inspection_page_main_box_top_item_title" childClassName2="inspection_page_main_box_top_item_value"/>

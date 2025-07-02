@@ -94,7 +94,7 @@ export function BoxHeader({title,handleFunc,source,user,data,date}){
     {title === "Inspection Details" ? <CommonButton title="PDF" svg={<PdfSvg />} handleFunc={() => handlePdfDownload({user:user?.username,data,date,source:"Inspection Details"})}/> : null }
     {source === "Software Inspections Page" ? 
       <div className='box_header_export_btns'>
-        <CommonButton title="PDF" svg={<PdfSvg />} handleFunc={() => handlePdfDownload({user:user?.username,data,date,source:"Software Inspections Page",title})}/>
+        <CommonButton title="PDF" svg={<PdfSvg />} handleFunc={() => handlePdfDownload({user:user?.username,data,date,source,title})}/>
         <CommonButton title="CSV" svg={<CsvSvg />} handleFunc={() => handleCsvDownload(data,date)}/>
       </div>
     : null }

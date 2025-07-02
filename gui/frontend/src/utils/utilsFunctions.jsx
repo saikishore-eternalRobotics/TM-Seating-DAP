@@ -52,10 +52,10 @@ export const handlePdfDownload = ({user,pdfSummaryData,data, fromDate,toDate,dat
     doc.setFillColor("#040b2e");
     doc.text("VGUARD BATTERY INSPECTION SYSTEM", 105, 20, { align: 'center' });
 
-    if(source === "Inspections" || source === "Inspection Results"){
-      doc.setDrawColor(0);
-      doc.setLineWidth(0.2);
-      doc.line(10, 30, 200, 30);
+    doc.setDrawColor(0);
+    doc.setLineWidth(0.2);
+    doc.line(10, 30, 200, 30);
+    if(source === "Inspections" || source === "Inspection Details"){
       doc.text(`${source === "Inspections" ? "Inspection Results" : "Inspection Data"}`, `${source === "Inspection Details" ? 33 : 36}`, 38, { align: 'center' });
     }
     
@@ -194,7 +194,7 @@ export const handlePdfDownload = ({user,pdfSummaryData,data, fromDate,toDate,dat
       ];
 
       const imgWidth = 150;
-      const imgHeight = 100;
+      const imgHeight = 123;
 
       imageConfigs.forEach(({ src, label }) => {
         if (src) {

@@ -35,7 +35,7 @@ export default function Table({page,headers,data,title,handleChangeDataPopup,loa
                             </p>
                         </td>
                         <td>
-                            <a href={`/inspectionpage/${btoa(JSON.stringify(item))}`} target="_blank" style={{color:'#395dab',cursor:'pointer',fontWeight:'600'}}>View Details</a>
+                            <a href={`/inspectionpagesoftware/${btoa(JSON.stringify(item))}`} target="_blank" style={{color:'#395dab',cursor:'pointer',fontWeight:'600'}}>View Details</a>
                         </td>
                     </tr>)) :
                 (data?.slice(page * 5, (page + 1) * 5).map((item,index) =>(
