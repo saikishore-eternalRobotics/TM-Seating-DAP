@@ -555,7 +555,7 @@ export default function Inspection() {
                   </div>
                 }
               </div>
-              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_2?.final_result == false ? "rgba(255, 180, 170, 0.6)" : inspectionResult?.camera_1?.final_result == true ? "rgba(170, 220, 200, 0.6)" :null}}>
+              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_2?.final_result == false ? "rgba(255, 180, 170, 0.6)" : inspectionResult?.camera_2?.final_result == true ? "rgba(170, 220, 200, 0.6)" :null}}>
                 <p>CAM-2</p>
                 {
                   images?.camera2 ?
@@ -569,7 +569,7 @@ export default function Inspection() {
                   </div>
                 }
               </div>
-              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_3?.final_result == false ? "rgba(255, 180, 170, 0.6)" : inspectionResult?.camera_1?.final_result == true ? "rgba(170, 220, 200, 0.6)" :null}}>
+              <div className="inspection_main_cam" style={{backgroundColor: inspectionResult?.camera_3?.final_result == false ? "rgba(255, 180, 170, 0.6)" : inspectionResult?.camera_3?.final_result == true ? "rgba(170, 220, 200, 0.6)" :null}}>
                 <p>CAM-3</p>
                 {
                   images?.camera3 ?
