@@ -39,7 +39,8 @@ const insertInspections = asyncHandler(async (req, res,next) => {
             summary: pastSummary,
             lit: lastInspectionTime
           });
-        } 
+        }
+        return res?.json("Data inserted successfully");  
     } catch (error) {
         next([error?.message,error?.stack])
     }

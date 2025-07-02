@@ -9,8 +9,7 @@ import { updateCardsData } from '../../utils/utilsFunctions.jsx';
 
 export default function Overview() {
   const [date, setDate] = useState(() => {
-  const today = new Date();
-    return today.toISOString().split('T')[0]; 
+    return new Date().toLocaleDateString('en-CA');
   });
 
   const handleDateChange = (newDate) => {

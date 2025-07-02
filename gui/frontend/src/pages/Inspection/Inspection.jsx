@@ -419,7 +419,9 @@ export default function Inspection() {
             dataCollection: (type === "Data Collection Mode") ? true : false
           };
           const result = await InspectionResultApi(inputs);
-          setPastInspections(result?.data);
+          if(type === "Load Recipe"){
+            setPastInspections(result?.data);
+          }
         }
       } catch (e) {
         console.log(e);
