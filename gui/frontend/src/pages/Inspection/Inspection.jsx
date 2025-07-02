@@ -147,8 +147,6 @@ export default function Inspection() {
   const [inspectionStatus, setInspectionStatus] = useState("Stop");
 
   useEffect(() => {
-    if (inspectionStatus !== "Start") return;
-
     const handleKeyDown = (e) => {
       if (e.key === 'F5' || (e.ctrlKey && e.key.toLowerCase() === 'r')) {
         e.preventDefault();
