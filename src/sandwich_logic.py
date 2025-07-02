@@ -1,4 +1,5 @@
 from include.Box_mathcing import BoxMatching
+from quard_logic import quartMarkmatcher
 class LogicClass:
     def __init__(self,pos_plate_threshold,horizontal_mark_threshold,vertical_mark_threshold):
         self.pos_plate_threshold = pos_plate_threshold
@@ -47,15 +48,16 @@ class LogicClass:
         inference_label_list = ["cam1","cam2","cam2"]
         
         plot_camera = []
+        cell_ng = []
         for i in range(3):
             
-            result_camera_1 = {}
+            result_camera_ = {}
             camera_result = True
-            result_camera_1["separator_missing"] = True
-            result_camera_1["polarity_marking"] = True
-            camera_1 = all_detection.get(camera_keys[i])
+            result_camera_["separator_missing"] = True
+            result_camera_["polarity_marking"] = True
+            camera_ = all_detection.get(camera_keys[i])
             ## separate the cell from camera_1
-            cell_1, cell_2 = self.boxmathcing.cell_separator(camera_1)
+            cell_1, cell_2 = self.boxmathcing.cell_separator(camera_,self.is_horizontal)
             print("printing cell data")
             # print(cell_1)
             
@@ -70,18 +72,41 @@ class LogicClass:
             
             # print("after the mark_detction line ")
             # getting the count and mathcing the master
-            count_json = self.boxmathcing.count_all_labels(cell_1,cell_2,["sandwich","marking_point"]) 
-                  
+            count_json = self.boxmathcing.count_all_labels(cell_1,["sandwich","marking_point"])
+            result_camera_["cell_1_count"] = count_json 
             match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["sandwich"])
-            result_camera_1["separator_missing"] &= True
+            count_result = True
+            result_camera_["separator_missing"] &= count_result 
             camera_result &= count_result
+            if not count_result:
+                cell_ng.append(i*2 + 1 )
+                           
+            match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["marking_point"])
+            count_result = True
+            result_camera_["polarity_marking"] &= count_result 
+            camera_result &= count_result
+            if not count_result:
+                cell_ng.append(i*2 + 2 )
+            
+            count_json = self.boxmathcing.count_all_labels(cell_2,["sandwich","marking_point"])
+            match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["sandwich"])
+            count_result = True
+            result_camera_["cell_2_count"] = count_json
+            result_camera_["separator_missing"] &= count_result 
+            camera_result &= count_result
+            if not count_result:
+                cell_ng.append(i*2 + 1 )
             
             match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["marking_point"])
-            result_camera_1["polarity_marking"] &= count_result 
+            count_result = True
+            result_camera_["polarity_marking"] &= count_result 
             camera_result &= count_result
+            if not count_result:
+                cell_ng.append(i*2 + 2 )
             
-            result_camera_1["final_result"]  = True
+
             
+            result_camera_["final_result"]  = camera_result
             
             # print("count json ",count_json)
             
@@ -89,22 +114,34 @@ class LogicClass:
                 plot_camera.append(camera_keys[i])       
             
             ok_ng_result &= count_result
-            result_camera_1["count"] = count_json
-            final_result[camera_keys[i]] = result_camera_1
+            final_result[camera_keys[i]] = result_camera_
             
         print("finish the for loop ")
+        # print(cell_coordinate_lables)
         labels_to_plot.append({"camera":plot_camera})
-        print(mark_detection)
-        mark_result,plot_dic = self.check_marking_point(mark_detection)
+        # print(mark_detection)
+        # for point in mark_detection:
+        #     print(point)
+        # mark_result,plot_dic = self.check_marking_point(mark_detection)
+        plot_dic , mark_result = quartMarkmatcher(all_detection)
+        print(cell_ng)
+        print(plot_dic["cell"])
+        for cell_number in cell_ng:
+            plot_dic["cell"].append(cell_number)
+            
+        for camera_id_temp in plot_dic["camera"]:
+            final_result[camera_id_temp]["final_result"] &=False
+            final_result[camera_id_temp]["zig_zag"]  = False
+             
+
         print(f"zig zag checking is done {mark_result} ")
         labels_to_plot.append(plot_dic)
-        print("added to labels")
+        # print("added to labels")
         final_result["Zig_Zag_pattern"] = mark_result
         ok_ng_result &= mark_result
         final_result["overall_result"] = ok_ng_result 
-        print(" second last line of logic function ")
+        # print(" second last line of logic function ")
         tupple_coordinate = self.plotLabels(labels_to_plot,cell_coordinate_lables)
-        
         
         return final_result, ok_ng_result ,tupple_coordinate
     
@@ -124,7 +161,7 @@ class LogicClass:
         mater__json = self.master_json.get(camera_id, {})
         for label in label_list:
             infer_count = count_json.get(label, 0)
-            master_count = mater__json.get(label, 0)
+            master_count = int(mater__json.get(label, 0))/2
             # print("eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee")
             print(label)
             print(infer_count,master_count)
@@ -151,56 +188,65 @@ class LogicClass:
         Returns:
             bool: True if all marking points are detected, False otherwise.
         """
-        if self.is_horizontal:
-            key = "x"
-            threshold = self.is_horizontal_mark_threshold
-        else:
-            key = "y"
-            threshold = self.is_veritical_mark_threshold
-        
-        overall_result = True
-        flattened = [item for sublist in mark_detection for item in sublist]
-        
-        for i in range(0,len(flattened) ,2):
+        try:
+            if self.is_horizontal:
+                key = "x"
+                threshold = self.is_horizontal_mark_threshold
+            else:
+                key = "y"
+                threshold = self.is_veritical_mark_threshold
             
-            if key == "x":
-                if flattened[i].get("y",0) > flattened[i+1].get("y",0):
-                    (flattened[i],flattened[i+1]) = (flattened[i+1],flattened[i])
-            else:
-                if flattened[i].get("x") < flattened[i+1].get("x"):
-                    (flattened[i],flattened[i+1]) = (flattened[i+1],flattened[i])
+            overall_result = True
+            flattened = [item for sublist in mark_detection for item in sublist]
+            
+            for i in range(0,len(flattened) -1  ,2):
+                
+                if key == "x":
+                    if flattened[i].get("y",0) > flattened[i+1].get("y",0):
+                        (flattened[i],flattened[i+1]) = (flattened[i+1],flattened[i])
+                else:
+                    if flattened[i].get("x") < flattened[i+1].get("x"):
+                        (flattened[i],flattened[i+1]) = (flattened[i+1],flattened[i])
+            
+            cell = []
+            camera = []
+            # plot_flag = False
         
-        cell = []
-        camera = []
-    
-        for i in range(len(flattened)-1):
-            if  abs(flattened[i].get(key, 0) - flattened[i+1].get(key, 0)) > threshold:
-                overall_result &= True
-                
-            else:
-                overall_result &= False
-                cell.append(i+1)
-                cell.append(i+2)
-                
-                if i ==0 :
-                    camera.append("camera_1")
-                if i == 1 :
-                    camera.append("camera_2")
-                    camera.append("camera_1")
+            for i in range(len(flattened)-1):
+                if  abs(flattened[i].get(key, 0) - flattened[i+1].get(key, 0)) > threshold:
+                    overall_result &= True
                     
-                if i == 2 :
-                    
-                    camera.append("camera_2")
-                    
-                if i == 3 :
-                    camera.append("camera_2")
-                    camera.append("camera_3")
-                    
-                if i == 4 :
-                    camera.append("camera_3")
-                    
-        camera = list(set(camera))
-        cell = list(set(cell))
+                else:
+                    overall_result &= False
+                    # plot_flag = not plot_flag
+                    if True:
+                        # cell.append(i+1)
+                        if i+2 > 6:
+                            cell.append(6)
+                        else:
+                            cell.append(i + 2 )
+                        
+                        if i ==0 :
+                            camera.append("camera_1")
+                        if i == 1 :
+                            camera.append("camera_2")
+                            # camera.append("camera_1")
+                            
+                        if i == 2 :
+                            
+                            camera.append("camera_2")
+                            
+                        if i == 3 :
+                            # camera.append("camera_2")
+                            camera.append("camera_3")
+                            
+                        if i == 4 :
+                            camera.append("camera_3")
+                        
+            camera = list(set(camera))
+            cell = list(set(cell))
+        except Exception as e:
+            print(e)
                             
         return overall_result,{"camera": camera, "cell":cell}
     
@@ -222,7 +268,9 @@ class LogicClass:
         camera = list(set(camera))
         
         for cell_number in cell:
-            plotting_coordinate.append((cell_number,cell_coordinate_label[cell_number]["cell"][0]))
+            print(cell_number)
+            print(cell_coordinate_label[cell_number-1]["cell"])
+            plotting_coordinate.append((cell_number,cell_coordinate_label[cell_number-1]["cell"][0]))
         
         
         

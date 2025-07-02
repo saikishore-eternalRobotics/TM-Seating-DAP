@@ -2,55 +2,48 @@ import cv2
 import time
 
 # Replace with your actual RTSP URL
-RTSP_URL = "rtsp://admin:Admin%23123@192.168.1.11:554/media/video1"
+RTSP_URL_1 = "rtsp://admin:Admin%23123@192.168.1.11:554/media/video1"
+RTSP_URL_2 = "rtsp://admin:Admin%23123@192.168.1.13:554/media/video1"
+RTSP_URL_3 = "rtsp://admin:Admin%23123@192.168.1.12:554/media/video1"
 
-# Open the RTSP stream
-cap = cv2.VideoCapture(RTSP_URL)
 
-if not cap.isOpened():
-    print("❌ Failed to open RTSP stream.")
-    exit(1)
+import cv2
 
-print("✅ RTSP stream opened. Press 'q' to quit.")
+# Replace these with your actual RTSP URLs
+rtsp_urls = [
+    "rtsp://admin:Admin%23123@192.168.1.11:554/media/video1",
+    "rtsp://admin:Admin%23123@192.168.1.13:554/media/video1",
+    "rtsp://admin:Admin%23123@192.168.1.12:554/media/video1"
+]
 
-# Initialize timing
-prev_time = time.time()
-frame_count = 0
+# Open the video streams
+caps = [cv2.VideoCapture(url) for url in rtsp_urls]
+
+# Window names
+window_names = ['Camera 1', 'Camera 2', 'Camera 3']
+
+# Create display windows
+for name in window_names:
+    cv2.namedWindow(name, cv2.WINDOW_NORMAL)
 
 while True:
-    # 
-    ret, frame = cap.read()
+    for i, cap in enumerate(caps):
+        if cap.isOpened():
+            ret, frame = cap.read()
+            if ret:
+                cv2.imshow(window_names[i], cv2.resize(frame,(640, 640)))
+            else:
+                print(f"Failed to read from camera {i+1}")
+        else:
+            print(f"Camera {i+1} not opened")
 
-    if not ret:
-        print(" Failed to grab frame")
-        break
-
-    # Count frames
-    frame_count += 1
-    current_time = time.time()
-
-    # Update FPS every second
-    if current_time - prev_time >= 1.0:
-        fps = frame_count / (current_time - prev_time)
-        prev_time = current_time
-        frame_count = 0
-    else:
-        fps = None
-    print(fps)
-    # Draw FPS on frame
-    if fps is not None:
-        cv2.putText(frame, f"FPS: {fps:.2f}", (10, 30),
-                    cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
-
-    # Display the frame
-    # cv2.imshow("RTSP Stream", cv2.resize(frame,None, fx=0.5, fy=0.5))
-    cv2.imshow("RTSP Stream",cv2.resize(frame,(640,640)))
-
-    # Exit on 'q'
+    # Press 'q' to exit
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
 
-# Clean up
-cap.release()
+# Release resources
+for cap in caps:
+    cap.release()
 cv2.destroyAllWindows()
-# cv2.resize
+cv2.re
+

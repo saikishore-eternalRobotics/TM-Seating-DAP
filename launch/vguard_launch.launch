@@ -48,9 +48,34 @@
 
 	<!-- Launch inspection node -->
 	<node name="inspection_node" pkg="vguard" type="inferenceNode.py" output="screen">
+
+        <param name="camera_node_1_simulation_mode" value="False" />
+        <param name="camera_node_1_camera_id" value="camera_1" />
+        <param name="camera_node_1_port" value="85" />
+        <param name="camera_node_1_ip" value="192.168.1.11" />
+        <param name="camera_node_1_id" value="admin" />
+        <param name="camera_node_1_password" value="Admin#123" />
+        <param name="camera_node_1_simulation_image_base_path" value="$(find vguard)/data/simulation_images/camera_1/" />
+
+        <param name="camera_node_2_simulation_mode" value="False" />
+		<param name="camera_node_2_camera_id" value="camera_2" />
+		<param name="camera_node_2_ip" value="192.168.1.13" />
+		<param name="camera_node_2_port" value="85" />
+		<param name="camera_node_2_id" value="admin" />
+		<param name="camera_node_2_password" value="Admin#123" />
+		<param name="camera_node_2_simulation_image_base_path" value="$(find vguard)/data/simulation_images/camera_2/" />
+
+        <param name="camera_node_3_simulation_mode" value="False" />
+		<param name="camera_node_3_camera_id" value="camera_3" />
+		<param name="camera_node_3_ip" value="192.168.1.12" />
+		<param name="camera_node_3_port" value="85" />
+		<param name="camera_node_3_id" value="admin" />
+		<param name="camera_node_3_password" value="Admin#123" />
+		<param name="camera_node_3_simulation_image_base_path" value="$(find vguard)/data/simulation_images/camera_3/" />
+
         <param name="simulation_mode" value="False" />
-        <param name="model_path" value="$(find vguard)/nn/box/sandiwich_network.pt" />
-        <param name="confidence_threshold" value="0.5" />
+        <param name="model_path" value="$(find vguard)/nn/box/demo_model.pt" />
+        <param name="confidence_threshold" value="0.7" />
         <param name="image_size" value="[640, 640]" />
 
     </node>
@@ -73,7 +98,6 @@
         <param name="simulation_mode" value="False" />
         <param name="ip" value="192.168.3.250" />
 		<param name="port" value="502" />
-		<!-- <param name="plc_model" value="Mitsubishi" /> -->
 	</node>
 
     <!-- <node name="log_node" pkg="vguard" type="lognode.py" output="screen">

@@ -185,14 +185,19 @@ class CameraClass:
     def saveImage(self,image):
         try:
             print("in the image saving Function")
+            # print(self.image_saving_path)
             image_name = self.uniqueId() + ".png"
-            image_folder = os.path.join(self.image_saving_path,self.model_name,self.variant_name,self.camera_id)
+            image_folder = os.path.join(self.image_saving_path,self.customer_name,self.model_name,self.variant_name,self.camera_id)
             os.makedirs(image_folder, exist_ok=True)
             image_path = os.path.join(image_folder, image_name)
+            print(image_path)
             
             cv2.imwrite(image_path,image)
+            print("after writing the image  ")
+            
         
             self.image_path_publisher.publish(image_path)
+            
         except Exception as e:
             time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
             log_msg = {

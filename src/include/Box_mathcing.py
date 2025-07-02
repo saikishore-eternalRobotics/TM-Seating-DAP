@@ -30,7 +30,7 @@ class BoxMatching:
             return False
             
                     
-    def count_all_labels(self,cell_1, cell_2, label_list):
+    def count_all_labels(self,cell, label_list):
         """Count the occurrences of each label in two cells.
 
         Args:
@@ -42,12 +42,12 @@ class BoxMatching:
         # print("IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIcount_all_labels")
         # print(cell_1,cell_2)
         for label in label_list:
-            count_1 = len(cell_1.get(label, []))
+            count_1 = len(cell.get(label, []))
             # print(count_1)
             
-            count_2 = len(cell_2.get(label, []))
+
             # print(count_2)
-            label_count_json[label] = count_1 + count_2
+            label_count_json[label] = count_1 
         
         return label_count_json
             
@@ -77,7 +77,7 @@ class BoxMatching:
         # small box center is (sx, sy)
         return (big_left <= sx <= big_right) and (big_top <= sy <= big_bottom)
     
-    def cell_separator(self,data_json):
+    def cell_separator(self,data_json,is_horizontal):
         """cell_separator function seprator the json data of whole image into two cell inference json
 
         Args:
@@ -90,6 +90,7 @@ class BoxMatching:
             coor_cell_1 =  tuple(data_json.get("cell")[0].get(k) for k in coor_key)        
             coor_cell_2 =  tuple(data_json.get("cell")[1].get(k) for k in coor_key) 
             # print(coor_cell_1,coor_cell_2)
+            
             
             for key, value in data_json.items():
 
@@ -114,7 +115,14 @@ class BoxMatching:
         except Exception as e:
             print(str(e))
             return {} ,{}
-
+        if is_horizontal:
+            if coor_cell_1[1] > coor_cell_2[1]:
+                cell_2, cell_1 = cell_1, cell_2
+                
+        else:
+            if coor_cell_1[0] > coor_cell_2[0]:
+                cell_2, cell_1 = cell_1, cell_2
+                
         return cell_1, cell_2    
     
                     

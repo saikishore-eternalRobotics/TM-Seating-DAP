@@ -41,7 +41,7 @@ class InferenceNode():
         self.confidence_threshold = rospy.get_param("~confidence_threshold", 0.5)
         self.image_size = rospy.get_param("~image_size", [640, 640])
         self.pos_plate_threshold = rospy.get_param("~pos_plate_threshold", 100)
-        self.horizonatal_battery_mark_threshold = rospy.get_param("~horizontal_mark",800)
+        self.horizonatal_battery_mark_threshold = rospy.get_param("~horizontal_mark",650)
         self.vertical_battery_mark_threshold = rospy.get_param("~vertical_mark",400)
         self.all_infernce_results = {}
         self.annotation_img_list = {}
@@ -61,30 +61,39 @@ class InferenceNode():
         self.data_collection_flag_sub = rospy.Subscriber("/data_collection",Bool,self.dataCollectionFlagCallback)
         
         self.cam_capture_sub = rospy.Subscriber("plc/camera_capture",Bool,self.captureCallback)
-        self.data_collection_flag_sub = rospy.Subscriber("/data_collection",Bool,self.dataCollectionFlagCallback)
-        # self.master_recipe = rospy.Subscriber("/master_data",String, self.masterRecipeCallback)
+        # self.data_collection_flag_sub = rospy.Subscriber("/data_collection",Bool,self.dataCollectionFlagCallback)
+        self.master_recipe = rospy.Subscriber("/data_collection_data",String, self.masterRecipeCallback)
         
         self.camera1_image_pub = rospy.Publisher("/inference/camera1/annotatedImage", CompressedImage, queue_size=10)
         self.camera2_image_pub = rospy.Publisher("/inference/camera2/annotatedImage", CompressedImage, queue_size=10)
         self.camera3_image_pub = rospy.Publisher("/inference/camera3/annotatedImage", CompressedImage, queue_size=10)
         self.error_log_pub = rospy.Publisher("log/string",String,queue_size=20)
+        self.grab_done_pub = rospy.Publisher("camera/grab_done", String, queue_size=10)
 
         self.logic_class = LogicClass(self.pos_plate_threshold,self.horizonatal_battery_mark_threshold,self.vertical_battery_mark_threshold)
+        
         
         
     def captureCallback(self,msg):
         
         for camera_id in self.camera_id_list:
             image = self.camera_object_list[camera_id].captureCallback(msg)
-            # cv2.imwrite("/home/jay/catkin_ws/src/vguard/src/include/cameraNodeimage.png",image)
+            # cv2.imwrite("/home/eternal/catkin_ws/src/vguard/src/include/cameraNodeimage.png",image)
             self.raw_image_callback(image,camera_id)
-            # time.sleep(.200)
+            time.sleep(.200)
+            self.grab_done_pub.publish(camera_id)
+        
             
             
     def dataCollectionFlagCallback(self,msg):
-        
-        for camera_id in self.camera_id_list:
-            self.camera_object_list[camera_id].dataCollectionFlagCallback(msg)
+        print("data collection flag recived")
+        print(msg.data)
+        if msg.data:
+            self.data_collection_flag = True
+            for camera_id in self.camera_id_list:
+                self.camera_object_list[camera_id].dataCollectionFlagCallback(msg)
+        else:
+            self.data_collection_flag = False
      
     def masterRecipeCallback(self, msg):
         """Call back recieve the master recipe from GUI.
@@ -92,10 +101,12 @@ class InferenceNode():
         Args:
             msg (string): Json string containing the master recipe.
         """
-        for camera_id in self.camera_id_list:
-            self.camera_object_list[camera_id].masterRecipeCallback(msg)
-        
+        time.sleep(0.300)
         if msg.data:
+            for camera_id in self.camera_id_list:
+                self.camera_object_list[camera_id].masterRecipeCallback(msg)
+        
+        if msg.data and not self.data_collection_flag:
             try:
                 master_recipe = json.loads(msg.data)
                 self.logic_class.set_master_recipe(master_recipe)
@@ -122,17 +133,17 @@ class InferenceNode():
                 "node_name":"Inference",
                 "time_stamp":time_string,
                 "function_name":"masterRecipeCallback",
-                "error_msg": str(f" {e}")
+                "error_msg": str(f" error in master recipe json ")
             }
             self.error_log_pub.publish(json.dumps(log_msg)) 
             # rospy.logwarn("Received empty master recipe message.")
             
-    def dataCollectionFlagCallback(self,msg):
+    # def dataCollectionFlagCallback(self,msg):
         
-        if msg.data == True:
-            self.data_collection_flag = True
-        else:
-            self.data_collection_flag = False
+    #     if msg.data == True:
+    #         self.data_collection_flag = True
+    #     else:
+    #         self.data_collection_flag = False
         
             
 
@@ -158,8 +169,8 @@ class InferenceNode():
         compressed_msg = CompressedImage()
         compressed_msg.header.stamp = rospy.Time.now()
         compressed_msg.header.frame_id = camera_id
-        compressed_msg.format = "png"
-        success, encoded_image = cv2.imencode('.png', annotation_img)
+        compressed_msg.format = "jpg"
+        success, encoded_image = cv2.imencode('.jpg', annotation_img)
         rospy.logwarn(f"Publishing annotated image for camera {camera_id} with shape: {annotation_img.shape}")
         
         if success:
@@ -228,49 +239,50 @@ class InferenceNode():
             self.error_log_pub.publish(json.dumps(log_msg)) 
             
         print( "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj")
-        try:
-            # print("image shape ", str(np.shape(image)))
-            results,annotation_img = self.inference_model.predict(image)
-            # print( "jjjjjjjjjjjjjjjj8888888888888888888888jjjjjjjjjjjjjjj")
+        # try:
+        # print("image shape ", str(np.shape(image)))
+        results,annotation_img = self.inference_model.predict(image)
+        # print( "jjjjjjjjjjjjjjjj8888888888888888888888jjjjjjjjjjjjjjj")
+        
+        # cv2.imwrite(f"/home/eternal/catkin_ws/src/vguard/utils/origianl_annotated_image_{camera_id}_.jpg",annotation_img)
+        self.annotation_img_list[camera_id] = annotation_img
+        self.all_infernce_results[camera_id] = results
+        print(f"Received image from camera {camera_id} with results: {len(results)}")
+        # print(self.all_infernce_results)
+        if len(self.all_infernce_results) == 3:
+            print("inside_for loop")
             
+            matched_results,ok_ng_result,data_to_plot = self.logic_class.check_all_param(self.all_infernce_results)
+            print("inspection in done EEEEEEEEEEEEEEEE")
             
-            self.annotation_img_list[camera_id] = annotation_img
-            self.all_infernce_results[camera_id] = results
-            print(f"Received image from camera {camera_id} with results: {len(results)}")
-            # print(self.all_infernce_results)
-            if len(self.all_infernce_results) == 3:
-                
-                matched_results,ok_ng_result,data_to_plot = self.logic_class.check_all_param(self.all_infernce_results)
-                print("inspection in done EEEEEEEEEEEEEEEE")
-                
-                print(data_to_plot)
-                self.plotBoxImage(data_to_plot)
-                print("plotting  the box is done ")
-                
-                inspection_id, inspection_date = self.generate_inspection_id()
-                print(type(matched_results))
-                
-                matched_results["inspection_id"] = inspection_id
-                matched_results["inspection_date"] = inspection_date
-                
-                print(matched_results)
-                self.annotation_img_list.clear()
-                self.all_infernce_results.clear()
-                self.inspection_result_pub.publish(ok_ng_result)
+            print(data_to_plot)
+            self.plotBoxImage(data_to_plot)
+            print("plotting  the box is done ")
+            
+            inspection_id, inspection_date = self.generate_inspection_id()
+            print(type(matched_results))
+            
+            matched_results["inspection_id"] = inspection_id
+            matched_results["inspection_date"] = inspection_date
+            
+            print(matched_results)
+            self.annotation_img_list.clear()
+            self.all_infernce_results.clear()
+            self.inspection_result_pub.publish(ok_ng_result)
 
-                # Publish results
-                self.inference_pub.publish(json.dumps(matched_results))
+            # Publish results
+            self.inference_pub.publish(json.dumps(matched_results))
             
            
-        except Exception as e:
-            time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
-            log_msg = {
-                "node_name":"Inference",
-                "time_stamp":time_string,
-                "function_name":"raw_image_callback 2",
-                "error_msg": str(f" {e}")
-            }
-            self.error_log_pub.publish(json.dumps(log_msg)) 
+        # except Exception as e:
+        #     time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+        #     log_msg = {
+        #         "node_name":"Inference",
+        #         "time_stamp":time_string,
+        #         "function_name":"raw_image_callback 2",
+        #         "error_msg": str(f" {e}")
+        #     }
+        #     self.error_log_pub.publish(json.dumps(log_msg)) 
     def shutdown(self):
 
         rospy.loginfo("Shutting down inference node")
@@ -284,53 +296,63 @@ class InferenceNode():
         """
         
         cell_list , camera_list = plot_labels
-        for cell in cell_list:
-            cell_number, cell_coordinate = cell
-            if cell_number == 1 or cell_number == 2:
-                image = self.annotation_img_list[self.camera_id_list[0]]
-                x = cell_coordinate.get("x",0)
-                y = cell_coordinate.get("y",0)
-                w = cell_coordinate.get("w",0)
-                h = cell_coordinate.get("h",0)
-                red_color = (0, 0, 255)  # BGR format for red
-                top_left = (int(x - w / 2), int(y - h / 2))
-                bottom_right = (int(x + w / 2), int(y + h / 2))
-                cv2.rectangle(image, top_left, bottom_right, red_color, 4)
-                self.annotation_img_list[self.camera_id_list[0]] = image
-            elif cell_number == 3 or cell_number == 4:
-                image = self.annotation_img_list[self.camera_id_list[1]]
-                x = cell_coordinate.get("x",0)
-                y = cell_coordinate.get("y",0)
-                w = cell_coordinate.get("w",0)
-                h = cell_coordinate.get("h",0)
-                red_color = (0, 0, 255)  # BGR format for red
-                top_left = (int(x - w / 2), int(y - h / 2))
-                bottom_right = (int(x + w / 2), int(y + h / 2))
-                cv2.rectangle(image, top_left, bottom_right, red_color, 4)
-                self.annotation_img_list[self.camera_id_list[1]] = image
-            else:
-                image = self.annotation_img_list[self.camera_id_list[2]]
-                x = cell_coordinate.get("x",0)
-                y = cell_coordinate.get("y",0)
-                w = cell_coordinate.get("w",0)
-                h = cell_coordinate.get("h",0)
-                red_color = (0, 0, 255)  # BGR format for red
-                top_left = (int(x - w / 2), int(y - h / 2))
-                bottom_right = (int(x + w / 2), int(y + h / 2))
-                cv2.rectangle(image, top_left, bottom_right, red_color, 4)
-                self.annotation_img_list[self.camera_id_list[2]] = image
+        if len(cell_list) > 0:
+            for cell in cell_list:
+                cell_number, cell_coordinate = cell
+                if cell_number == 1 or cell_number == 2:
+                    image = self.annotation_img_list[self.camera_id_list[0]]
+                    
+                    x = cell_coordinate.get("x",0)
+                    y = cell_coordinate.get("y",0)
+                    w = cell_coordinate.get("w",0)
+                    h = cell_coordinate.get("h",0)
+                    red_color = (0, 0, 255)  # BGR format for red
+                    top_left = (int(x - w / 2), int(y - h / 2))
+                    bottom_right = (int(x + w / 2), int(y + h / 2))
+                    cv2.rectangle(image, top_left, bottom_right, red_color, 4)
+                    self.annotation_img_list[self.camera_id_list[0]] = image
+                elif cell_number == 3 or cell_number == 4:
+                    image = self.annotation_img_list[self.camera_id_list[1]]
+                    x = cell_coordinate.get("x",0)
+                    y = cell_coordinate.get("y",0)
+                    w = cell_coordinate.get("w",0)
+                    h = cell_coordinate.get("h",0)
+                    red_color = (0, 0, 255)  # BGR format for red
+                    top_left = (int(x - w / 2), int(y - h / 2))
+                    bottom_right = (int(x + w / 2), int(y + h / 2))
+                    cv2.rectangle(image, top_left, bottom_right, red_color, 4)
+                    # cv2.imwrite(f"/home/eternal/catkin_ws/src/vguard/utils/index_1_image.jpg",image)
+                    
+                    self.annotation_img_list[self.camera_id_list[1]] = image
+                else:
+                    image = self.annotation_img_list[self.camera_id_list[2]]
+                    x = cell_coordinate.get("x",0)
+                    y = cell_coordinate.get("y",0)
+                    w = cell_coordinate.get("w",0)
+                    h = cell_coordinate.get("h",0)
+                    red_color = (0, 0, 255)  # BGR format for red
+                    top_left = (int(x - w / 2), int(y - h / 2))
+                    bottom_right = (int(x + w / 2), int(y + h / 2))
+                    cv2.rectangle(image, top_left, bottom_right, red_color, 4)
+                    self.annotation_img_list[self.camera_id_list[2]] = image
             
         for i in range(3):
             image = self.annotation_img_list[self.camera_id_list[i]]
+            # cv2.imwrite(f"/home/eternal/catkin_ws/src/vguard/src/include/image_before_rotation{i}_.jpg",image)  
+            
             (h, w) = image.shape[:2]
             center = (w // 2, h // 2)
             if self.is_horizontal:
-                angle = 90
+                rotated = cv2.rotate(image, cv2.ROTATE_90_COUNTERCLOCKWISE)
+                # angle = 90
             else:
-                angle = -90
-            M = cv2.getRotationMatrix2D(center, angle, 1.0)
-            rotated = cv2.warpAffine(image, M, (w, h))  
+                rotated = cv2.rotate(image, cv2.ROTATE_90_COUNTERCLOCKWISE)
+                
+                # angle = -90
+            
+            # cv2.imwrite(f"/home/eternal/catkin_ws/src/vguard/src/include/image_After_rotation{i}_.jpg",rotated)  
             self.imagePublisherfun(self.camera_id_list[i], rotated)
+            
             
     def cameraObjectInitialization(self):
         

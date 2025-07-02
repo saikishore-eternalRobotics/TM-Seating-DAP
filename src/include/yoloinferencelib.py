@@ -85,20 +85,20 @@ class YoloInference:
             print(f"Classes: {self.names}")
         
 
-    def predict(self,image,conf = 0.5,iou =0.5,classes = [1,2,3],show_labels = True ,show_conf=True,apply_param = False):
+    def predict(self,image,conf = 0.5,iou =0.8,classes = [1,2,3],show_labels = True ,show_conf=True,apply_param = False):
         if apply_param:
-           print("%sample 1$")
+        #    print("%sample 1$")
            results =  self.model.predict(image,conf=conf,iou=iou,classes=classes,show_labels=show_labels,show_conf=show_conf)
-           print("%sample 25$")
+        #    print("%sample 25$")
 
         else:
-            print("%sample 2$")
+            
             # cv2.imshow("test",image )
             # cv2.imwrite("/home/eternal/catkin_ws/src/vguard/json_file/image.png",image)
             # cv2.waitKey(0)
             results = self.model.predict(image)
             # print("%sample 14$")
-        print("%sample 3$")
+        
 
  
         annotated_img = results[0].plot(labels=False,probs=False)

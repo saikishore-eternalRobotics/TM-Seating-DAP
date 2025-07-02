@@ -230,7 +230,7 @@ class PlcNode():
                     else:
                         rospy.loginfo("Simulation mode: Camera capture signal received from PLC.")
                         self.camera_capture_pub.publish(True)
-                        time.sleep(10)
+                        time.sleep(5)
             except Exception as e:
                 time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
                 log_msg = {
