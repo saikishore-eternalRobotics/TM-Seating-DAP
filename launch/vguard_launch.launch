@@ -82,8 +82,6 @@
 
 	<!-- Launch Filemanager node -->
 	<!-- <node name="file_manager_node" pkg="vguard" type="filemanagerNode.py" output="screen">
-        <param name="sharepoint_key" value="$(find vguard)/dist/SP_KEY" />
-        <param name="sharepoint_lib_name" value="Shared Documents" />
         <param name="db_host" value="localhost" />
         <param name="db_user" value="root" />
         <param name="db_password" value="Eternal@12" />
@@ -100,9 +98,9 @@
 		<param name="port" value="502" />
 	</node>
 
-    <!-- <node name="log_node" pkg="vguard" type="lognode.py" output="screen">
+    <node name="log_node" pkg="vguard" type="lognode.py" output="screen">
 		
-	</node> -->
+	</node>
 
 	<!-- Launch the reporting_node -->
 </launch>

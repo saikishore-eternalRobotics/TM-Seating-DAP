@@ -221,10 +221,12 @@ class InferenceNode():
             # image = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
             # camera_id = msg.header.frame_id 
             if self.data_collection_flag:
-                self.imagePublisherfun(camera_id, image)
+                rotated = cv2.rotate(image, cv2.ROTATE_90_COUNTERCLOCKWISE)
+                self.imagePublisherfun(camera_id, rotated)
                 inspection_id,inspection_date = self.generate_inspection_id()
                 matched_results = { 'overall_result': False, 'inspection_id': inspection_id,"inspection_date":inspection_date}
                 self.inference_pub.publish(json.dumps(matched_results))
+                self.inspection_result_pub.publish(True)
                 print(matched_results)
                 return
         except Exception as e:
@@ -298,7 +300,9 @@ class InferenceNode():
         cell_list , camera_list = plot_labels
         if len(cell_list) > 0:
             for cell in cell_list:
+                print(cell)
                 cell_number, cell_coordinate = cell
+                
                 if cell_number == 1 or cell_number == 2:
                     image = self.annotation_img_list[self.camera_id_list[0]]
                     

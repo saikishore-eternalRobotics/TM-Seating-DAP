@@ -41,6 +41,7 @@ class PlcNode():
         self.gui_start = rospy.Subscriber("/inspection_command", String, self.gui_start_callback)
         self.inspection_result = rospy.Subscriber("plc/inspection_result", Bool, self.inspection_result_callback)
         self.camera_grab_done_sub = rospy.Subscriber("camera/grab_done", String, self.camera_grab_done_callback)
+        self.error_pub = rospy.Publisher("/error", String, queue_size=10)
 
 
         self.logger = rospy.Publisher("plc/logger", String, queue_size=10)
@@ -113,6 +114,7 @@ class PlcNode():
                 "function_name":"connect_to_plc",
                 "error_msg": str(f" {e}")
             }
+            
             self.error_log_pub.publish(json.dumps(log_msg)) 
             # rospy.logerr(f"Failed to connect to PLC at {ip}:{port} - {e}")
             # return False

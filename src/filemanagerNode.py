@@ -27,8 +27,7 @@ class FileManagerNode:
         """
         rospy.init_node("file_manager_node", anonymous=True) # missing
         
-        self.sharepoint_key = rospy.get_param("~sharepoint_key", "")
-        self.sharepoint_lib_name = rospy.get_param("~sharepoint_lib_name", "Shared Documents")
+
         self.data_collection_img_path  = rospy.get_param("data_collection_image_path", "/home/jay/catkin_ws/src/vguard/data/data_collection")
         self.ng_image_save_path =  rospy.get_param("ng_image_save_path", "/home/jay/catkin_ws/src/vguard/data/NG_images_data")
         self.inspection_result_base_path = rospy.get_param("~inspection_result_base_path", "/home/jay/catkin_ws/src/vguard/data/inspection_result")
@@ -46,7 +45,7 @@ class FileManagerNode:
             database=self.db_database,
             schema_file=self.db_schema_file_path,
         )
-        self.sharepoint = SharePoint(self.sharepoint_lib_name,self.sharepoint_key)
+
         
         
         self.image_path_sub = rospy.Subscriber("camera/image_path", String, self.image_path_callback)
@@ -116,8 +115,8 @@ class FileManagerNode:
             image_path_2 = ""
             image_path_3 = ""
             
-            # if result and not self.data_collection_flag:
-            #     return
+            if result and not self.data_collection_flag:
+                return
             
             if self.data_collection_flag:
 
@@ -125,14 +124,14 @@ class FileManagerNode:
                     image_path_1 = self.image_path_list.get()
                     image_path_2 = self.image_path_list.get()
                     image_path_3 = self.image_path_list.get()
-                new_path_1 = os.path.join("/".join(image_path_1.split("/")[:-1]), f"{inspection_id}_1.png")
-                new_path_2 = os.path.join("/".join(image_path_2.split("/")[:-1]), f"{inspection_id}_2.png")
-                new_path_3 = os.path.join("/".join(image_path_3.split("/")[:-1]), f"{inspection_id}_3.png")
+                # new_path_1 = os.path.join("/".join(image_path_1.split("/")[:-1]), f"{inspection_id}_1.png")
+                # new_path_2 = os.path.join("/".join(image_path_2.split("/")[:-1]), f"{inspection_id}_2.png")
+                # new_path_3 = os.path.join("/".join(image_path_3.split("/")[:-1]), f"{inspection_id}_3.png")
                 
-                # rename images with inspection ID
-                os.rename(image_path_1, new_path_1)
-                os.rename(image_path_2, new_path_2)
-                os.rename(image_path_3, new_path_3)
+                # # rename images with inspection ID
+                # os.rename(image_path_1, new_path_1)
+                # os.rename(image_path_2, new_path_2)
+                # os.rename(image_path_3, new_path_3)
                 dict_for_db = {
                     "inspection_id": inspection_id,
                     "file_path": new_path_1,

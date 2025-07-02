@@ -75,14 +75,12 @@ class LogicClass:
             count_json = self.boxmathcing.count_all_labels(cell_1,["sandwich","marking_point"])
             result_camera_["cell_1_count"] = count_json 
             match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["sandwich"])
-            count_result = True
             result_camera_["separator_missing"] &= count_result 
             camera_result &= count_result
             if not count_result:
                 cell_ng.append(i*2 + 1 )
                            
             match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["marking_point"])
-            count_result = True
             result_camera_["polarity_marking"] &= count_result 
             camera_result &= count_result
             if not count_result:
@@ -90,7 +88,6 @@ class LogicClass:
             
             count_json = self.boxmathcing.count_all_labels(cell_2,["sandwich","marking_point"])
             match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["sandwich"])
-            count_result = True
             result_camera_["cell_2_count"] = count_json
             result_camera_["separator_missing"] &= count_result 
             camera_result &= count_result
@@ -98,7 +95,6 @@ class LogicClass:
                 cell_ng.append(i*2 + 1 )
             
             match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["marking_point"])
-            count_result = True
             result_camera_["polarity_marking"] &= count_result 
             camera_result &= count_result
             if not count_result:
@@ -269,10 +265,12 @@ class LogicClass:
         
         for cell_number in cell:
             print(cell_number)
-            print(cell_coordinate_label[cell_number-1]["cell"])
-            plotting_coordinate.append((cell_number,cell_coordinate_label[cell_number-1]["cell"][0]))
-        
-        
+            # print(cell_coordinate_label[cell_number-1]["cell"][0])
+
+            try:
+                plotting_coordinate.append((cell_number,cell_coordinate_label[cell_number-1]["cell"][0]))
+            except Exception as e:
+                plotting_coordinate.append((cell_number,{"x": 100,"y": 100,"w": 100,"h": 100}))       
         
         return (plotting_coordinate , camera)
             
