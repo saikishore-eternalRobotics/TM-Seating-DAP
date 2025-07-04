@@ -37,6 +37,10 @@ class FileManagerNode:
         self.db_database = rospy.get_param("~db_database", "vguard_db")
         self.db_schema_file_path = rospy.get_param("~db_schema_file_path", "/home/jay/catkin_ws/src/vguard/db/schema.sql")
         
+        os.makedirs(self.data_collection_img_path,exist_ok =True)
+        os.makedirs(self.ng_image_save_path, exist_ok=True)
+        os.makedirs(self.inspection_result_base_path, exist_ok=True)
+        
         
         self.db_handler = DatabaseHandler(
             host=self.db_host,
@@ -193,7 +197,7 @@ class FileManagerNode:
                         "inspection_id": inspection_id,
                         "file_path": result_json_path,
                     }
-                    self.db_handler.insertData("share_point_upload", dict_for_db)
+                    self.db_handler.insertData("share_point_upload", json.dumps(dict_for_db),self.db_schema_file_path)
         except Exception as e:
             time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
             log_msg = {
@@ -228,7 +232,7 @@ class FileManagerNode:
             self.error_log_pub.publish(json.dumps(log_msg)) 
     # def upload_to_sharepoint(self):
 def main():
-    time.sleep(0.4)
+    # time.sleep(0.)
     file_manger = FileManagerNode()
     rospy.on_shutdown(lambda: rospy.loginfo("Shutting down camera node..."))
     rospy.loginfo("Camera Node is running...")
