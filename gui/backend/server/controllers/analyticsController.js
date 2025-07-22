@@ -1,4 +1,4 @@
-const analyticsService = require('../services/analyticsService');
+const analyticsService = require('../services/analyticsService.js');
 const asyncHandler = require('express-async-handler');
 
 const getTotalInspections = asyncHandler(async (req, res,next) => {

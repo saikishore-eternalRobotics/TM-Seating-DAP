@@ -1,4 +1,4 @@
-const pool = require('../config/db');
+const pool = require('../config/db.js');
 const nodemailer = require('nodemailer');
 const fs = require('fs');
 const path = require('path');
@@ -120,8 +120,32 @@ const sendReportEmail = async (shift, reportData,date) => {
   });
 };
 
+const getEarliestDate = (shift) => {
+    return new Promise((resolve, reject) => {
+        let query = `SELECT 
+        DATE_FORMAT(inspection_date, '%Y-%m-%d') AS date
+        FROM inspections
+        ORDER BY inspection_date ASC
+        LIMIT 1`;
+
+        pool.getConnection((err,connection) => {
+        if(err) {
+            return reject(err);
+        }
+        connection.query(query,[shift] ,(err, result) => {
+            connection.release();
+            if (err) {
+            return reject(err);
+            }
+            return resolve(result);
+        });
+        })
+    });
+};
+
 module.exports = {
     getNGReportForShift,
     sendReportEmail,
-    getShiftsData
+    getShiftsData,
+    getEarliestDate
 };

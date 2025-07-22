@@ -1,4 +1,4 @@
-const overviewService = require('../services/overviewService');
+const overviewService = require('../services/overviewService.js');
 const asyncHandler = require('express-async-handler');
 
 const getTotalInspections = asyncHandler(async (req, res,next) => {

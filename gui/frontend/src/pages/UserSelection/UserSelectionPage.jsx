@@ -1,8 +1,8 @@
 import './UserSelectionPage.css';
 import hypervise_login from '../../assets/images/hypervise_login.png';
 import {useNavigate} from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import Card from '../../components/cards/Card';
+import { useAuth } from '../../context/AuthContext.jsx';
+import Card from '../../components/cards/Card.jsx';
 import { useEffect } from 'react';
 
 export default function UserSelectionPage() {

@@ -4,20 +4,34 @@ const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
 
+const getLastInspectionTime = asyncHandler(async (req, res,next) => {
+    try {
+      const {type} = req?.body;
+      const lastInspectionTime = await inspectionService.getLastInspectionTime(type)
+      return res.json({lit: lastInspectionTime});
+    } catch (error) {
+      next([error?.message,error?.stack])
+    }
+});
+
 const getPastInspections = asyncHandler(async (req, res,next) => {
     try {
       const inputs = req?.body
-      const [pastData, pastSummary, lastInspectionTime] = await Promise.all([
-          inspectionService.getPastInspectionsData(inputs?.customerName,inputs?.modelType,inputs?.modelNumber),
-          inspectionService.getPastInspectionsSummary(inputs?.customerName,inputs?.modelType,inputs?.modelNumber),
-          inspectionService.getLastInspectionTime()
-      ]);
+      console.log(inputs);
       
-      return res.json({
-          data: pastData,
-          summary: pastSummary,
-          lit: lastInspectionTime
-      });
+      if(!inputs?.dataCollection){
+        const [pastData, pastSummary] = await Promise.all([
+            inspectionService.getPastInspectionsData(inputs?.customerName,inputs?.modelType,inputs?.modelNumber),
+            inspectionService.getPastInspectionsSummary(inputs?.customerName,inputs?.modelType,inputs?.modelNumber)
+        ]);
+        return res.json({
+            data: pastData,
+            summary: pastSummary,
+        });
+      }else{
+        const data = await inspectionService.getPastDataCollectedCount(inputs?.customerName,inputs?.modelType,inputs?.modelNumber)
+        return res.json(data?.total_inspections);
+      }
         
     } catch (error) {
         next([error?.message,error?.stack])
@@ -32,7 +46,7 @@ const insertInspections = asyncHandler(async (req, res,next) => {
           const [pastData, pastSummary, lastInspectionTime] = await Promise.all([
             inspectionService.getPastInspectionsData(inputs?.customerName,inputs?.modelType,inputs?.modelNumber),
             inspectionService.getPastInspectionsSummary(inputs?.customerName,inputs?.modelType,inputs?.modelNumber),
-            inspectionService.getLastInspectionTime()
+            inspectionService.getLastInspectionTime("Load Recipe")
           ]);
           return res.json({
             data: pastData,
@@ -48,13 +62,14 @@ const insertInspections = asyncHandler(async (req, res,next) => {
 
 const uploadImages = asyncHandler(async (req, res) => {
   try {
-    const { inspection_id, images, model_number } = req.body;
+    const { inspection_id, images, date} = req.body;
     const { camera1, camera2, camera3 } = images;
 
     const baseDir = process.env.IMAGE_INSPECTION_DIR || '../../inspected_img';
+    const formattedDate = date.split(' ')[0].replace(/-/g, '');
 
     const saveCompressedImage = async (base64, camera) => {
-      const dir = path.join(baseDir, camera);
+      const dir = path.join(baseDir, formattedDate, camera);
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
       }
@@ -84,7 +99,7 @@ const uploadImages = asyncHandler(async (req, res) => {
       console.log(`[${camera}] Compressed size: ${(compressedBuffer.length / 1024).toFixed(2)} KB`);
 
       const ext = 'jpg';
-      const filePath = path.join(dir, `${model_number}_${inspection_id}.${ext}`);
+      const filePath = path.join(dir, `${inspection_id}.${ext}`);
       fs.writeFileSync(filePath, compressedBuffer);
     };
 
@@ -93,8 +108,6 @@ const uploadImages = asyncHandler(async (req, res) => {
     if (camera1) promises.push(saveCompressedImage(camera1, 'cam1'));
     if (camera2) promises.push(saveCompressedImage(camera2, 'cam2'));
     if (camera3) promises.push(saveCompressedImage(camera3, 'cam3'));
-
-    console.log("called 2");
     
 
     await Promise.all(promises);
@@ -153,5 +166,6 @@ module.exports = {
     uploadImages,
     getMasterData,
     getMasterList,
-    getInspectionsData
+    getInspectionsData,
+    getLastInspectionTime
 };

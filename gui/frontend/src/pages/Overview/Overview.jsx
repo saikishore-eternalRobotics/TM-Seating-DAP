@@ -5,7 +5,7 @@ import {cards_data,inspection_data,inspection_headers} from '../../utils/initial
 import Table from '../../components/tables/Table.jsx';
 import {OverviewTotalInspectionsApi,OverviewRecentInspectionsApi} from '../../services/inspectionService.jsx';
 import { message } from 'antd';
-import { updateCardsData } from '../../utils/utilsFunctions.jsx';
+import { minMaxDate, updateCardsData } from '../../utils/utilsFunctions.jsx';
 
 export default function Overview() {
   const [date, setDate] = useState(() => {
@@ -23,7 +23,11 @@ export default function Overview() {
     } else if (direction === 'next') {
       currentDate.setDate(currentDate.getDate() + 1);
     }
-    setDate(currentDate.toISOString().split('T')[0]);
+    if(currentDate > minMaxDate().maxDate || currentDate < minMaxDate().minDate){
+      message.error('Date out of range');
+    }else{
+      setDate(currentDate.toISOString().split('T')[0]);
+    }
   };
 
   const [shift,setShift] = useState('All')

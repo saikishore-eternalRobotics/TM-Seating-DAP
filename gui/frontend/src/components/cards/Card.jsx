@@ -39,7 +39,7 @@ export function DateRangePicker({onRangeChange}){
 export function RefreshButton({handleFunc}){
   return(
     <div className='main_header_refresh_btn' onClick={handleFunc}>
-      <RefreshSvg />
+      <RefreshSvg title="Refresh Data" />
     </div>
   )
 }
@@ -53,7 +53,7 @@ export function PageHeaders({ title,handleDate,handleDateChange,date,onRangeChan
         {title == 'Overview' ?
           <div className="overview_main_header_btns">
             <LeftArrowSvg handleFunc={handleDate} title="datepicker"/>
-            <input type="date" min={minMaxDate().minDate} max={minMaxDate().maxDate} className='overview_main_header_input' value={date} onChange={(e) => handleDateChange(e.target.value)}/>
+            <input type="date" min={minMaxDate().minDateCal} max={minMaxDate().maxDateCal} className='overview_main_header_input' value={date} onChange={(e) => handleDateChange(e.target.value)}/>
             <RightArrowSvg handleFunc={handleDate} title="datepicker"/>
           </div> :
           title == 'Analytics' ? <DateRangePicker onRangeChange={onRangeChange} /> :
@@ -89,7 +89,7 @@ export function BoxHeader({title,handleFunc,source,user,data,date}){
     <div className="box_header_title">
     {(title === "Inspection Details" || source === "Software Inspections Page") ? <BackArrowSvg handleFunc={handleFunc}/> : title==="Error" ? <ErrorIcon /> : title === "Warning" ? <WarningIcon /> :<div className="box_header_title_div"></div>}
     <p style={{fontSize: title === "Inspection Details" ? "24px" : null, fontWeight: title === "Inspection Details" ? "600" : null, lineHeight: title === "Inspection Details" ? "1.25": null,color: title === "Inspection Details" ? "#101623" : null}}>{title}</p>
-    {title === "Load Recipe" ? <Tooltip title="Refresh Master Data"><span style={{display:'flex',alignItems:'center',cursor:'pointer'}} onClick={handleFunc}><RefreshSvg /></span></Tooltip> : null }
+    {title === "Load Recipe" ? <span style={{display:'flex',alignItems:'center',cursor:'pointer'}} onClick={handleFunc}><RefreshSvg title="Refresh Master Data"/></span>: null }
     </div>
     {title === "Inspection Details" ? <CommonButton title="PDF" svg={<PdfSvg />} handleFunc={() => handlePdfDownload({user:user?.username,data,date,source:"Inspection Details"})}/> : null }
     {source === "Software Inspections Page" ? 
@@ -103,10 +103,11 @@ export function BoxHeader({title,handleFunc,source,user,data,date}){
 }
 
 export function BoxText({value,describe,maxValue,parentClassName,childClassName}){
-  const widthPercent = maxValue > 0 ? (value > 0 ? `${(value / maxValue) * 90}% - 6px` : '3%') : '0%';
+  const widthPercent = maxValue > 0 ? (value > 0 ? (`${(value / maxValue) * 90}% - 6px` > '3%' ? `${(value / maxValue) * 90}% - 6px` : '3%') : '3%') : '0%';
+
   return (
     <div className={parentClassName}>
-        <div className={childClassName} style={{width: describe === "Percent" ? widthPercent : null}}></div>
+        <div className={childClassName} style={{width: describe === "Percent" ? `calc(${widthPercent})` : null}}></div>
         <p>{value}</p>
     </div>
   )
@@ -134,7 +135,7 @@ export function Pagination({handlePageChange,page,handleGoToNumberChange,goToNum
         {page + 1 === Math.ceil(data.length / 5) ? <RightArrowSvg status="not-allowed" title="pagination" handleFunc={handlePageChange} /> : <RightArrowSvg status="allowed" title="pagination" handleFunc={handlePageChange} />}
         <p>Go to</p>
         <form onSubmit={(event) => handlePageChangeOnGoToNumberChange(event) }>
-          <input type="number" placeholder='eg: 3' className='pagination_main_right_input' value={goToNumber} onChange={(event) => handleGoToNumberChange(event.target.value)}/>
+          <input type="number" placeholder='eg: 3' min="0" className='pagination_main_right_input' value={goToNumber} onChange={(event) => handleGoToNumberChange(event.target.value)}/>
         </form>
         <p>Page</p>
       </div>

@@ -1,4 +1,4 @@
-const pool = require('../config/db');
+const pool = require('../config/db.js');
 
 const getTotalInspectionsData = (inspectionInputs) => {
     return new Promise((resolve, reject) => {
@@ -82,7 +82,8 @@ const getDailyInspectionsData = (inspectionInputs) => {
         FROM 
             inspections
         WHERE 
-            DATE(inspection_date) BETWEEN ? AND ?`; 
+            DATE(inspection_date) BETWEEN ? AND ?
+            AND data_collection = 0`; 
         const queryParams = [inspectionInputs?.fromDate,inspectionInputs?.toDate];
   
         if (inspectionInputs?.shift != 'All') {
@@ -119,11 +120,12 @@ const getModelTypewiseInspectionsData = (inputs) => {
             CAST(SUM(CASE WHEN inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections
             FROM inspections
             WHERE 
-            DATE(inspection_date) BETWEEN ? AND ?`;
+            DATE(inspection_date) BETWEEN ? AND ?
+            AND data_collection = 0`;
         let queryParams = [inputs?.fromDate,inputs?.toDate];
 
         if (inputs?.shift && inputs?.shift !== 'All') {
-            query += 'AND shift = ?';
+            query += ' AND shift = ?';
             queryParams.push(inputs?.shift);
         }
 
@@ -159,6 +161,7 @@ const getDefectsData = (inspectionInputs) => {
             inspections
         WHERE 
             DATE(inspection_date) BETWEEN ? AND ?
+            AND data_collection = 0
         `; 
         const queryParams = [inspectionInputs?.fromDate,inspectionInputs?.toDate];
   

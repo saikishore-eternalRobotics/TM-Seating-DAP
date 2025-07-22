@@ -10,6 +10,7 @@ import { useState, useEffect } from 'react';
 import { ImageCamApi } from '../../services/inspectionService.jsx';
 import Navbar from '../../components/navbar/Navbar.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import useROS from "../../hooks/useRos.js";
 
 export default function InspectionPage() {
     const { data } = useParams();
@@ -17,6 +18,7 @@ export default function InspectionPage() {
     const [defectsData, setDefectsData] = useState({});
     const location = useLocation()
     const {user} = useAuth();
+    const { publishShutdown, isConnected } = useROS();
 
     useEffect(() => {
         console.log(data);
@@ -42,8 +44,13 @@ export default function InspectionPage() {
     const handleGoBack = () =>{
         window.close();
     }    
+    const handleShutDownPublish = () => {
+        if (isConnected) {
+            publishShutdown(true);
+        }
+    }
   return (
-    <>{location.pathname.includes('/inspectionpagesoftware/') ? <Navbar /> : null}
+    <>{location.pathname.includes('/inspectionpagesoftware/') ? <Navbar handleShutDown={handleShutDownPublish} /> : null}
     <div className='inspection_page_main' style={{padding:location.pathname.includes('/inspectionpagesoftware/') ? '90px 40px 30px 40px' : null,backgroundColor:location.pathname.includes('/inspectionpagesoftware/') ? '#f4f5f6' : null }}>
         <BoxHeader title="Inspection Details" handleFunc={handleGoBack} user={user} data={inspectionData} />
         <div className='inspection_page_main_box' style={{backgroundColor:location.pathname.includes('/inspectionpagesoftware/') ? '#fff' : null }}>
@@ -72,9 +79,9 @@ export default function InspectionPage() {
                         <p className={inspectionData?.ros_details?.camera_3?.final_result ? 'ok_colored_text' : 'ng_colored_text' }>CAM 3</p>
                     </div>
                     <Image.PreviewGroup>
-                        <Image src={ImageCamApi('cam1',inspectionData?.inspection_id,inspectionData?.model_number)}/>
-                        <Image src={ImageCamApi('cam2',inspectionData?.inspection_id,inspectionData?.model_number)} />
-                        <Image src={ImageCamApi('cam3',inspectionData?.inspection_id,inspectionData?.model_number)}/>
+                        <Image src={ImageCamApi('cam1',inspectionData?.inspection_id)}/>
+                        <Image src={ImageCamApi('cam2',inspectionData?.inspection_id)} />
+                        <Image src={ImageCamApi('cam3',inspectionData?.inspection_id)}/>
                     </Image.PreviewGroup>
                 </div>
             </div>

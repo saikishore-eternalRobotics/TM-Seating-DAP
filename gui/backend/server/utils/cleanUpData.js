@@ -1,89 +1,57 @@
 const fs = require('fs');
 const path = require('path');
-const checkDiskSpace = require('check-disk-space').default;
 const logger = require('../config/logger.js');
-const cron = require('node-cron');
+const {removeData} = require('../services/inspectionService.js');
+require('dotenv').config();
 
-const IMAGE_ROOT = path.resolve(__dirname, '../../../inspected_img');
-const CAM_DIRS = ['cam1', 'cam2', 'cam3'];
-const DISK_PATH = process.platform === 'win32' ? 'C:/' : '/'
+const IMAGE_ROOT = path.resolve(__dirname, process.env.IMAGE_INSPECTION_DIR || '../../../inspected_img' );
 
-const MIN_FREE_GB = 8;
-
-const bytesToGB = (bytes) => bytes / (1024 ** 3);
-
-function getAllImageFiles() {
-  const all = [];
-  for (const cam of CAM_DIRS) {
-    const dir = path.join(IMAGE_ROOT, cam);
-    if (!fs.existsSync(dir)) continue;
-    const files = fs.readdirSync(dir)
-      .map(name => ({
-        fullPath: path.join(dir, name),
-        name,
-        timeCode: name.replace(/\D/g, ''), // extract sortable digits
-        stats: fs.statSync(path.join(dir, name))
-      }))
-      .filter(f => f.stats.isFile());
-    all.push(...files);
+async function cleanUpDatabase(startDate,endDate) {
+  try {
+    const result = await removeData(startDate,endDate);
+    console.log("Cleaned up database for date range:", startDate, endDate);
+  } catch (err) {
+    console.log(`Cleanup error on database: ${err.message}`);
   }
-  return all;
 }
 
-async function cleanupIfLowDisk() {
+async function cleanUpImages(startDate, endDate) {
   try {
-    const { free } = await checkDiskSpace(DISK_PATH);
-    let freeGB = bytesToGB(free);
+    const start = parseInt(startDate.replace(/-/g, ''), 10); 
+    const end = parseInt(endDate.replace(/-/g, ''), 10);
 
-    logger.info(`Free disk space: ${freeGB.toFixed(2)} GB`);
-
-    if (freeGB >= MIN_FREE_GB) {
-      logger.info('No cleanup needed.');
+    if (!fs.existsSync(IMAGE_ROOT)) {
+      console.log(`Image root directory not found: ${IMAGE_ROOT}`);
       return;
     }
 
-    logger.warn(`Low disk space! Starting cleanup.`);
+    const folders = fs.readdirSync(IMAGE_ROOT, { withFileTypes: true });
 
-    const files = getAllImageFiles().sort((a, b) => a.timeCode.localeCompare(b.timeCode));
-    let deleted = 0;
-
-    for (const file of files) {
-      if (!fs.existsSync(file.fullPath)) continue;
-
-      fs.unlinkSync(file.fullPath);
-      deleted++;
-
-      const nowFree = bytesToGB((await checkDiskSpace(DISK_PATH)).free);
-      if (nowFree >= MIN_FREE_GB) {
-        logger.info(`Cleanup done. Deleted ${deleted} files.`);
-        return;
+    for (const dirent of folders) {
+      if (dirent.isDirectory()) {
+        const folderDate = parseInt(dirent.name, 10);
+        if (!isNaN(folderDate) && folderDate >= start && folderDate <= end) {
+          const fullPath = path.join(IMAGE_ROOT, dirent.name);
+          fs.rmSync(fullPath, { recursive: true, force: true });
+          console.log(`Deleted image folder: ${fullPath}`);
+        }
       }
     }
-
-    logger.warn(`Deleted ${deleted} files but disk still below safe threshold!`);
   } catch (err) {
-    logger.error(`Cleanup error: ${err.message}`);
+    console.log(`Cleanup error on images: ${err.message}`);
   }
 }
 
-
-function cleanUpScript() {
+async function cleanUpScript(startDate,endDate) {
     try{
-        cleanupIfLowDisk();
+      await Promise.all([
+        cleanUpDatabase(startDate,endDate),
+        cleanUpImages(startDate,endDate)
+      ]);
     }
     catch(err){
-        logger.error(`Error occured while running cleanup script ${err}`)
+      logger.error(`Error occured while running cleanup script ${err}`)
     }
-
-    //schedular to run the backup processes everyday at 1am//
-    cron.schedule('0 1 * * *', () => {
-        try{
-            cleanupIfLowDisk();
-        }
-        catch(err){
-            logger.error(`Error occured while running cleanup script ${err}`)
-        }
-    });
 }
 
 module.exports = cleanUpScript;

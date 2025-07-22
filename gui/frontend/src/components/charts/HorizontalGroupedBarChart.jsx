@@ -13,8 +13,8 @@ export default function VariantSummary({variant_summary_data}) {
                     <div className='variant_summary_main_body_item' key={index}>
                         <p className='variant_summary_main_body_key'>{item?.model_number}</p>
                         <div className='variant_summary_main_body_chart'>
-                            <BoxText describe="Percent" value={item?.ok_inspections} maxValue parentClassName={'variant_summary_main_body_chart_parent'} childClassName={'variant_summary_main_body_chart_div ok'}/>
-                            <BoxText describe="Percent" value={item?.ng_inspections} maxValue parentClassName={'variant_summary_main_body_chart_parent'} childClassName={'variant_summary_main_body_chart_div ng'}/>
+                            <BoxText describe="Percent" value={item?.ok_inspections || 0} maxValue={maxValue || 0} parentClassName={'variant_summary_main_body_chart_parent'} childClassName={'variant_summary_main_body_chart_div ok'}/>
+                            <BoxText describe="Percent" value={item?.ng_inspections || 0} maxValue={maxValue || 0} parentClassName={'variant_summary_main_body_chart_parent'} childClassName={'variant_summary_main_body_chart_div ng'}/>
                         </div>
                     </div>
                 )})

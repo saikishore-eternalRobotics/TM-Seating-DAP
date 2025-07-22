@@ -1,4 +1,4 @@
-const pool = require('../config/db');
+const pool = require('../config/db.js');
 const {cancelScheduledJob} = require('../utils/sendEmail.js')
 const { scheduleShiftJob } = require('../utils/sendEmail.js');
 

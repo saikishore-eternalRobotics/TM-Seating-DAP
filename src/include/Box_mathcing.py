@@ -123,8 +123,33 @@ class BoxMatching:
             if coor_cell_1[0] > coor_cell_2[0]:
                 cell_2, cell_1 = cell_1, cell_2
                 
-        return cell_1, cell_2    
-    
+        return cell_1, cell_2 
+       
+    def get_pair_cell_objects(self,data_json):
+        """ This function will give the objects which are present inside pair of cells
+
+        Args:
+            data_json (_type_): json {"cell": [{"x": 0, "y": 0, "w": 100, "h": 100}, {"x": 100, "y": 0, "w": 100, "h": 100}], ...}
+        """
+        coor_key = ['x', 'y', 'w', 'h']
+        cell_pair_coor =  tuple(data_json.get("cell_pair")[0].get(k) for k in coor_key)     
+        object_inside_cell_pair = {} 
+        
+        for key, value in data_json.items():
+
+            for box in value:
+                temp_box = []
+
+
+                box_coor = tuple(box.get(k) for k in key)
+                if self.is_inside(cell_pair_coor, box_coor):
+                    temp_box.append(box)
+
+
+            object_inside_cell_pair[key] = temp_box
+
+        return object_inside_cell_pair
+        
                     
             
             

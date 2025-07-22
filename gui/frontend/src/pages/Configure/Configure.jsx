@@ -143,7 +143,7 @@ export default function Configure() {
     useEffect(() => {
       const fetchConfigureData = async () => {
         try {
-          const token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
+          let token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
           if(!token){
             navigate('/login');
             return
@@ -152,7 +152,7 @@ export default function Configure() {
           if(shiftsdata?.data === "Token Expired"){
             const { accessToken } = await refreshToken();
             if (accessToken) {
-              shiftsdata = await GetShiftsApi(token);
+              shiftsdata = await GetShiftsApi(accessToken);
               if (shiftsdata?.data === 'no token present' || shiftsdata?.data === "Access Denied") {
                 navigate('/login');
                 return
@@ -166,11 +166,16 @@ export default function Configure() {
             return
           }
           setShiftData(shiftsdata?.data);
+          token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
+          if(!token){
+            navigate('/login');
+            return
+          }
           let usersdata = await GetUsersApi(token);
           if(usersdata?.data === "Token Expired"){
             const { accessToken } = await refreshToken();
             if (accessToken) {
-              usersdata = await GetUsersApi(token);
+              usersdata = await GetUsersApi(accessToken);
               if (usersdata?.data === 'no token present' || usersdata?.data === "Access Denied") {
                 navigate('/login');
                 return
@@ -184,11 +189,16 @@ export default function Configure() {
             return
           }
           setTableUsersData(usersdata?.data);
+          token = localStorage.getItem('token') ? localStorage.getItem('token') : null;
+          if(!token){
+            navigate('/login');
+            return
+          }
           let batteriesdata = await GetBatteriesApi(token);
           if(batteriesdata?.data === "Token Expired"){
             const { accessToken } = await refreshToken();
             if (accessToken) {
-              batteriesdata = await GetBatteriesApi(token);
+              batteriesdata = await GetBatteriesApi(accessToken);
               if (batteriesdata?.data === 'no token present' || batteriesdata?.data === "Access Denied") {
                 navigate('/login');
                 return
@@ -231,6 +241,7 @@ export default function Configure() {
             const { accessToken } = await refreshToken();
             if (accessToken) {
                 await handleShiftSubmit(); 
+                return
             } else {
                 navigate('/login');
                 return
@@ -318,6 +329,7 @@ export default function Configure() {
             const { accessToken } = await refreshToken();
             if (accessToken) {
                 await handleUserSubmit(); 
+                return
             } else {
                 navigate('/login');
                 return
@@ -382,12 +394,12 @@ export default function Configure() {
           return;
         }
         try{
-
           let result = await EditUsersApi(userPayload,token);
           if(result?.data === "Token Expired"){
             const { accessToken } = await refreshToken();
             if (accessToken) {
                 await handleUserEditSubmit(); 
+                return
             } else {
                 navigate('/login');
                 return
@@ -407,7 +419,7 @@ export default function Configure() {
             if(userdata?.data === "Token Expired"){
               const { accessToken } = await refreshToken();
               if (accessToken) {
-                  userdata = await GetUsersApi(token);
+                  userdata = await GetUsersApi(accessToken);
               } else {
                   navigate('/login');
                   return
@@ -452,6 +464,7 @@ export default function Configure() {
           const { accessToken } = await refreshToken();
           if (accessToken) {
               await handleDeleteUser(); 
+              return
           } else {
               navigate('/login');
               return
@@ -470,7 +483,7 @@ export default function Configure() {
           if(userdata?.data === "Token Expired"){
             const { accessToken } = await refreshToken();
             if (accessToken) {
-                userdata = await GetUsersApi(token);
+                userdata = await GetUsersApi(accessToken);
             } else {
                 navigate('/login');
                 return
@@ -576,6 +589,7 @@ export default function Configure() {
           const { accessToken } = await refreshToken();
           if (accessToken) {
               await handleBatteriesSubmit();
+              return
           } else {
               navigate('/login');
               return
@@ -663,6 +677,7 @@ export default function Configure() {
             const { accessToken } = await refreshToken();
             if (accessToken) {
                await handleBatteriesEditSubmit();
+               return
             } else {
                 navigate('/login');
                 return
@@ -678,7 +693,7 @@ export default function Configure() {
           if(data?.data === "Token Expired"){
             const { accessToken } = await refreshToken();
             if (accessToken) {
-                data = await GetBatteriesApi(token);
+                data = await GetBatteriesApi(accessToken);
                 if (data?.data === 'no token present' || data?.data === "Access Denied") {
                   navigate('/login');
                   return
@@ -720,6 +735,7 @@ export default function Configure() {
         const { accessToken } = await refreshToken();
         if (accessToken) {
             await handleDeleteBatterySubmit(); 
+            return
         } else {
             navigate('/login');
             return
@@ -734,8 +750,8 @@ export default function Configure() {
       if(data?.data === "Token Expired"){
         const { accessToken } = await refreshToken();
         if (accessToken) {
-          data = await GetBatteriesApi(token);
-          if (result?.data === 'no token present' || result?.data === "Access Denied") {
+          data = await GetBatteriesApi(accessToken);
+          if (data?.data === 'no token present' || data?.data === "Access Denied") {
             navigate('/login');
             return
           }
@@ -744,7 +760,7 @@ export default function Configure() {
             return
         }
       }
-      else if (result?.data === 'no token present' || result?.data === "Access Denied") {
+      else if (data?.data === 'no token present' || data?.data === "Access Denied") {
         navigate('/login');
         return
       }
@@ -793,7 +809,7 @@ export default function Configure() {
             <BoxHeader title="User Management" />
             <CommonButton title="Add User" popupTitle="Add User" svg={<AddSvg />} handleFunc={handleChangeDataPopup}/>
           </div>
-          <SearchButton value={usersSearchValue} handleChange={handleUsersSearchChange} />
+          <SearchButton value={usersSearchValue} handleChange={handleUsersSearchChange} placeholder="by User Mail" />
           <Table page={usersPage} data={usersFilteredData} headers={users_headers} title="Users" handleChangeDataPopup={handleChangeDataPopup} />
           {usersFilteredData.length > 0 && <Pagination handlePageChange={handleUsersPageChange} data={usersFilteredData} page={usersPage} handleGoToNumberChange={handleUsersGoToNumberChange} goToNumber={usersGoToNumber} handlePageChangeOnGoToNumberChange={handleUsersPageChangeOnGoToNumberChange}/>}
         </div>
@@ -802,7 +818,7 @@ export default function Configure() {
             <BoxHeader title="Configuration of Batteries" />
             <CommonButton title="Add Battery" svg={<AddSvg />} popupTitle="Add Battery" handleFunc={handleChangeDataPopup}/>
           </div>
-          <SearchButton value={modelsSearchValue} handleChange={handleModelsSearchChange}/>
+          <SearchButton value={modelsSearchValue} handleChange={handleModelsSearchChange} placeholder="by Model Number"/>
           <Table page={modelsPage} data={batteriesFilteredData} headers={models_headers} title="Models" handleChangeDataPopup={handleChangeDataPopup}/>
           {batteriesFilteredData.length > 0 && <Pagination handlePageChange={handleModelsPageChange} data={batteriesFilteredData} page={modelsPage} handleGoToNumberChange={handleModelsGoToNumberChange} goToNumber={modelsGoToNumber} handlePageChangeOnGoToNumberChange={handleModelsPageChangeOnGoToNumberChange}/>}
         </div>

@@ -90,8 +90,7 @@ const getInspectionsData = (title,customerName, modelType, modelNumber) => {
     let query = `SELECT 
             COUNT(*) AS total_inspections,
             CAST(SUM(CASE WHEN inspection_result = 'OK' THEN 1 ELSE 0 END) AS SIGNED) AS ok_inspections,
-            CAST(SUM(CASE WHEN inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections,
-            CAST(SUM(defects) AS SIGNED) AS defects
+            CAST(SUM(CASE WHEN inspection_result = 'NG' THEN 1 ELSE 0 END) AS SIGNED) AS ng_inspections
         FROM 
             inspections
         WHERE 
@@ -261,20 +260,20 @@ const insertInspectionsData = (inputs) => {
   });
 };
 
-  const getLastInspectionTime = () => {
+  const getLastInspectionTime = (type) => {
   return new Promise((resolve, reject) => {
-
+    const params = (type === "Data Collection Mode") ? [1] : [0];
     let query = `SELECT 
             DATE_FORMAT(inspection_date, '%d-%m-%Y %H:%i:%s') AS date
         FROM 
             inspections 
-        WHERE data_collection = 0 
+        WHERE data_collection = ? 
         ORDER BY inspection_date DESC LIMIT 1`;
     pool.getConnection((err,connection) => {
       if(err) {
         return reject(err);
       }
-      connection.query(query, (err, result) => {
+      connection.query(query,params, (err, result) => {
         connection.release();
         if (err) {
           return reject(err);
@@ -354,6 +353,54 @@ const getMasterData = ({ customer, model, model_number }) => {
     });
   });
 };
+
+  const getPastDataCollectedCount = (customerName, modelType, modelNumber) => {
+  return new Promise((resolve, reject) => {
+
+    let query = `SELECT 
+            COUNT(*) AS total_inspections
+        FROM 
+            inspections
+        WHERE 
+            DATE(inspection_date) = CURDATE()
+        AND customer_name = ?
+        AND model_number = ?
+        AND model_type = ?
+        AND data_collection = 1`;
+    pool.getConnection((err,connection) => {
+      if(err) {
+        return reject(err);
+      }
+      connection.query(query,[customerName, modelNumber, modelType], (err, result) => {
+        connection.release();
+        if (err) {
+          return reject(err);
+        }
+        return resolve(result[0]);
+      });
+    })
+  });
+};
+
+const removeData = (startDate, endDate) => {
+  return new Promise((resolve, reject) => {
+    const startDateTime = `${startDate} 00:00:00`;
+    const endDateTime = `${endDate} 23:59:59`;
+
+    const query = `DELETE FROM inspections WHERE inspection_date BETWEEN ? AND ?`;
+
+    pool.getConnection((err, connection) => {
+      if (err) return reject(err);
+
+      connection.query(query, [startDateTime, endDateTime], (err, result) => {
+        connection.release();
+        if (err) return reject(err);
+
+        return resolve(result);
+      });
+    });
+  });
+};
   
 module.exports = {
     getPastInspectionsData,
@@ -362,5 +409,7 @@ module.exports = {
     getLastInspectionTime,
     getMasterList,
     getMasterData,
-    getInspectionsData
+    getInspectionsData,
+    getPastDataCollectedCount,
+    removeData
 };

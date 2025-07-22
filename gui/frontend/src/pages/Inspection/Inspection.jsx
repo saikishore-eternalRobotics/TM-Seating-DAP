@@ -16,6 +16,7 @@ import {
   UploadImagesApi,
   GetMasterDataApi,
   GetMasterListApi,
+  GetLastInspectionTimeApi
 } from "../../services/inspectionService.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import defualt_camera_icon from "../../assets/images/default_camera_icon.png";
@@ -180,8 +181,12 @@ export default function Inspection() {
         "Please stop the inspection to EXIT"
       );
     } else if(type === "Data Collection Mode"){
-      setDataPopUp(true);
-      setDataPopUpTitle("Disable Data Collection Mode");
+      if(dataCollectionInputs === null){
+        navigate('/')
+      }else{
+        setDataPopUp(true);
+        setDataPopUpTitle("Disable Data Collection Mode and Exit");
+      }
     } else if(type === "Load Recipe"){
       navigate('/')
     }
@@ -197,7 +202,7 @@ export default function Inspection() {
   const handleInspectionStatus = () => {
     if (dataInputs === null && dataCollectionInputs === null) {
       message.error(
-        "Please Load the recipe / Enter the Data Collection inputs before starting the inspection"
+       type === "Load Recipe" ? "Please Load the recipe before starting the inspection" : "Data Collection inputs are required to start the inspection"
       );
       return;
     }
@@ -268,11 +273,15 @@ export default function Inspection() {
     }
   };
 
-  const handleDisableDataCollection = () => {
+  const handleDisableDataCollection = async() => {
     if (isConnected) {
       publishDataCollection(false);
       console.log("[ROS] Published data collection status: false");
-      navigate('/')
+      if(dataPopUptitle === "Disable Data Collection Mode and Exit"){
+        navigate('/')
+      }else if(dataPopUptitle === "Disable Data Collection Mode and Logout"){
+        await handleLogoutFunc();
+      }
     } else {
       console.error("ROS is not connected. Could not publish data");
       message.error("Something went wrong.");
@@ -297,6 +306,18 @@ export default function Inspection() {
       setMasterData({});
     }
   };
+
+  useEffect(() => {
+    const fetchLastInspectionTime = async () => {
+      try {
+        const data = await GetLastInspectionTimeApi(type);
+        setPastInspections(data?.data);
+      } catch (err) {
+        console.error("Failed to fetch last inspection time:", err);
+      }
+    }
+    fetchLastInspectionTime();
+  },[])
 
   const handleLoadRecipe = async () => {
     try {
@@ -337,10 +358,14 @@ export default function Inspection() {
             customerName: masterData?.customer_name,
             modelType: masterData?.model_type,
             modelNumber: masterData?.model_number,
+            dataCollection: false
           });
+          setPastInspections(prev => ({
+            lit: prev?.lit,
+            ...pastData?.data
+          }));
           setImages({ camera1: null, camera2: null, camera3: null });
           setInspectionResult(null)
-          setPastInspections(pastData?.data);
           console.log(
             `[ROS] Published live data: ${JSON.stringify(finalMasterData)}`
           );
@@ -374,6 +399,16 @@ export default function Inspection() {
         if (isConnected) {
           publishDataCollection(true);
           publishDataCollectionData(dataCollectionInputs);
+          const pastData = await PastInspectionsApi({
+            customerName: dataCollectionInputs?.customer_name,
+            modelType: dataCollectionInputs?.model_type,
+            modelNumber: dataCollectionInputs?.model_number,
+            dataCollection: true
+          });
+          setPastInspections(prev => ({
+            lit: prev?.lit,
+            total_data: pastData?.data
+          }));          
           setImages({ camera1: null, camera2: null, camera3: null });
           console.log(
             `[ROS] Published data collection status: ${true}, data published is ${JSON.stringify(
@@ -393,11 +428,14 @@ export default function Inspection() {
     }
   };
 
-  const [pastInspections, setPastInspections] = useState([]);
+  const [pastInspections, setPastInspections] = useState({});
   const uploadedRef = useRef(false);
+  const uploadInspectionsRef = useRef(false);
 
   useEffect(() => {
     const insertData = async () => {
+      console.log(inspectionResult, "inspection result");
+      
       const customerName = (type === "Data Collection Mode") ? dataCollectionInputs?.customer_name : dataInputs?.customer_name;
       const modelType = (type === "Data Collection Mode") ? dataCollectionInputs?.model_type : dataInputs?.model_type;
       const modelNumber = (type === "Data Collection Mode") ? dataCollectionInputs?.model_number : dataInputs?.model_number;
@@ -410,6 +448,10 @@ export default function Inspection() {
           modelNumber &&
           user?.username
         ) {
+          if (uploadInspectionsRef.current === inspectionResult?.inspection_id) {
+            console.log("Already inserted data for this inspection");
+            return;
+          }
           const inputs = {
             ...inspectionResult,
             customerName: customerName,
@@ -419,26 +461,27 @@ export default function Inspection() {
             dataCollection: (type === "Data Collection Mode") ? true : false
           };
           const result = await InspectionResultApi(inputs);
-          if(type === "Load Recipe"){
-            setPastInspections(result?.data);
-          }
+          if(type === "Data Collection Mode") setPastInspections((prev) => ({lit: {date: inspectionResult?.inspection_date},total_data: (prev?.total_data || 0) + 1}));
+          else setPastInspections(result?.data);
+          uploadInspectionsRef.current = inspectionResult?.inspection_id;
         }
       } catch (e) {
         console.log(e);
       }
     };
-    if (isConnected) {
+    if (isConnected && inspectionStatus === "Start" && inspectionResult) {
       insertData();
     }
-  }, [inspectionResult, isConnected]);
+  }, [inspectionResult, isConnected, inspectionStatus]);
 
   useEffect(() => {
     const saveImages = async () => {
       const { camera1, camera2, camera3 } = images || {};
       const inspection_id = inspectionResult?.inspection_id;
+      const date = inspectionResult?.inspection_date
 
-      if (!inspection_id || !camera1 || !camera2 || !camera3) {
-        console.log("Images or inspection_id not found");
+      if (!inspection_id || !date || !camera1 || !camera2 || !camera3) {
+        console.log("Images or date or inspection_id not found");
         return;
       }
 
@@ -450,7 +493,7 @@ export default function Inspection() {
       const data = {
         inspection_id,
         images,
-        model_number: dataInputs?.model_number,
+        date
       };
 
       try {
@@ -463,10 +506,10 @@ export default function Inspection() {
       }
     };
 
-    if (isConnected && images && inspectionResult && type === "Load Recipe") {
+    if (isConnected && images && inspectionResult && type === "Load Recipe" && inspectionStatus === "Start") {
       saveImages();
     }
-  }, [inspectionResult, images, isConnected]);
+  }, [inspectionResult, images, isConnected, inspectionStatus, type]);
 
   const [prevDataInputs, setPrevDataInputs] = useState(null);
   const handleOpenDataPopUp = () => {
@@ -529,7 +572,7 @@ export default function Inspection() {
       );
     }
 
-    if(plc === "--"){
+    if(plc === "--" || plc.toLowerCase() === "not connected"){
       return (
         <div className="inspection_main_cameras_not_connected">
           <p style={{color: "red"}}>❌ PLC not connected</p>
@@ -537,7 +580,7 @@ export default function Inspection() {
       );
     }
 
-  const handleLogout = async () => {
+  const handleLogoutFunc = async() => {
     try {
       const res = await LogoutApi();
       console.log("logout response", res);
@@ -547,12 +590,38 @@ export default function Inspection() {
       localStorage.removeItem("token");
       navigate("/login");
     }
+  }
+
+  const handleLogout = async () => {
+    if(inspectionStatus === "Start"){
+      message.error("Please stop the inspection before logging out");
+    }
+    else{
+      if(type === "Data Collection Mode"){
+        if(dataCollectionInputs === null){
+          await handleLogoutFunc();
+        }
+        else{
+          setDataPopUp(true);
+          setDataPopUpTitle("Disable Data Collection Mode and Logout");
+        }
+      }
+      else{
+        await handleLogoutFunc();
+      }
+    }
   };
 
   const handleShutDownPublish = () => {
     if (isConnected) {
-      publishShutdown(true);
-      console.log("[ROS] Published shutdown status: true");
+      if(inspectionStatus === "Start"){
+        message.error("Please stop the inspection before shutting down");
+      }else{
+        if(type === "Data Collection Mode" && dataCollectionInputs){
+          publishDataCollection(false)
+        }
+        publishShutdown(true);
+      }
     }
   }
 
@@ -569,10 +638,10 @@ export default function Inspection() {
                   images?.camera1 ?
                   <Image
                     src={images?.camera1}
-                    style={{ width: "100%", height: type === "Data Collection Mode" ? "calc(84vh - 60px)"  : "calc(60vh - 60px)" }}
+                    style={{ width: "100%", height: type === "Data Collection Mode" ? "calc(87vh - 60px)"  : "calc(60vh - 60px)" }}
                   />
                   :
-                  <div className="inspection_main_cam_no_image" style={{height: type === "Data Collection Mode" ? "calc(84vh - 60px)"  : null}}>
+                  <div className="inspection_main_cam_no_image" style={{height: type === "Data Collection Mode" ? "calc(87vh - 60px)"  : null}}>
                     <img src={ defualt_camera_icon} alt="Default Camera" />
                   </div>
                 }
@@ -583,10 +652,10 @@ export default function Inspection() {
                   images?.camera2 ?
                   <Image
                     src={images?.camera2}
-                    style={{ width: "100%", height: type === "Data Collection Mode" ? "calc(84vh - 60px)"  : "calc(60vh - 60px)" }}
+                    style={{ width: "100%", height: type === "Data Collection Mode" ? "calc(87vh - 60px)"  : "calc(60vh - 60px)" }}
                   />
                   :
-                  <div className="inspection_main_cam_no_image" style={{height: type === "Data Collection Mode" ? "calc(84vh - 60px)"  : null}}>
+                  <div className="inspection_main_cam_no_image" style={{height: type === "Data Collection Mode" ? "calc(87vh - 60px)"  : null}}>
                     <img src={ defualt_camera_icon} alt="Default Camera" />
                   </div>
                 }
@@ -597,10 +666,10 @@ export default function Inspection() {
                   images?.camera3 ?
                   <Image
                     src={images?.camera3}
-                    style={{ width: "100%", height: type === "Data Collection Mode" ? "calc(84vh - 60px)"  : "calc(60vh - 60px)" }}
+                    style={{ width: "100%", height: type === "Data Collection Mode" ? "calc(87vh - 60px)"  : "calc(60vh - 60px)" }}
                   />
                   :
-                  <div className="inspection_main_cam_no_image" style={{height: type === "Data Collection Mode" ? "calc(84vh - 60px)"  : null}}>
+                  <div className="inspection_main_cam_no_image" style={{height: type === "Data Collection Mode" ? "calc(87vh - 60px)"  : null}}>
                     <img src={ defualt_camera_icon} alt="Default Camera" />
                   </div>
                 }
@@ -856,6 +925,14 @@ export default function Inspection() {
                 parentClassName="inspection_main_status_result_item"
               />
             </div> : null }
+            {
+              type === "Data Collection Mode" ?             
+                <Card
+                title="Total Data Collected"
+                value={pastInspections?.total_data || 0}
+                parentClassName="inspection_main_machine_state font_weight_600"
+              /> : null
+            }
             <Card
               title="Machine State"
               value={machineState}
@@ -865,10 +942,10 @@ export default function Inspection() {
               <p className="inspection_main_hardware_status_head">Status</p>
               <Card
                 title="PLC"
-                value={plc}
+                value="Connected"
                 parentClassName="inspection_main_hardware_status_item"
                 childClassName="inspection_main_hardware_status_item_title"
-                childClassName2={plc === "Connected" ? "success_color_text" : plc === "Not Connected" ? "failed_color_text": ""}
+                childClassName2="success_color_text"
               />
               <Card
                 title="Camera Status"

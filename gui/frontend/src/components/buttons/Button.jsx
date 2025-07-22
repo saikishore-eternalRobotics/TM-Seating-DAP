@@ -21,11 +21,11 @@ export function SignoutButton({title,handleFunc}) {
   )
 }
 
-export function SearchButton({value,handleChange}){
+export function SearchButton({value,handleChange,placeholder}){
   return (
     <div className="search_button">
       <SearchSvg />
-      <input type='text' className='search_button_input' placeholder='Search' value={value} onChange={(e)=>handleChange(e.target.value)} />
+      <input type='text' className='search_button_input' placeholder={`Search ${placeholder}`} value={value} onChange={(e)=>handleChange(e.target.value)} />
     </div>
   )
 }

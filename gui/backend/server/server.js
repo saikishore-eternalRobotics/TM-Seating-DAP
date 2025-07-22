@@ -1,13 +1,11 @@
 const app = require('./app.js');
 const initializeDatabase = require('./utils/buildSchema.js');
-const startBackupScheduler = require('./utils/backupData.js');
-const cleanUpScript = require('./utils/cleanUpData.js');
+const setupInitialBackupScheduler = require('./utils/schedular.js');
 const {scheduleAllShifts} = require('./utils/sendEmail.js');
 
 const startApp = async () => {
   await initializeDatabase(); 
-  startBackupScheduler();
-  cleanUpScript();
+  setupInitialBackupScheduler();
   scheduleAllShifts();
 
   const PORT = process.env.PORT || 5000;

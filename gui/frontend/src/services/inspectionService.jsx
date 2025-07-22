@@ -59,8 +59,8 @@ export function ReportsInspectionsApi(data){
   return axios.post(`${baseURL}/api/reports`, data)
 }
 
-export function ImageCamApi(cam,id,model){
-  return `${baseURL}/api/inspectionimages/${cam}/${id}/${model}`
+export function ImageCamApi(cam,id){
+  return `${baseURL}/api/inspectionimages/${cam}/${id}`
 }
 
 export function InspectionResultApi(data){
@@ -165,4 +165,8 @@ export function EditShiftsApi(data,token){
 
 export function GetInspectionsApi(title,data){
   return axios.post(`${baseURL}/api/inspection/inspectionsdata`,{title,data})
+}
+
+export function GetLastInspectionTimeApi(type){
+  return axios.post(`${baseURL}/api/inspection/lastinspectiontime`,{type})
 }

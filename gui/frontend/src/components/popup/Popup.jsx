@@ -106,7 +106,7 @@ export default function Popup({
                 <Input source="Configuration Dashboard" title="CAM - 2 (Cell 3, 4 Sandwich Count)" allowFunc={true}  type="number" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={data?.cam_2_sandwich_count} placeholder="Enter Camera - 2 Sandwich Count" onChangeKey="cam_2_sandwich_count" handleKeyChange={handleChange} errorValue={inputErrors?.cam_2_sandwich_count}/>
                 <Input source="Configuration Dashboard" title="CAM - 3 (Cell 5, 6 Sandwich Count)" allowFunc={true}  type="number" className="popup_main_body_inputs_input" inputClassName="popup_main_body_inputs_input_field" value={data?.cam_3_sandwich_count} placeholder="Enter Camera - 3 Sandwich Count" onChangeKey="cam_3_sandwich_count" handleKeyChange={handleChange} errorValue={inputErrors?.cam_3_sandwich_count}/>
               </div> : title === "Delete User" ?
-              <p>Are you sure want to delete this user - {data?.email}</p> : title === "Disable Data Collection Mode" ?
+              <p>Are you sure want to delete this user - {data?.email}</p> : (title === "Disable Data Collection Mode and Exit" || title === "Disable Data Collection Mode and Logout") ?
               <p>Are you sure want to exit the Data Collection Mode</p> : title === "Delete Battery" ? <p>Are you sure want to delete this battery - {data?.customer_name} - {data?.model_type} - {data?.model_number}</p> : 
               title === "Error"  ? <div className="popup_error_warning_main">
                 <div className="popup_error_warning_main_child cause">

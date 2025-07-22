@@ -54,7 +54,8 @@ const pool = require('../config/db.js');
         FROM 
             inspections
         WHERE 
-            DATE(inspection_date) BETWEEN ? AND ?`;
+            DATE(inspection_date) BETWEEN ? AND ?
+            AND data_collection = 0`;
     let queryParams = [fromDate,toDate]   
 
     if(shift !== 'All'){

@@ -37,13 +37,20 @@ class LogicClass:
         Args:
             all_dection (_type_): _description_
         """
+        
+        # Get the object which are inside the pair of cell 
+        camera_keys= ["camera_1","camera_2","camera_3"]
+        
+        # for camera_key in camera_keys:
+        #     camera_detection = all_detection.get(camera_keys,{})
+        #     all_detection[camera_keys[i]] = self.boxmathcing.get_pair_cell_objects(camera_detection)    
+        
         labels_to_plot = []
         ok_ng_result = True
         final_result = {}
         mark_detection = []
         self.all_detection = all_detection
 
-        camera_keys= ["camera_1","camera_2","camera_3"]
         cell_coordinate_lables = []
         inference_label_list = ["cam1","cam2","cam2"]
         
@@ -106,10 +113,10 @@ class LogicClass:
             
             # print("count json ",count_json)
             
-            if not count_result:
+            if not camera_result:
                 plot_camera.append(camera_keys[i])       
             
-            ok_ng_result &= count_result
+            ok_ng_result &= camera_result
             final_result[camera_keys[i]] = result_camera_
             
         print("finish the for loop ")

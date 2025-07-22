@@ -339,6 +339,10 @@
     color: #101623;
 }
 
+.font_weight_600{
+    font-weight: 600 !important;
+}
+
 .inspection_main_cam_result{
     display: flex;
     flex-direction: column;

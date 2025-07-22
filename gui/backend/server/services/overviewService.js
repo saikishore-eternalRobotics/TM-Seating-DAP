@@ -1,4 +1,4 @@
-const pool = require('../config/db');
+const pool = require('../config/db.js');
 
 const getTotalInspections = (date,shift) => {
   return new Promise((resolve, reject) => {

@@ -109,6 +109,9 @@ class CameraClass:
         
         
         self.image_path_publisher = rospy.Publisher("camera/image_path", String, queue_size=10)
+        self.camera_health_thread = threading.Thread(target=self.connectivity_checker)
+        self.camera_health_thread.daemon = True 
+        self.camera_health_thread.start()
         
     def masterRecipeCallback(self, msg):
         """Call back recieve the master recipe from GUI.
@@ -208,6 +211,46 @@ class CameraClass:
                 "error_msg": str(f" {e}")
             }
             self.error_log_pub.publish(json.dumps(log_msg))
+            
+    def connectivity_checker(self):
+        """
+        Check the connectivity of the camera.
+        """
+        rate = rospy.Rate(1/2)
+        while not rospy.is_shutdown():
+            try:
+
+                if self.simulation_mode:
+                    self.camera_health_publisher_dic[self.camera_id].publish(True)
+
+                else:
+
+                    if self.ip_camera.camera_concetivity():
+                        self.camera_health_publisher_dic[self.camera_id].publish(True)
+                    else:
+                        self.camera_health_publisher_dic[self.camera_id].publish(False)
+                        time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+                        log_msg = {
+                            "node_name":"CameraNode",
+                            "time_stamp":time_string,
+                            "camera_id":self.camera_id,
+                            "function_name":"connectivity_checker",
+                            "error_msg": str(f" camera is disconnected not able to ping the ip  {self.camera_ip} ")
+                        }
+                        self.error_log_pub.publish(json.dumps(log_msg))
+            except Exception as e:
+                time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
+                log_msg = {
+                    "node_name":"CameraNode",
+                    "time_stamp":time_string,
+                    "camera_id":self.camera_id,
+                    "function_name":"connectivity_checker",
+                    "error_msg": str(f" {e}")
+                }
+                self.error_log_pub.publish(json.dumps(log_msg))
+
+            
+            rate.sleep()
 
 
 def main():

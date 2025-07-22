@@ -1,52 +1,24 @@
-const mysql = require('mysql2/promise');
 const fs = require('fs');
 const path = require('path');
 const logger = require('../config/logger.js'); 
-const { exec } = require('child_process');
 const archiver = require('archiver');
-const cron = require('node-cron');
+const util = require('util');
+const execPromise = util.promisify(require('child_process').exec);
 require('dotenv').config();
-const DbConfig = require('../utils/dbConfig.js')
 
-const dbConfig = {
-    ...DbConfig,
-    database: process.env.DATABASE_NAME,
-};
 
-const fetchDate = async() =>{
-  const query = `SELECT DATE_FORMAT(inspection_date, '%Y-%m-%d') AS inspection_date from inspections order by inspection_date DESC limit 1;`
-  const connection = await mysql.createConnection(dbConfig)
-  const result =  await connection.query(query)
-  return result[0][0]?.inspection_date
-}
-
-const isToday = (date) => {
-  const today = new Date()
-  today.setMinutes(today.getMinutes() - today.getTimezoneOffset()); 
-  const currentDate = today.toISOString().slice(0, 10);  
-  return currentDate === date;
-}
-
-const BACKUP_DIR = path?.join(__dirname, process.env.BACKUP_FOLDER || '../../../backups');
+const BACKUP_DIR = path?.resolve(__dirname, process.env.BACKUP_FOLDER || '../../../backups');
+const INSPECTED_IMG_DIR = path?.resolve(__dirname, process.env.INSPECTED_IMG_DIR || '../../../inspected_img');
 
 if (!fs.existsSync(BACKUP_DIR)) {
   fs.mkdirSync(BACKUP_DIR);
 }
 
-async function backupDatabase() {
+async function backupDatabase(startDate,endDate) {
    try {
-    const date = await fetchDate()
-    if (!date) {
-      logger.info('Date is not present, skipping image backup.');
-      return;
-    }
-    if (isToday(date)) {
-      logger.info(`Last inspection date is today (${date}), skipping database backup.`);
-      return;
-    }
-    const BACKUP_FILE = path.join(BACKUP_DIR, `backup-${date}.sql`);
+    const BACKUP_FILE = path.join(BACKUP_DIR, `backup_${startDate}_${endDate}.sql`);
     if (fs.existsSync(BACKUP_FILE)) {
-      logger.info(`Database backup already exists for ${date}, skipping backup.`);
+      logger.info(`Database backup already exists for ${startDate}_${endDate}, skipping backup.`);
       return;
     }
 
@@ -57,68 +29,57 @@ async function backupDatabase() {
     const tables = [ 'inspections']; 
     const structureCommand = `"${MYSQLDUMP_PATH}" -u ${DB_USER} -p${DB_PASSWORD} --no-tablespaces --no-data ${DB_NAME} -r "${BACKUP_FILE}"`;
 
-    exec(structureCommand, (error, stdout, stderr) => {
-      if (error) {
-        logger.error(`Error during initial table structure dump: ${stderr || error.message}`);
-        return;
-      }
-      logger.info(`Database structure backup completed.`);
-      backupTableData(0); 
-      function backupTableData(index) {
-        if (index >= tables.length) {
-          logger.info(`All tables data backup completed successfully for ${date}.`);
-          return; 
-        }
-        const table = tables[index];
-        const dataCommand = `"${MYSQLDUMP_PATH}" -u ${DB_USER} -p${DB_PASSWORD} --no-tablespaces ${DB_NAME} ${table} --where="DATE(created_at) = '${date}'" >> "${BACKUP_FILE}"`;
-        exec(dataCommand, (err, stdout, stderr) => {
-          if (err) {
-            logger.error(`Error during data backup for table ${table}: ${stderr || err.message}`);
-          } else {
-            logger.info(`Data backup for table ${table} completed.`);
-          }
-          backupTableData(index + 1);
-        });
-      }
-    });
+    await execPromise(structureCommand);
+    logger.info(`Database structure backup completed.`);
+
+    const startDateTime = `${startDate} 00:00:00`;
+    const endDateTime = `${endDate} 23:59:59`;
+
+    for (const table of tables) {
+      const dataCommand = `"${MYSQLDUMP_PATH}" -u ${DB_USER} -p${DB_PASSWORD} --no-tablespaces ${DB_NAME} ${table} --where="inspection_date BETWEEN '${startDateTime}' AND '${endDateTime}'" >> "${BACKUP_FILE}"`;
+      await execPromise(dataCommand);
+      logger.info(`Data backup for table ${table} completed.`);
+    }
   } catch (err) {
     logger.error(`Error occurred while backing up the database: ${err.message}`);
   }
 }
 
-const backupImages = async() => {
+const backupImages = async(startDate,endDate) => {
   try{
-    const date = await fetchDate()
-    if (!date) {
-      logger.info('Date is not present, skipping image backup.');
+    const from = parseInt(startDate.replace(/-/g, ''),10); 
+    const to = parseInt(endDate.replace(/-/g, ''), 10); 
+
+    const zipFilePath = path.join(BACKUP_DIR, `backup_${startDate}_${endDate}.zip`);
+    if (fs.existsSync(zipFilePath)) {
+      logger.info(`Images backup already exists for ${startDate}-${endDate}, skipping backup.`);
       return;
     }
-    if (isToday(date)) {
-      logger.info(`Last inspection date is today (${date}), skipping image backup.`);
-      return;
-    }
-    const today = date?.replace(/-/g, ''); 
-    const sourceDir = path.resolve(__dirname,process.env.IMAGE_INSPECTION_DIR,today);
-    if (!fs.existsSync(sourceDir)) {
-      logger.info(`No image folder found for today (${today}), skipping backup.`);
-      return;
-    }
-    const outputFilePath = path.resolve(__dirname,BACKUP_DIR, `backup-${today}.zip`);
-    if (fs.existsSync(outputFilePath)) {
-      logger.info(`Image backup already exists for ${date}, skipping backup.`);
-      return;
-    }
-    const output = fs.createWriteStream(outputFilePath);
+    const output = fs.createWriteStream(zipFilePath);
     const archive = archiver('zip', { zlib: { level: 9 } });
-     output.on('close', () => {
-      logger.info(`Image backup for ${today} completed. Total bytes: ${archive.pointer()}`);
+
+    output.on('close', () => {
+      logger.info(`Backup completed: ${zipFilePath} (${archive.pointer()} total bytes)`);
     });
+
     archive.on('error', (err) => {
-      logger.error(`Error occurred while backing up the images for ${today}: ${err}`);
       throw err;
     });
+
     archive.pipe(output);
-    archive.directory(sourceDir, false); 
+
+    const folders = fs.readdirSync(INSPECTED_IMG_DIR, { withFileTypes: true });
+
+    for (const dirent of folders) {
+      if (dirent.isDirectory()) {
+        const folderDate = parseInt(dirent.name, 10);
+
+        if (folderDate >= from && folderDate <= to) {
+          const fullPath = path.join(INSPECTED_IMG_DIR, dirent.name);
+          archive.directory(fullPath, dirent.name);
+        }
+      }
+    }
     await archive.finalize();
   }
   catch(err){
@@ -126,25 +87,16 @@ const backupImages = async() => {
   }
 };
 
-function startBackupScheduler() {
+async function startBackupScheduler(startDate,endDate) {
     try{
-        backupDatabase();
-        backupImages();
+      await Promise.all([
+        backupDatabase(startDate, endDate),
+        backupImages(startDate, endDate)
+      ]);
     }
     catch(err){
-        logger.error(`Error occured while backup ${err}`)
+      logger.error(`Error occured while backup ${err}`)
     }
-
-    //schedular to run the backup processes everyday at 12am//
-    cron.schedule('0 0 * * *', () => {
-        try{
-            backupDatabase();
-            backupImages();
-        }
-        catch(err){
-            logger.error(`Error occured while backup ${err}`)
-        }
-    });
 }
 
 module.exports = startBackupScheduler

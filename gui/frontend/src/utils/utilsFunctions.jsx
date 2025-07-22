@@ -36,10 +36,12 @@ export function minMaxDate() {
     const today = new Date();
     today.setMinutes(today.getMinutes() - today.getTimezoneOffset()); 
     const minDate = new Date(today);
-    minDate.setDate(today.getDate() - 44);
-    const maxDate = today.toISOString().slice(0, 10);
+    minDate.setDate(today.getDate() - 60);
+    const maxDateCal = today.toISOString().slice(0, 10);
+    const minDateCal = minDate.toISOString().slice(0, 10);
+    const maxDate = today
 
-  return { minDate, maxDate };
+  return { minDate, maxDate, minDateCal, maxDateCal };
 }
 
 export const handlePdfDownload = ({user,pdfSummaryData,data, fromDate,toDate,date,source,title}) => {
@@ -94,7 +96,7 @@ export const handlePdfDownload = ({user,pdfSummaryData,data, fromDate,toDate,dat
         },
         bodyStyles: { align: 'center' },
         body: [
-          ['Total Bumper Inspections', pdfSummaryData?.total_inspections],
+          ['Total Battery Inspections', pdfSummaryData?.total_inspections],
           ['OK Inspections', pdfSummaryData?.ok_inspections || 0],
           ['NG Inspections', pdfSummaryData?.ng_inspections || 0],
           ['Defects', pdfSummaryData?.defects || 0]
@@ -188,30 +190,28 @@ export const handlePdfDownload = ({user,pdfSummaryData,data, fromDate,toDate,dat
       const labelHeight = 5;
 
       const imageConfigs = [
-        { src: ImageCamApi('cam1',data?.inspection_id,data?.model_number), label: 'Cam-1' },
-        { src: ImageCamApi('cam2',data?.inspection_id,data?.model_number), label: 'Cam-2' },
-        { src: ImageCamApi('cam3',data?.inspection_id,data?.model_number), label: 'Cam-3' }
+        { src: ImageCamApi('cam1',data?.inspection_id), label: 'Cam-1' },
+        { src: ImageCamApi('cam2',data?.inspection_id), label: 'Cam-2' },
+        { src: ImageCamApi('cam3',data?.inspection_id), label: 'Cam-3' }
       ];
 
       const imgWidth = 150;
       const imgHeight = 123;
 
       imageConfigs.forEach(({ src, label }) => {
-        if (src) {
-          const requiredSpace = imgHeight + labelHeight + paddingBetweenImages;
+        const requiredSpace = imgHeight + labelHeight + paddingBetweenImages;
 
-          if (y + requiredSpace > pageHeight) {
-            doc.addPage();
-            y = marginTop;
-          }
-          doc.setFontSize(12);
-          doc.setTextColor("#000000");
-          doc.setFillColor("#182047");
-          doc.text(label, 14, y);
-          y += 3;
-          doc.addImage(src, 'JPEG', 14, y, imgWidth, imgHeight);
-          y += imgHeight + paddingBetweenImages;
+        if (y + requiredSpace > pageHeight) {
+          doc.addPage();
+          y = marginTop;
         }
+        doc.setFontSize(12);
+        doc.setTextColor("#000000");
+        doc.setFillColor("#182047");
+        doc.text(label, 14, y);
+        y += 3;
+        doc.addImage(src, 'JPEG', 14, y, imgWidth, imgHeight);
+        y += imgHeight + paddingBetweenImages;
       });
 
       autoTable(doc, {

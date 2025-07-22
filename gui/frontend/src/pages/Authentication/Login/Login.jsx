@@ -1,8 +1,8 @@
 import "./Login.css";
 import hypervise_login from "../../../assets/images/hypervise_login.png";
 import { useNavigate } from "react-router-dom";
-import Card from "../../../components/cards/Card";
-import Button from "../../../components/buttons/Button";
+import Card from "../../../components/cards/Card.jsx";
+import Button from "../../../components/buttons/Button.jsx";
 import { useEffect, useState } from "react";
 import {
   OpenEyeSvg,

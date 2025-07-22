@@ -67,6 +67,7 @@ class InferenceNode():
         self.camera1_image_pub = rospy.Publisher("/inference/camera1/annotatedImage", CompressedImage, queue_size=10)
         self.camera2_image_pub = rospy.Publisher("/inference/camera2/annotatedImage", CompressedImage, queue_size=10)
         self.camera3_image_pub = rospy.Publisher("/inference/camera3/annotatedImage", CompressedImage, queue_size=10)
+        self.machine_state_pub = rospy.Publisher("/machine_state",String,queue_size=10)
         self.error_log_pub = rospy.Publisher("log/string",String,queue_size=20)
         self.grab_done_pub = rospy.Publisher("camera/grab_done", String, queue_size=10)
 
@@ -117,6 +118,7 @@ class InferenceNode():
                     self.is_horizontal = False
                 
                 rospy.loginfo("Master recipe updated successfully.")
+                self.machine_state_pub.publish("Recipe Loaded")
             except json.JSONDecodeError as e:
                 time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 log_msg = {
@@ -244,6 +246,7 @@ class InferenceNode():
         # try:
         # print("image shape ", str(np.shape(image)))
         results,annotation_img = self.inference_model.predict(image)
+        self.machine_state_pub.publish("Inference")
         # print( "jjjjjjjjjjjjjjjj8888888888888888888888jjjjjjjjjjjjjjj")
         
         # cv2.imwrite(f"/home/eternal/catkin_ws/src/vguard/utils/origianl_annotated_image_{camera_id}_.jpg",annotation_img)
@@ -253,7 +256,7 @@ class InferenceNode():
         # print(self.all_infernce_results)
         if len(self.all_infernce_results) == 3:
             print("inside_for loop")
-            
+            self.machine_state_pub.publish("Evaluting")
             matched_results,ok_ng_result,data_to_plot = self.logic_class.check_all_param(self.all_infernce_results)
             print("inspection in done EEEEEEEEEEEEEEEE")
             
@@ -271,6 +274,7 @@ class InferenceNode():
             self.annotation_img_list.clear()
             self.all_infernce_results.clear()
             self.inspection_result_pub.publish(ok_ng_result)
+            self.machine_state_pub.publish("Result")
 
             # Publish results
             self.inference_pub.publish(json.dumps(matched_results))

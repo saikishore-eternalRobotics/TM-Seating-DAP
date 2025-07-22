@@ -42,6 +42,7 @@ class PlcNode():
         self.inspection_result = rospy.Subscriber("plc/inspection_result", Bool, self.inspection_result_callback)
         self.camera_grab_done_sub = rospy.Subscriber("camera/grab_done", String, self.camera_grab_done_callback)
         self.error_pub = rospy.Publisher("/error", String, queue_size=10)
+        # reset_all_data_pub = rospy.Publisher("/reset_all_data", Bool, queue_size=10)
 
 
         self.logger = rospy.Publisher("plc/logger", String, queue_size=10)
@@ -50,6 +51,7 @@ class PlcNode():
         self.power_supply_pub = rospy.Publisher("/power",String,queue_size=4)
         
         self.error_log_pub = rospy.Publisher("log/string",String,queue_size=20)
+        self.machine_state_pub = rospy.Publisher("/machine_state",String,queue_size=10)
         
         self.processing_thread = threading.Thread(target=self.processing_loop)
         self.processing_thread.daemon = True
@@ -174,6 +176,7 @@ class PlcNode():
                     self.modbus_client.writeHoldingRegister(PLC_Reg.RESULT_REG, 2)
                 else:
                     rospy.loginfo("Simulation mode: Received NG signal from inspection result.")
+                self.machine_state_pub.publish("Waiting for Next Battery")
         except Exception as e:
             time_string = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
             log_msg = {
@@ -228,6 +231,7 @@ class PlcNode():
                         if  int(self.camera_capture_trigger) == 1 and self.grabbing == False:
                             rospy.loginfo("Camera capture signal received from PLC.")
                             self.camera_capture_pub.publish(True)
+                            self.machine_state_pub.publish("Grabbing Image")
                             self.grabbing = True
                     else:
                         rospy.loginfo("Simulation mode: Camera capture signal received from PLC.")

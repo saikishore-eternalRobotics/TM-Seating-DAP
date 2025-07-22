@@ -4,7 +4,7 @@ import './Navbar.css';
 import vguard_logo from '../../assets/images/vguard_logo.webp'
 import hypervise_logo from '../../assets/images/hypervise-blue-logo.png'
 import {getFormattedDateTime} from '../../utils/utilsFunctions.jsx';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { ShutdownIcon } from "../svgicons/SvgIcons.jsx";
 
 export default function Navbar({handleFunc,title,handleShutDown}) {
@@ -30,7 +30,7 @@ export default function Navbar({handleFunc,title,handleShutDown}) {
         <p>V-GUARD BATTERY INSPECTION SYSTEM</p>
         <div className="navbar_main_img_dt">
           <p>{dateTime}</p>
-          {title === "inspection software" ? <div style={{margin:'12px 8px 0px -8px',cursor:'pointer'}} onClick={handleShutDown} ><ShutdownIcon /></div> : null}
+          <div style={{margin:'12px 8px 0px -8px',cursor:'pointer'}} onClick={handleShutDown} ><ShutdownIcon /></div>
           <img src={vguard_logo} alt='V-Guard'/>
         </div>
     </div>

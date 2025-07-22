@@ -20,6 +20,7 @@ export const AuthProvider = ({ children }) => {
                     const { accessToken } = await refreshToken();
                     if (accessToken) {
                         await fetchUser(); 
+                        return
                     } else {
                         navigate('/login');
                     }

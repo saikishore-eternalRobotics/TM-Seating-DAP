@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import ROSLIB from 'roslib';
 import { toast } from 'react-toastify';
+import 'roslib/build/roslib';
+
 export default function useROS({ url = 'ws://localhost:9090', maxRetries = 5,baseRetryDelay = 3000} = {}) {
   const rosRef = useRef(null);
   const retryCount = useRef(0);
   const reconnectTimeout = useRef(null);
-  let alreadySubscribed = false;
+  const alreadySubscribed = useRef(false);
+  const topicsRef = useRef([]);
   const [images, setImages] = useState({ camera1: null, camera2: null, camera3: null });
   const [inspectionResult, setInspectionResult] = useState(null);
   const [machineState, setMachineState] = useState('--');
@@ -20,13 +22,24 @@ export default function useROS({ url = 'ws://localhost:9090', maxRetries = 5,bas
   const notify = (data) => toast(data); 
   const [popupData,setPopupData] = useState(null)
 
-  const connectToROS = () => {
+  const connectToROS = async () => {
+    if (!window.ROSLIB) {
+      console.error('ROSLIB not available on window');
+      return;
+    }
+
+    if (rosRef.current?.isConnected) {
+      console.log('[ROS] Already connected');
+      return;
+    }
+
     if (retryCount.current >= maxRetries) {
       console.error(`[ROS] Max retries reached (${maxRetries}). Stopping attempts.`);
       setIsConnected(false);
       return;
     }
-    const ros = new ROSLIB.Ros({ url });
+
+    const ros = new window.ROSLIB.Ros({ url });
 
     ros.on('connection', () => {
       console.log('[ROS] Connected');
@@ -43,22 +56,24 @@ export default function useROS({ url = 'ws://localhost:9090', maxRetries = 5,bas
     ros.on('close', () => {
       setIsConnected(false);
       retryCount.current += 1;
+      alreadySubscribed.current = false;
       const delay = Math.min(baseRetryDelay * 2 ** (retryCount.current - 1), 30000);
       console.warn(`[ROS] Connection closed. Retrying (${retryCount.current}/${maxRetries}) in ${delay / 1000}s...`);
-
       reconnectTimeout.current = setTimeout(connectToROS, delay);
     });
   };
 
   const subscribeToTopics = (ros) => {
-    if (alreadySubscribed) return;
-    alreadySubscribed = true;
+    if (alreadySubscribed.current) return;
+    alreadySubscribed.current = true;
+    const makeTopic = (config, handler) => {
+      const topic = new window.ROSLIB.Topic({ ros, ...config });
+      topic.subscribe(handler);
+      topicsRef.current.push(topic);
+    };
+
     ['camera1', 'camera2', 'camera3'].forEach((cam) => {
-      new ROSLIB.Topic({
-        ros,
-        name: `/inference/${cam}/annotatedImage`,
-        messageType: 'sensor_msgs/CompressedImage',
-      }).subscribe((msg) => {
+      makeTopic({ name:  `/inference/${cam}/annotatedImage`, messageType: 'sensor_msgs/CompressedImage' }, (msg) => {
         const imgSrc =  `data:image/jpeg;base64,${msg?.data}`
         if (imgSrc) {
           setImages((prev) => ({ ...prev, [cam]: imgSrc }));
@@ -66,54 +81,53 @@ export default function useROS({ url = 'ws://localhost:9090', maxRetries = 5,bas
       });
     });
 
-    new ROSLIB.Topic({
-      ros,
-      name: '/inspection_result',
-      messageType: 'std_msgs/String',
-    }).subscribe((msg) => {
+    makeTopic({ name: '/inspection_result', messageType: 'std_msgs/String' }, (msg) => {
       try {
-        setInspectionResult(JSON.parse(msg.data));
+        setInspectionResult(JSON.parse(msg?.data));
       } catch (e) {
         console.error('Invalid JSON in /inspection_result:', e);
       }
     });
 
-    new ROSLIB.Topic({ ros, name: '/machine_state', messageType: 'std_msgs/String' })
-      .subscribe((msg) => setMachineState(msg.data));
+    makeTopic({ name: '/machine_state', messageType: 'std_msgs/String' }, (msg) => {
+      setMachineState(msg?.data);
+    });
 
-    new ROSLIB.Topic({ ros, name: '/plc', messageType: 'std_msgs/String' })
-      .subscribe((msg) => setPlc(msg.data));
+    makeTopic({ name: '/plc', messageType: 'std_msgs/String' }, (msg) => {
+      setPlc(msg?.data);
+    });
 
-    new ROSLIB.Topic({ ros, name: '/camera_status_1', messageType: 'std_msgs/Bool' })
-      .subscribe((msg) => setCameraStatus1(msg.data));
+    makeTopic({ name: '/camera_status_1', messageType: 'std_msgs/Bool' }, (msg) => {
+      setCameraStatus1(msg?.data);
+    });
 
-    new ROSLIB.Topic({ ros, name: '/camera_status_2', messageType: 'std_msgs/Bool' })
-      .subscribe((msg) => setCameraStatus2(msg.data));
+    makeTopic({ name: '/camera_status_2', messageType: 'std_msgs/Bool' }, (msg) => {
+      setCameraStatus2(msg?.data);
+    });
 
-    new ROSLIB.Topic({ ros, name: '/camera_status_3', messageType: 'std_msgs/Bool' })
-      .subscribe((msg) => setCameraStatus3(msg.data));
+    makeTopic({ name: '/camera_status_3', messageType: 'std_msgs/Bool' }, (msg) => {
+      setCameraStatus3(msg?.data);
+    });
 
-    new ROSLIB.Topic({ ros, name: '/power', messageType: 'std_msgs/String' })
-      .subscribe((msg) => setPower(msg.data));
+    makeTopic({ name: '/power', messageType: 'std_msgs/String' }, (msg) => {
+      setPower(msg?.data);
+    });
 
-    new ROSLIB.Topic({ ros, name: '/info', messageType: 'std_msgs/String' })
-      .subscribe((msg) => {
-        notify(msg?.data);
-      });
+    makeTopic({ name: '/info', messageType: 'std_msgs/String' }, (msg) => {
+      notify(msg?.data);
+    });
 
-    new ROSLIB.Topic({ ros, name: '/warning', messageType: 'std_msgs/String' })
-      .subscribe((msg) => {
-        setPopupData({title:"Warning",data:msg?.data})
-      });
+    makeTopic({ name: '/warning', messageType: 'std_msgs/String' }, (msg) => {
+      setPopupData({ title: 'Warning', data: msg?.data });
+    });
 
-    new ROSLIB.Topic({ ros, name: '/error', messageType: 'std_msgs/String' })
-      .subscribe((msg) => {
-        try {
-          setPopupData({title:"Error",data:JSON.parse(msg?.data)})
-        } catch (e) {
-          console.error('Invalid JSON in /error:', e);
-        }
-      });
+    makeTopic({ name: '/error', messageType: 'std_msgs/String' }, (msg) => {
+      try {
+        setPopupData({ title: 'Error', data: JSON.parse(msg?.data) });
+      } catch (e) {
+        console.error('Invalid JSON in /error:', e);
+      }
+    });
   };
 
   const publishToTopic = (topicName, messageType, data) => {
@@ -122,23 +136,24 @@ export default function useROS({ url = 'ws://localhost:9090', maxRetries = 5,bas
       return;
     }
 
-    const topic = new ROSLIB.Topic({
+    const topic = new window.ROSLIB.Topic({
       ros: rosRef.current,
       name: topicName,
       messageType,
     });
 
     const msg = typeof data === 'object'
-      ? new ROSLIB.Message({ data: JSON.stringify(data) })
-      : new ROSLIB.Message({ data });
+      ? new window.ROSLIB.Message({ data: JSON.stringify(data) })
+      : new window.ROSLIB.Message({ data });
 
     topic.publish(msg);
   };
 
   useEffect(() => {
     connectToROS();
-
     return () => {
+      topicsRef.current.forEach((t) => t.unsubscribe());
+      topicsRef.current = [];
       if (rosRef.current) {
         rosRef.current.close();
         rosRef.current = null;
@@ -166,5 +181,4 @@ export default function useROS({ url = 'ws://localhost:9090', maxRetries = 5,bas
     publishDataCollectionData: (val) => publishToTopic('/data_collection_data', 'std_msgs/String', val),
     publishShutdown: (val) => publishToTopic('/shutdown', 'std_msgs/Bool', val)
   };
-  
 }
