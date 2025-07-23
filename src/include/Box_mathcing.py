@@ -132,24 +132,29 @@ class BoxMatching:
             data_json (_type_): json {"cell": [{"x": 0, "y": 0, "w": 100, "h": 100}, {"x": 100, "y": 0, "w": 100, "h": 100}], ...}
         """
         coor_key = ['x', 'y', 'w', 'h']
-        cell_pair_coor =  tuple(data_json.get("cell_pair")[0].get(k) for k in coor_key)     
+        cell_pair_coor =  tuple(data_json.get("pair_cell",[])[0].get(k) for k in coor_key)     
         object_inside_cell_pair = {} 
+        # print(data_json)
         
         for key, value in data_json.items():
 
+            temp_box = []
             for box in value:
-                temp_box = []
 
 
-                box_coor = tuple(box.get(k) for k in key)
+                box_coor = tuple(box.get(k) for k in coor_key)
                 if self.is_inside(cell_pair_coor, box_coor):
                     temp_box.append(box)
+                # if key == "sandwich":
+                #     # print(temp_box)
 
 
             object_inside_cell_pair[key] = temp_box
 
         return object_inside_cell_pair
-        
-                    
-            
+if __name__ == "__main__":
+    data_json = {'cell': [{'x': 727.328125, 'y': 599.7068481445312, 'w': 395.29266357421875, 'h': 806.2482299804688, 'conf': 0.9747758507728577}, {'x': 1164.1666259765625, 'y': 585.73095703125, 'w': 443.53662109375, 'h': 793.6731567382812, 'conf': 0.9775131344795227}], 'pair_cell': [{'x': 957.2933349609375, 'y': 597.4641723632812, 'w': 898.3864135742188, 'h': 836.6468505859375, 'conf': 0.9679430723190308}], 'sub_cell': [{'x': 744.89013671875, 'y': 566.4759521484375, 'w': 288.81451416015625, 'h': 173.57540893554688, 'conf': 0.8465816378593445}, {'x': 1169.525390625, 'y': 568.711181640625, 'w': 294.356689453125, 'h': 169.79278564453125, 'conf': 0.8988445997238159}], 'sandwich': [{'x': 679.6677856445312, 'y': 568.8634643554688, 'w': 48.9730224609375, 'h': 115.6776123046875, 'conf': 0.5431607365608215}, {'x': 750.68408203125, 'y': 569.2291259765625, 'w': 61.73406982421875, 'h': 112.6849365234375, 'conf': 0.504199206829071}, {'x': 810.2020263671875, 'y': 569.8470458984375, 'w': 40.75543212890625, 'h': 110.98223876953125, 'conf': 0.4608663320541382}, {'x': 1102.7353515625, 'y': 573.7298583984375, 'w': 41.2547607421875, 'h': 112.5435791015625, 'conf': 0.8096329569816589}, {'x': 1166.7286376953125, 'y': 570.3955688476562, 'w': 59.286865234375, 'h': 123.20687866210938, 'conf': 0.8140273094177246}, {'x': 1233.03271484375, 'y': 570.030029296875, 'w': 53.55029296875, 'h': 124.7548828125, 'conf': 0.8708615303039551}]}
+    box_matcher = BoxMatching()
+    result = box_matcher.get_pair_cell_objects(data_json)    
+    print(result)
             

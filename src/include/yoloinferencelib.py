@@ -14,6 +14,8 @@ import math
 import time
 import numpy as np
 import torch
+from ultralytics import YOLO
+from plotting_function import plotFunction
 
 class YoloInference:
     def __init__(self,model_path:str):
@@ -58,7 +60,11 @@ class YoloInference:
         # self.model = YOLO(network_type)
 
         # Set device
-        self.model.to(device)
+        if self.model_path.endswith('.pt'):
+            self.model.to(device)
+        else:
+            print("Skipping device assignment since model is not a PyTorch model.")
+        
 
         # Set prediction settings
         self.model.conf = confidence_threshold
@@ -102,6 +108,7 @@ class YoloInference:
 
  
         annotated_img = results[0].plot(labels=False,probs=False)
+        # annotated_img = plotFunction(results)
         # cv2.imwrite("/home/eternal/catkin_ws/src/vguard/json_file/annotated_img.png",annotated_img)
         predictions = {}
         results = results[0]
@@ -135,17 +142,40 @@ class YoloInference:
 
 
         return predictions, annotated_img
-if __name__ == "__main__":
-    yolo = YoloInference("/home/eternal/catkin_ws/src/vguard/nn/box/sandiwich_network.pt")
-    # yolo.setConfi()
-    while True:
 
-        img = cv2.imread("/home/eternal/catkin_ws/src/vguard/data/NG_images_data/default_model/default_model/camera_1/1O8ZPZ977E0D0B62.png")
-        predictions, annotated_img = yolo.predict(img, conf=0.25, iou=0.45, classes=None, show_labels=True, show_conf=True)
-        print(predictions)
-    # cv2.imshow("Annotated Image", annotated_img)
-    # cv2.waitKey(0)
-    # cv2.destroyAllWindows()
+def convert_ultralytics_pt_to_engine(pt_path, input_size=640, device='cuda'):
+    """
+    Converts a YOLOv8/YOLOv5 .pt model to TensorRT .engine format.
+
+    Args:
+        pt_path (str): Path to the YOLO .pt model file.
+        input_size (int): Input image size (default: 640).
+        device (str): Device to use ('cuda' or 'cpu').
+    """
+    # Load the YOLO model
+    model = YOLO(pt_path)
+
+    # Export to TensorRT
+    model.export(
+        format='engine',
+        imgsz=input_size,
+        device=device  # 'cuda' for GPU, 'cpu' for CPU
+    )
+    print(f"[INFO] Successfully exported to TensorRT engine format.")
+
+if __name__ == "__main__":
+    yolo = YoloInference("/home/jay/catkin_ws/src/vguard/nn/box/best.engine")
+    # yolo.setConfi()
+    # path_engine = convert_ultralytics_pt_to_engine("/home/jay/catkin_ws/src/vguard/nn/box/sandiwich_network.pt")
+    # print(f"Engine file created at: {path_engine}")
+    # while True:
+
+    img = cv2.imread("/home/jay/catkin_ws/src/vguard/data/simulation_images/vertical/camera_1/Untitled design.png")
+    predictions, annotated_img = yolo.predict(img, conf=0.25, iou=0.45, classes=None, show_labels=True, show_conf=True)
+    print(predictions)
+    cv2.imshow("Annotated Image", annotated_img)
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
     
 
 
