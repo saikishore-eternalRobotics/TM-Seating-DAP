@@ -23,9 +23,9 @@ class LogicClass:
         """
         self.master_json = json_data
         if "N150 Jumbo" == self.master_json.get("model_type","N150 Jumbo"):
-            self.is_horizontal = True
-        else: 
             self.is_horizontal = False
+        else: 
+            self.is_horizontal = True
             
         for cam in ['cam1', 'cam2', 'cam3']:
             self.master_json[cam]['marking_point'] = "2"

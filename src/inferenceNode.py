@@ -113,9 +113,9 @@ class InferenceNode():
                 self.logic_class.set_master_recipe(master_recipe)
                 
                 if "N150 Jumbo" == master_recipe.get("model_type","N150 Jumbo"):
-                    self.is_horizontal = True
-                else: 
                     self.is_horizontal = False
+                else: 
+                    self.is_horizontal = True
                 
                 rospy.loginfo("Master recipe updated successfully.")
                 self.machine_state_pub.publish("Recipe Loaded")
