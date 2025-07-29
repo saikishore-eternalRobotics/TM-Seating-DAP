@@ -24,7 +24,8 @@ from datetime import datetime
 import time
 from sandwich_logic import LogicClass
 from CameraClass import CameraClass
-
+from include.crop_image_btw_sandwitch import getCroppedImageBtwSanwich
+from include.yoloClassification import Classifier
 
 
 class InferenceNode():
@@ -45,6 +46,7 @@ class InferenceNode():
         self.vertical_battery_mark_threshold = rospy.get_param("~vertical_mark",400)
         self.all_infernce_results = {}
         self.annotation_img_list = {}
+        self.one_seprator_count = {}
         self.data_collection_flag = False
         self.is_horizontal = False
         self.inference_model = YoloInference(self.model_path)
@@ -52,6 +54,9 @@ class InferenceNode():
                 confidence_threshold=self.confidence_threshold,
                 debug=False,
                 image_size=self.image_size)
+        
+        model_path = "/home/jay/Videos/classifier_training_segregation/runs/classify/train15/weights/best.pt"
+        self.classifier_model = Classifier(model_path=model_path)
         
         self.confi_sub = rospy.Subscriber("gui/threshold", String, self.threshold_callback)
         # self.raw_image_sub = rospy.Subscriber("camera/raw_image", CompressedImage, self.raw_image_callback,queue_size=3)
@@ -80,6 +85,7 @@ class InferenceNode():
         for camera_id in self.camera_id_list:
             image = self.camera_object_list[camera_id].captureCallback(msg)
             # cv2.imwrite("/home/eternal/catkin_ws/src/vguard/src/include/cameraNodeimage.png",image)
+            h_img, w_img = image.shape[:2]
             self.raw_image_callback(image,camera_id)
             time.sleep(.200)
             self.grab_done_pub.publish(camera_id)
@@ -245,11 +251,16 @@ class InferenceNode():
         print( "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj")
         # try:
         # print("image shape ", str(np.shape(image)))
+        # in crop_between_boxes_custom
+        h_img, w_img = image.shape[:2]
         results,annotation_img = self.inference_model.predict(image)
         self.machine_state_pub.publish("Inference")
+        self.one_seprator_count[camera_id] = getCroppedImageBtwSanwich(image,results,self.is_horizontal,self.classifier_model)
         # print( "jjjjjjjjjjjjjjjj8888888888888888888888jjjjjjjjjjjjjjj")
         
         # cv2.imwrite(f"/home/eternal/catkin_ws/src/vguard/utils/origianl_annotated_image_{camera_id}_.jpg",annotation_img)
+        # self.camera_image_dic = [camera_id] = image
+
         self.annotation_img_list[camera_id] = annotation_img
         self.all_infernce_results[camera_id] = results
         print(f"Received image from camera {camera_id} with results: {len(results)}")
@@ -257,7 +268,7 @@ class InferenceNode():
         if len(self.all_infernce_results) == 3:
             print("inside_for loop")
             self.machine_state_pub.publish("Evaluting")
-            matched_results,ok_ng_result,data_to_plot = self.logic_class.check_all_param(self.all_infernce_results)
+            matched_results,ok_ng_result,data_to_plot = self.logic_class.check_all_param(self.all_infernce_results,self.one_seprator_count)
             print("inspection in done EEEEEEEEEEEEEEEE")
             
             print(data_to_plot)

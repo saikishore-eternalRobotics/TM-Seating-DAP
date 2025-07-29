@@ -23,7 +23,7 @@ def is_inside(reference_box, object_box):
     # small box center is (sx, sy)
     return (big_left <= sx <= big_right) and (big_top <= sy <= big_bottom)    
 
-def quartMarkmatcher(prediction, image_size =[1920, 1080]):
+def quartMarkmatcher(prediction, image_size =[3840, 2160]):
     #get the quart of the image in x y w h format 
     camera_keys= ["camera_1","camera_2","camera_3"]
     

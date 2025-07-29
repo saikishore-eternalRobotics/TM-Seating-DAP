@@ -15,7 +15,7 @@ import time
 import numpy as np
 import torch
 from ultralytics import YOLO
-from plotting_function import plotFunction
+# from plotting_function import plotFunction
 
 class YoloInference:
     def __init__(self,model_path:str):
@@ -91,21 +91,10 @@ class YoloInference:
             print(f"Classes: {self.names}")
         
 
-    def predict(self,image,conf = 0.5,iou =0.8,classes = [1,2,3],show_labels = True ,show_conf=True,apply_param = False):
-        if apply_param:
-        #    print("%sample 1$")
-           results =  self.model.predict(image,conf=conf,iou=iou,classes=classes,show_labels=show_labels,show_conf=show_conf)
-        #    print("%sample 25$")
-
-        else:
-            
-            # cv2.imshow("test",image )
-            # cv2.imwrite("/home/eternal/catkin_ws/src/vguard/json_file/image.png",image)
-            # cv2.waitKey(0)
-            results = self.model.predict(image)
-            # print("%sample 14$")
+    def predict(self,image,conf = 0.5,iou =0.8,classes = [1,2,3],show_labels = True ,show_conf=True):
         
-
+        #    print("%sample 1$")
+        results =  self.model.predict(image,conf=conf,iou=iou)
  
         annotated_img = results[0].plot(labels=False,probs=False)
         # annotated_img = plotFunction(results)
