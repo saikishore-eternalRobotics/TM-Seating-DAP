@@ -12,25 +12,26 @@ def getCroppedImageBtwSanwich(img,detection,is_horizontal,model):
         cell_1, cell_2 = boxmathcing.cell_separator(data_json = detection,is_horizontal=is_horizontal)
         # print(cell_1)
         sandwich_json = cell_1.get("sandwich",[])
-        # print(sandwich_json)
-        crops = crop_between_boxes_custom(img,sandwich_json)
-        # count_2 =0
-        # print(len(crops))
         one_seprator_count_cell_1 = 0
         one_seprator_count_cell_2 = 0
-        
-        for i, crop in enumerate(crops):
-            result = model.predict(crop)
-            if result.get("class_name","two") == "one":
-                one_seprator_count_cell_1+=1
+        # print(sandwich_json)
+        if len(sandwich_json) >0:
+            crops = crop_between_boxes_custom(img,sandwich_json)
+            # count_2 =0
+            # print(len(crops))
             
-        sandwich_json = cell_2.get("sandwich",[])
-        crops = crop_between_boxes_custom(img,sandwich_json)
-        
-        for i, crop in enumerate(crops):
-            result = model.predict(crop)
-            if result.get("class_name","two") == "one":
-                one_seprator_count_cell_2+=1
+            for i, crop in enumerate(crops):
+                result = model.predict(crop)
+                if result.get("class_name","two") == "one":
+                    one_seprator_count_cell_1+=1
+                
+            sandwich_json = cell_2.get("sandwich",[])
+            crops = crop_between_boxes_custom(img,sandwich_json)
+            
+            for i, crop in enumerate(crops):
+                result = model.predict(crop)
+                if result.get("class_name","two") == "one":
+                    one_seprator_count_cell_2+=1
     
         return (one_seprator_count_cell_1,one_seprator_count_cell_2)
 
