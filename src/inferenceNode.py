@@ -44,9 +44,11 @@ class InferenceNode():
         self.pos_plate_threshold = rospy.get_param("~pos_plate_threshold", 100)
         self.horizonatal_battery_mark_threshold = rospy.get_param("~horizontal_mark",650)
         self.vertical_battery_mark_threshold = rospy.get_param("~vertical_mark",400)
+        self.seprator_model_path = rospy.get_param("~seprator_model_path")
+        self.seprator_model_confidence_threshold = rospy.get_param("~seprator_model_confidence_threshold", 0.4)
         self.all_infernce_results = {}
         self.annotation_img_list = {}
-        self.one_seprator_count = {}
+        self.seprator_count_and_end = {}
         self.data_collection_flag = False
         self.is_horizontal = False
         self.inference_model = YoloInference(self.model_path)
@@ -54,6 +56,11 @@ class InferenceNode():
                 confidence_threshold=self.confidence_threshold,
                 debug=False,
                 image_size=self.image_size)
+        self.seprator_model = YoloInference(self.seprator_model_path)
+        self.seprator_model.setConfi(
+        confidence_threshold=self.seprator_model_confidence_threshold,
+        debug=False,
+        image_size=640)
         
         model_path = "/home/jay/Videos/classifier_training_segregation/runs/classify/train15/weights/best.pt"
         self.classifier_model = Classifier(model_path=model_path)
@@ -255,11 +262,7 @@ class InferenceNode():
         h_img, w_img = image.shape[:2]
         results,annotation_img = self.inference_model.predict(image)
         self.machine_state_pub.publish("Inference")
-        self.one_seprator_count[camera_id] = getCroppedImageBtwSanwich(image,results,self.is_horizontal,self.classifier_model)
-        # print( "jjjjjjjjjjjjjjjj8888888888888888888888jjjjjjjjjjjjjjj")
-        
-        # cv2.imwrite(f"/home/eternal/catkin_ws/src/vguard/utils/origianl_annotated_image_{camera_id}_.jpg",annotation_img)
-        # self.camera_image_dic = [camera_id] = image
+        self.seprator_count_and_end[camera_id] = getCroppedImageBtwSanwich(image,results,self.is_horizontal,self.seprator_model)
 
         self.annotation_img_list[camera_id] = annotation_img
         self.all_infernce_results[camera_id] = results
@@ -268,7 +271,7 @@ class InferenceNode():
         if len(self.all_infernce_results) == 3:
             print("inside_for loop")
             self.machine_state_pub.publish("Evaluting")
-            matched_results,ok_ng_result,data_to_plot = self.logic_class.check_all_param(self.all_infernce_results,self.one_seprator_count)
+            matched_results,ok_ng_result,data_to_plot = self.logic_class.check_all_param(self.all_infernce_results,self.seprator_count_and_end)
             print("inspection in done EEEEEEEEEEEEEEEE")
             
             print(data_to_plot)
@@ -286,6 +289,7 @@ class InferenceNode():
             self.all_infernce_results.clear()
             self.inspection_result_pub.publish(ok_ng_result)
             self.machine_state_pub.publish("Result")
+            self.seprator_count_and_end = {}
 
             # Publish results
             self.inference_pub.publish(json.dumps(matched_results))

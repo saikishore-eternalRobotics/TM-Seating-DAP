@@ -74,9 +74,11 @@
 
 	<!-- Launch inspection node -->
         <param name="simulation_mode" value="True" />
-        <param name="model_path" value="$(find vguard)/nn/box/sandiwich_network.engine" />
+        <param name="model_path" value="$(find vguard)/nn/box/best.engine" />
         <param name="confidence_threshold" value="0.5" />
         <param name="image_size" value="[640, 640]" />
+        <param name="seprator_model_path" value="$(find vguard)/nn/box/seprator_count.pt" />
+        <param name="seprator_model_confidence_threshold" value="0.4" />
 
     </node>
 

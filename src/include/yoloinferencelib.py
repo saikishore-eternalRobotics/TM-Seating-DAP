@@ -91,10 +91,13 @@ class YoloInference:
             print(f"Classes: {self.names}")
         
 
-    def predict(self,image,conf = 0.5,iou =0.8,classes = [1,2,3],show_labels = True ,show_conf=True):
+    def predict(self,image,conf = 0.5,iou =0.8,classes = [1,2,3],show_labels = True ,show_conf=True,param = False):
         
         #    print("%sample 1$")
-        results =  self.model.predict(image,conf=conf,iou=iou)
+        if param == False:
+            results =  self.model.predict(image,conf=conf,iou=iou)
+        else:
+            results = self.model.predict(image)
  
         annotated_img = results[0].plot(labels=False,probs=False)
         # annotated_img = plotFunction(results)

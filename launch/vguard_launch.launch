@@ -77,6 +77,8 @@
         <param name="model_path" value="$(find vguard)/nn/box/demo_model.pt" />
         <param name="confidence_threshold" value="0.7" />
         <param name="image_size" value="[640, 640]" />
+        <param name="seprator_model_path" value="$(find vguard)/nn/box/seprator_count.pt" />
+        <param name="seprator_model_confidence_threshold" value="0.4" />
 
     </node>
 

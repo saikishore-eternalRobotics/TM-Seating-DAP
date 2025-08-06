@@ -33,7 +33,7 @@ class LogicClass:
             self.master_json[cam]['marking_point'] = "2"
             
         print(self.master_json)
-    def check_all_param(self,all_detection,one_seprator_count):
+    def check_all_param(self,all_detection,seprator_count_and_end):
         """Check 
 
         Args:
@@ -81,13 +81,14 @@ class LogicClass:
             
             # print("after the mark_detction line ")
             # getting the count and mathcing the master
-            
-            one_seprator_count_cell_1,one_seprator_count_cell_2 = one_seprator_count[camera_keys[i]]
+            print(seprator_count_and_end[camera_keys[i]])
+            seprator_cout_cell_1,seprator_cout_cell_2,end_are_same_cell_1, end_are_same_cell_2 = seprator_count_and_end[camera_keys[i]]
             
             count_json = self.boxmathcing.count_all_labels(cell_1,["sandwich","marking_point"])
-            count_json["sandwich"] -= one_seprator_count_cell_1
+            count_json["sandwich"] = seprator_cout_cell_1
             result_camera_["cell_1_count"] = count_json 
             match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["sandwich"])
+            count_result &= end_are_same_cell_1
             result_camera_["separator_missing"] &= count_result 
             camera_result &= count_result
             if not count_result:
@@ -100,9 +101,11 @@ class LogicClass:
                 cell_ng.append(i*2 + 2 )
             
             count_json = self.boxmathcing.count_all_labels(cell_2,["sandwich","marking_point"])
-            count_json["sandwich"] -= one_seprator_count_cell_2
+            count_json["sandwich"] = seprator_cout_cell_2
             
             match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["sandwich"])
+            
+            count_result &= end_are_same_cell_2
             result_camera_["cell_2_count"] = count_json
             result_camera_["separator_missing"] &= count_result 
             camera_result &= count_result
@@ -177,13 +180,26 @@ class LogicClass:
             print(label)
             print(infer_count,master_count)
             # print("EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE")
-            
-            if int(master_count) == int(infer_count):            
-                return_json[label] = "ok"
+            if label == "sandwich":
+                master_count = master_count*2
+                
+                if int(master_count) == int(infer_count+2):            
+                    return_json[label] = "ok"
+                elif int(master_count) == int(infer_count):
+                    return_json[label] = "ok"
 
+                else:
+                    return_json[label] = "ng"
+                    final_result &= False
             else:
-                return_json[label] = "ng"
-                final_result &= False
+                
+            
+                if int(master_count) == int(infer_count):            
+                    return_json[label] = "ok"
+
+                else:
+                    return_json[label] = "ng"
+                    final_result &= False
         return_json["final_result"] = final_result
         print("match count json",return_json)
         return return_json, final_result
