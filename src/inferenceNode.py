@@ -84,8 +84,13 @@ class InferenceNode():
         self.grab_done_pub = rospy.Publisher("camera/grab_done", String, queue_size=10)
 
         self.logic_class = LogicClass(self.pos_plate_threshold,self.horizonatal_battery_mark_threshold,self.vertical_battery_mark_threshold)
-        
-        
+        # self.camera_confidence = {
+        #     "camera_1" :{"iou":0.3,"conf":0.35},
+        #     "camera_2" :{"iou":0.3,"conf":0.4},
+        #     "camera_3" :{"iou":0.35,"conf":0.4}
+        # }
+        self.conf = 0.35 
+        self.iou = 0.5
         
     def captureCallback(self,msg):
         
@@ -114,8 +119,14 @@ class InferenceNode():
 
         Args:
             msg (string): Json string containing the master recipe.
+            
         """
-        time.sleep(0.300)
+        # data: "{\"customer_name\":\"VGuard\",\"model_type\":\"IT 500\",\"model_number\":\"vtggg\"\
+        #   ,\"cam1\":{\"positive\":4,\"negative\":6,\"separator\":6},\"cam2\":{\"positive\"\
+        #   :4,\"negative\":6,\"separator\":6},\"cam3\":{\"positive\":4,\"negative\":6,\"separator\"\
+        #   :6}}"
+# ---
+        # time.sleep(0.300)
         if msg.data:
             for camera_id in self.camera_id_list:
                 self.camera_object_list[camera_id].masterRecipeCallback(msg)
@@ -127,8 +138,12 @@ class InferenceNode():
                 
                 if "N150 Jumbo" == master_recipe.get("model_type","N150 Jumbo"):
                     self.is_horizontal = False
+                    self.conf = 0.20
+                    self.iou = 0.5
                 else: 
                     self.is_horizontal = True
+                    self.conf = 0.35 
+                    self.iou = 0.5
                 
                 rospy.loginfo("Master recipe updated successfully.")
                 self.machine_state_pub.publish("Recipe Loaded")
@@ -260,9 +275,9 @@ class InferenceNode():
         # print("image shape ", str(np.shape(image)))
         # in crop_between_boxes_custom
         h_img, w_img = image.shape[:2]
-        results,annotation_img = self.inference_model.predict(image)
+        results,annotation_img = self.inference_model.predict(image,param=True)
         self.machine_state_pub.publish("Inference")
-        self.seprator_count_and_end[camera_id] = getCroppedImageBtwSanwich(image,results,self.is_horizontal,self.seprator_model)
+        self.seprator_count_and_end[camera_id] = getCroppedImageBtwSanwich(image,results,self.is_horizontal,self.seprator_model,conf=self.conf,iou = self.iou)
 
         self.annotation_img_list[camera_id] = annotation_img
         self.all_infernce_results[camera_id] = results

@@ -23,6 +23,11 @@ class LogicClass:
         """Store the master json data
         {"customer_name":"MSIL","model_type":"N150 Jumbo","model_number":"XYZ","cam_1_sandwich_count":3,"cam_2_sandwich_count":3,"cam_3_sandwich_count":3,"user":"V Guard"}
         """
+        # data: "{\"customer_name\":\"VGuard\",\"model_type\":\"IT 500\",\"model_number\":\"vtggg\"\
+        #   ,\"cam1\":{\"positive\":4,\"negative\":6,\"separator\":6},\"cam2\":{\"positive\"\
+        #   :4,\"negative\":6,\"separator\":6},\"cam3\":{\"positive\":4,\"negative\":6,\"separator\"\
+        #   :6}}"
+        # ---
         self.master_json = json_data
         if "N150 Jumbo" == self.master_json.get("model_type","N150 Jumbo"):
             self.is_horizontal = False
@@ -31,6 +36,7 @@ class LogicClass:
             
         for cam in ['cam1', 'cam2', 'cam3']:
             self.master_json[cam]['marking_point'] = "2"
+            # self.master_json[cam][""]
             
         print(self.master_json)
     def check_all_param(self,all_detection,seprator_count_and_end):
@@ -85,9 +91,9 @@ class LogicClass:
             seprator_cout_cell_1,seprator_cout_cell_2,end_are_same_cell_1, end_are_same_cell_2 = seprator_count_and_end[camera_keys[i]]
             
             count_json = self.boxmathcing.count_all_labels(cell_1,["sandwich","marking_point"])
-            count_json["sandwich"] = seprator_cout_cell_1
+            count_json["separator"] = seprator_cout_cell_1
             result_camera_["cell_1_count"] = count_json 
-            match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["sandwich"])
+            match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["separator"])
             count_result &= end_are_same_cell_1
             result_camera_["separator_missing"] &= count_result 
             camera_result &= count_result
@@ -101,9 +107,9 @@ class LogicClass:
                 cell_ng.append(i*2 + 2 )
             
             count_json = self.boxmathcing.count_all_labels(cell_2,["sandwich","marking_point"])
-            count_json["sandwich"] = seprator_cout_cell_2
+            count_json["separator"] = seprator_cout_cell_2
             
-            match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["sandwich"])
+            match_count,count_result = self.matchCounting(count_json, inference_label_list[i],["separator"])
             
             count_result &= end_are_same_cell_2
             result_camera_["cell_2_count"] = count_json
@@ -180,26 +186,26 @@ class LogicClass:
             print(label)
             print(infer_count,master_count)
             # print("EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE")
-            if label == "sandwich":
-                master_count = master_count*2
+            # if label == "separator":
+            #     master_count = master_count*2
                 
-                if int(master_count) == int(infer_count+2):            
-                    return_json[label] = "ok"
-                elif int(master_count) == int(infer_count):
-                    return_json[label] = "ok"
+            #     if int(master_count) == int(infer_count+2):            
+            #         return_json[label] = "ok"
+            #     elif int(master_count) == int(infer_count):
+            #         return_json[label] = "ok"
 
-                else:
-                    return_json[label] = "ng"
-                    final_result &= False
-            else:
+            #     else:
+            #         return_json[label] = "ng"
+            #         final_result &= False
+            # else:
                 
             
-                if int(master_count) == int(infer_count):            
-                    return_json[label] = "ok"
+            if int(master_count) == int(infer_count):            
+                return_json[label] = "ok"
 
-                else:
-                    return_json[label] = "ng"
-                    final_result &= False
+            else:
+                return_json[label] = "ng"
+                final_result &= False
         return_json["final_result"] = final_result
         print("match count json",return_json)
         return return_json, final_result
