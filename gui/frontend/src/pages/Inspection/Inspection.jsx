@@ -346,10 +346,10 @@ export default function Inspection() {
           customer_name: masterData?.customer_name,
           model_type: masterData?.model_type,
           model_number: masterData?.model_number,
-          cam1: { sandwich: masterData?.cam_1_sandwich_count },
-          cam2: { sandwich: masterData?.cam_2_sandwich_count },
-          cam3: { sandwich: masterData?.cam_3_sandwich_count },
-        };
+          cam1: { positive: masterData?.cam_1?.positive, negative: masterData?.cam_1?.negative, separator: masterData?.cam_1?.separator },
+          cam2: { positive: masterData?.cam_2?.positive, negative: masterData?.cam_2?.negative, separator: masterData?.cam_2?.separator },
+          cam3: { positive: masterData?.cam_3?.positive, negative: masterData?.cam_3?.negative, separator: masterData?.cam_3?.separator },
+        };        
 
         // Send data to ROS
         if (isConnected) {

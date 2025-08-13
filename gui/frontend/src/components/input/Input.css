@@ -5,3 +5,46 @@
     align-items: center;
     gap: 8px;
 }
+
+.individual_cam_input{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.individual_cam_input_child{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 30%;
+}
+
+.individual_cam_input_child p{
+    flex-grow: 0;
+    font-size: 14px;
+    font-weight: 600;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: 1.43;
+    letter-spacing: normal;
+    text-align: left;
+    color: #232b39;
+}
+
+.individual_cam_input_child input{
+    height: 42px;
+    align-self: stretch;
+    flex-grow: 0;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 8px;
+    border: solid 1px #d3d6da;
+    background-color: #fff;
+}

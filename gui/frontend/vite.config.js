@@ -7,7 +7,14 @@ export default defineConfig({
   server: {
     host: true
   },
+  define: {
+    global: 'window',
+  },
   build: {
+    commonjsOptions: {
+      include: [/node_modules/],
+      transformMixedEsModules: true,
+    },
     rollupOptions: {
       output: {
         manualChunks: {

@@ -78,9 +78,9 @@ export default function Table({page,headers,data,title,handleChangeDataPopup,loa
                         <td>{item?.customer_name}</td>
                         <td>{item?.model_type}</td>
                         <td>{item?.model_number}</td>
-                        <td>{item?.cam_1_sandwich_count}</td>
-                        <td>{item?.cam_2_sandwich_count}</td>
-                        <td>{item?.cam_3_sandwich_count}</td>
+                        <td>P : {item?.cam_1?.positive}, N : {item?.cam_1?.negative}, S : {item?.cam_1?.separator}</td>
+                        <td>P : {item?.cam_2?.positive}, N : {item?.cam_2?.negative}, S : {item?.cam_2?.separator}</td>
+                        <td>P : {item?.cam_3?.positive}, N : {item?.cam_3?.negative}, S : {item?.cam_3?.separator}</td>
                         <td>
                             <div className='table_actions'>
                                 <div className='table_actions_icon edit' onClick={()=>handleChangeDataPopup('Edit Battery',item)}>

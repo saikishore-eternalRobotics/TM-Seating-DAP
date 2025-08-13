@@ -332,9 +332,9 @@ const getMasterData = ({ customer, model, model_number }) => {
         customer_name,
         model_type,
         model_number,
-        cam_1_sandwich_count,
-        cam_2_sandwich_count,
-        cam_3_sandwich_count,
+        cam_1,
+        cam_2,
+        cam_3,
         user
       FROM master_copy
       WHERE customer_name = ? AND model_type = ? AND model_number = ?

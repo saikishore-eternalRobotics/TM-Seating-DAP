@@ -195,12 +195,12 @@ const { scheduleShiftJob } = require('../utils/sendEmail.js');
 
   const addBatteryData = (data) => {
   return new Promise((resolve, reject) => {
-    const query = 'INSERT INTO master_copy (customer_name, model_type, model_number, cam_1_sandwich_count, cam_2_sandwich_count, cam_3_sandwich_count, user) VALUES (?,?,?,?,?,?,?)';
+    const query = 'INSERT INTO master_copy (customer_name, model_type, model_number, cam_1, cam_2, cam_3, user) VALUES (?,?,?,?,?,?,?)';
     pool.getConnection((err,connection) => {
       if(err) {
         return reject(err);
       }
-      connection.query(query, [data?.customer_name, data?.model_type, data?.model_number, data?.cam_1_sandwich_count, data?.cam_2_sandwich_count, data?.cam_3_sandwich_count, data?.user], (err, result) => {
+      connection.query(query, [data?.customer_name, data?.model_type, data?.model_number, JSON.stringify(data?.cam_1), JSON.stringify(data?.cam_2), JSON.stringify(data?.cam_3), data?.user], (err, result) => {
         connection.release();
         if (err) {
           return reject(err);
@@ -228,17 +228,41 @@ const { scheduleShiftJob } = require('../utils/sendEmail.js');
       query += ' model_number = ?,'; 
       queryParams.push(data?.model_number);
     }
-    if(data?.old_cam_1_sandwich_count != data?.cam_1_sandwich_count){
-      query += ' cam_1_sandwich_count = ?,'; 
-      queryParams.push(data?.cam_1_sandwich_count);
+    if (data?.old_cam_1?.postive !== data?.cam_1?.positive) {
+      query += " cam_1 = JSON_SET(cam_1, '$.positive', ?),";
+      queryParams.push(data?.cam_1?.positive);
     }
-    if(data?.old_cam_2_sandwich_count != data?.cam_2_sandwich_count){
-      query += ' cam_2_sandwich_count = ?,'; 
-      queryParams.push(data?.cam_2_sandwich_count);
+    if (data?.old_cam_1?.negative !== data?.cam_1?.negative) {
+      query += " cam_1 = JSON_SET(cam_1, '$.negative', ?),";
+      queryParams.push(data?.cam_1?.negative);
     }
-    if(data?.old_cam_3_sandwich_count != data?.cam_3_sandwich_count){
-      query += ' cam_3_sandwich_count = ?,'; 
-      queryParams.push(data?.cam_3_sandwich_count)
+    if (data?.old_cam_1?.separator !== data?.cam_1?.separator) {
+      query += " cam_1 = JSON_SET(cam_1, '$.separator', ?),";
+      queryParams.push(data?.cam_1?.separator);
+    }
+    if (data?.old_cam_2?.postive !== data?.cam_2?.positive) {
+      query += " cam_2 = JSON_SET(cam_2, '$.positive', ?),";
+      queryParams.push(data?.cam_2?.positive);
+    }
+    if (data?.old_cam_2?.negative !== data?.cam_2?.negative) {
+      query += " cam_2 = JSON_SET(cam_2, '$.negative', ?),";
+      queryParams.push(data?.cam_2?.negative);
+    }
+    if (data?.old_cam_2?.separator !== data?.cam_2?.separator) {
+      query += " cam_2 = JSON_SET(cam_2, '$.separator', ?),";
+      queryParams.push(data?.cam_2?.separator);
+    }
+    if (data?.old_cam_3?.postive !== data?.cam_3?.positive) {
+      query += " cam_3 = JSON_SET(cam_3, '$.positive', ?),";
+      queryParams.push(data?.cam_3?.positive);
+    }
+    if (data?.old_cam_3?.negative !== data?.cam_3?.negative) {
+      query += " cam_3 = JSON_SET(cam_3, '$.negative', ?),";
+      queryParams.push(data?.cam_3?.negative);
+    }
+    if (data?.old_cam_3?.separator !== data?.cam_3?.separator) {
+      query += " cam_3 = JSON_SET(cam_3, '$.separator', ?),";
+      queryParams.push(data?.cam_3?.separator);
     }
     query += ' user = ?';
     queryParams.push(data?.user);
@@ -280,7 +304,7 @@ const { scheduleShiftJob } = require('../utils/sendEmail.js');
 
 const getBatteriesData = () => {
   return new Promise((resolve, reject) => {
-    const query = `SELECT customer_name, model_type,model_number,cam_1_sandwich_count,cam_2_sandwich_count,cam_3_sandwich_count FROM master_copy`;
+    const query = `SELECT customer_name, model_type,model_number,cam_1,cam_2,cam_3 FROM master_copy`;
     pool.getConnection((err, connection) => {
       if (err) return reject(err);
       connection.query(query, (err, result) => {

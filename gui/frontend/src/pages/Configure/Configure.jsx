@@ -131,7 +131,7 @@ export default function Configure() {
         else if(title === "Delete User"){
             setDeleteUserData(item)
         }else if(title === "Edit Battery"){
-          const updatedFields = {...item,"old_customer_name":item?.customer_name,"old_model_number":item?.model_number,"old_model_type":item?.model_type,"old_cam_1_sandwich_count":item?.cam_1_sandwich_count,"old_cam_2_sandwich_count":item?.cam_2_sandwich_count,"old_cam_3_sandwich_count":item?.cam_3_sandwich_count}
+          const updatedFields = {...item,"old_customer_name":item?.customer_name,"old_model_number":item?.model_number,"old_model_type":item?.model_type,"old_cam_1":item?.cam_1,"old_cam_2":item?.cam_2,"old_cam_3":item?.cam_3}
           setBatteriesData(updatedFields);
         }
         else if(title === "Delete Battery"){
@@ -529,17 +529,37 @@ export default function Configure() {
       }
     }
 
-    const handleBatteriesInputChange = (key, value) => {
-      setBatteriesData((prev) => ({
+  const handleBatteriesInputChange = (key, value) => {
+    if (key.includes('.')) {
+      const [key1, key2] = key.split('.');
+
+      setBatteriesData(prev => ({
+        ...prev,
+        [key1]: {
+          ...prev[key1],
+          [key2]: value,
+        },
+      }));
+
+      setInputErrors(prev => ({
+        ...prev,
+        [key1]: {
+          ...prev[key1],
+          [key2]: "",
+        },
+      }));
+    } else {
+      setBatteriesData(prev => ({
         ...prev,
         [key]: value,
       }));
 
-      setInputErrors((prev) => ({
+      setInputErrors(prev => ({
         ...prev,
         [key]: "",
       }));
-    };
+    }
+  };
 
   const toNumber = (val) => (typeof val === 'string' && !isNaN(val) ? Number(val) : val);
     
@@ -554,15 +574,33 @@ export default function Configure() {
       customer_name: "Customer Name",
       model_number: "Model Number",
       model_type: "Model Type",
-      cam_1_sandwich_count: "Cam 1 Sandwich Count",
-      cam_2_sandwich_count: "Cam 2 Sandwich Count",
-      cam_3_sandwich_count: "Cam 3 Sandwich Count"
+      cam_1: {positive:"Cam 1 Positive Count",negative:"Cam 1 Negative Count",separator:"Cam 1 Separator Count"},
+      cam_2: {positive:"Cam 2 Positive Count",negative:"Cam 2 Negative Count",separator:"Cam 2 Separator Count"},
+      cam_3: {positive:"Cam 3 Positive Count",negative:"Cam 3 Negative Count",separator:"Cam 3 Separator Count"},
     };
 
     for (const key in requiredFields) {
-      const value = batteriesData[key];
-      if (!value) {
-        errors[key] = `${requiredFields[key]} is required`;
+      if (key === "cam_1" || key === "cam_2" || key === "cam_3") {
+        const camData = batteriesData[key];
+        if (!camData || typeof camData !== 'object') {
+          errors[key] = {};
+          for (const key2 in requiredFields[key]) {
+            errors[key][key2] = `${requiredFields[key][key2]} is required`;
+          }
+          continue;
+        }
+        for (const key2 in requiredFields[key]) {
+          const value = camData[key2];
+          if (value === undefined || value === null || value === '') {
+            if (!errors[key]) errors[key] = {};
+            errors[key][key2] = `${requiredFields[key][key2]} is required`;
+          }
+        }
+      } else {
+        const value = batteriesData[key];
+        if (value === undefined || value === null || value === '') {
+          errors[key] = `${requiredFields[key]} is required`;
+        }
       }
     }
 
@@ -571,19 +609,18 @@ export default function Configure() {
     if (Object.keys(errors).length === 0) {
       try{
         const {
-          cam_1_sandwich_count,
-          cam_2_sandwich_count,
-          cam_3_sandwich_count,
+          cam_1,
+          cam_2,
+          cam_3,
           ...rest
         } = batteriesData;
         const finalData = {
           ...rest,
-          cam_1_sandwich_count: toNumber(cam_1_sandwich_count),
-          cam_2_sandwich_count: toNumber(cam_2_sandwich_count),
-          cam_3_sandwich_count: toNumber(cam_3_sandwich_count),
+          cam_1: {...cam_1,positive:toNumber(cam_1?.positive),negative:toNumber(cam_1?.negative),separator:toNumber(cam_1?.separator)},
+          cam_2: {...cam_2,positive:toNumber(cam_2?.positive),negative:toNumber(cam_2?.negative),separator:toNumber(cam_2?.separator)},
+          cam_3: {...cam_3,positive:toNumber(cam_3?.positive),negative:toNumber(cam_3?.negative),separator:toNumber(cam_3?.separator)},
           user: user?.user?.username
         };
-        console.log(finalData);
         const result = await AddBatteryApi(finalData,token);
         if(result?.data === "Token Expired"){
           const { accessToken } = await refreshToken();
@@ -626,15 +663,33 @@ export default function Configure() {
         customer_name: "Customer Name",
         model_number: "Model Number",
         model_type: "Model Type",
-        cam_1_sandwich_count: "Cam 1 Sandwich Count",
-        cam_2_sandwich_count: "Cam 2 Sandwich Count",
-        cam_3_sandwich_count: "Cam 3 Sandwich Count"
+        cam_1: {positive:"Cam 1 Positive Count",negative:"Cam 1 Negative Count",separator:"Cam 1 Separator Count"},
+        cam_2: {positive:"Cam 2 Positive Count",negative:"Cam 2 Negative Count",separator:"Cam 2 Separator Count"},
+        cam_3: {positive:"Cam 3 Positive Count",negative:"Cam 3 Negative Count",separator:"Cam 3 Separator Count"},
       };
 
       for (const key in requiredFields) {
-        const value = batteriesData[key];
-        if (!value) {
-          errors[key] = `${requiredFields[key]} is required`;
+        if (key === "cam_1" || key === "cam_2" || key === "cam_3") {
+          const camData = batteriesData[key];
+          if (!camData || typeof camData !== 'object') {
+            errors[key] = {};
+            for (const key2 in requiredFields[key]) {
+              errors[key][key2] = `${requiredFields[key][key2]} is required`;
+            }
+            continue;
+          }
+          for (const key2 in requiredFields[key]) {
+            const value = camData[key2];
+            if (value === undefined || value === null || value === '') {
+              if (!errors[key]) errors[key] = {};
+              errors[key][key2] = `${requiredFields[key][key2]} is required`;
+            }
+          }
+        } else {
+          const value = batteriesData[key];
+          if (value === undefined || value === null || value === '') {
+            errors[key] = `${requiredFields[key]} is required`;
+          }
         }
       }
 
@@ -645,9 +700,15 @@ export default function Configure() {
           batteriesData.customer_name !== batteriesData.old_customer_name ||
           batteriesData.model_number !== batteriesData.old_model_number ||
           batteriesData.model_type !== batteriesData.old_model_type ||
-          batteriesData.cam_1_sandwich_count != batteriesData.old_cam_1_sandwich_count ||
-          batteriesData.cam_2_sandwich_count != batteriesData.old_cam_2_sandwich_count ||
-          batteriesData.cam_3_sandwich_count != batteriesData.old_cam_3_sandwich_count;
+          batteriesData.cam_1.positive != batteriesData.old_cam_1?.positive ||
+          batteriesData.cam_1.negative != batteriesData.old_cam_1?.negative ||
+          batteriesData.cam_1.separator != batteriesData.old_cam_1?.separator ||
+          batteriesData.cam_2.positive != batteriesData.old_cam_2?.positive ||
+          batteriesData.cam_2.negative != batteriesData.old_cam_2?.negative ||
+          batteriesData.cam_2.separator != batteriesData.old_cam_2?.separator ||
+          batteriesData.cam_3.positive != batteriesData.old_cam_3?.positive ||
+          batteriesData.cam_3.negative != batteriesData.old_cam_3?.negative ||
+          batteriesData.cam_3.separator != batteriesData.old_cam_3?.separator;
 
         if (!hasChanged) {
           setDataPopUp(false);
@@ -656,19 +717,19 @@ export default function Configure() {
 
         try{
           const {
-            cam_1_sandwich_count,
-            cam_2_sandwich_count,
-            cam_3_sandwich_count,
-            old_cam_1_sandwich_count,
-            old_cam_2_sandwich_count,
-            old_cam_3_sandwich_count,
+            cam_1,
+            cam_2,
+            cam_3,
+            old_cam_1,
+            old_cam_2,
+            old_cam_3,
             ...rest
           } = batteriesData;
           const finalData = {
             ...rest,
-            cam_1_sandwich_count: toNumber(cam_1_sandwich_count),
-            cam_2_sandwich_count: toNumber(cam_2_sandwich_count),
-            cam_3_sandwich_count: toNumber(cam_3_sandwich_count),
+            cam_1: {...cam_1,positive:toNumber(cam_1?.positive),negative:toNumber(cam_1?.negative),separator:toNumber(cam_1?.separator)},
+            cam_2: {...cam_2,positive:toNumber(cam_2?.positive),negative:toNumber(cam_2?.negative),separator:toNumber(cam_2?.separator)},
+            cam_3: {...cam_3,positive:toNumber(cam_3?.positive),negative:toNumber(cam_3?.negative),separator:toNumber(cam_3?.separator)},
             user: user?.user?.username
           };
           console.log(finalData);
