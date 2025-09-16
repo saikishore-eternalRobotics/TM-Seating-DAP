@@ -1,6 +1,7 @@
 from include.Box_mathcing import BoxMatching
 from quard_logic import quartMarkmatcher
 from include.cropped_btw_box import crop_between_boxes_custom
+from include.remove_extra_marking import remove_extra_marking
 
 class LogicClass:
     def __init__(self,pos_plate_threshold,horizontal_mark_threshold,vertical_mark_threshold):
@@ -73,12 +74,16 @@ class LogicClass:
             camera_ = all_detection.get(camera_keys[i])
             ## separate the cell from camera_1
             cell_1, cell_2 = self.boxmathcing.cell_separator(camera_,self.is_horizontal)
+            cell_1 = remove_extra_marking(cell_1)
+            cell_2 = remove_extra_marking(cell_2)
             print("printing cell data")
             # print(cell_1)
-            
+            print("cell Data end")
+            print(cell_1)
             cell_coordinate_lables.append(cell_1)
             # print(cell_coordinate_lables)
             cell_coordinate_lables.append(cell_2)
+            
             
             # print(cell_1.get("marking_points",[]))
             
