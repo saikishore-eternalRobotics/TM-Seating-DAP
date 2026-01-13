@@ -523,32 +523,32 @@ export default function Inspection() {
 
   const [delayPassed, setDelayPassed] = useState(false);
 
-  useEffect(() => {
-    if (isConnected) {
-      const timer = setTimeout(() => setDelayPassed(true), 5000);
-      return () => clearTimeout(timer);
-    } else {
-      setDelayPassed(false);
-    }
-  }, [isConnected]);
+  // useEffect(() => {
+  //   if (isConnected) {
+  //     const timer = setTimeout(() => setDelayPassed(true), 5000);
+  //     return () => clearTimeout(timer);
+  //   } else {
+  //     setDelayPassed(false);
+  //   }
+  // }, [isConnected]);
 
     // If ROS is not connected, block rendering
-    if (!isConnected) {
-      return (
-        <div className="inspection_main_cameras_not_connected" style={{ color: "#395dab" }}>
-          Wait while ROS connects...
-        </div>
-      );
-    }
+    // if (!isConnected) {
+    //   return (
+    //     <div className="inspection_main_cameras_not_connected" style={{ color: "#395dab" }}>
+    //       Wait while ROS connects...
+    //     </div>
+    //   );
+    // }
 
-    // After ROS connects, wait 5 seconds
-    if (!delayPassed) {
-      return (
-        <div className="inspection_main_cameras_not_connected" style={{ color: "#395dab" }}>
-          ROS connected. Waiting for System status...
-        </div>
-      );
-    }
+    // // After ROS connects, wait 5 seconds
+    // if (!delayPassed) {
+    //   return (
+    //     <div className="inspection_main_cameras_not_connected" style={{ color: "#395dab" }}>
+    //       ROS connected. Waiting for System status...
+    //     </div>
+    //   );
+    // }
 
     const cameraStatuses = [
     { name: "Camera 1", status: cameraStatus1 },
@@ -556,29 +556,29 @@ export default function Inspection() {
     { name: "Camera 3", status: cameraStatus3 },
   ];
 
-    const disconnected = cameraStatuses.filter(cam => !cam?.status);
-    const connected = cameraStatuses.filter(cam => cam?.status);
+    // const disconnected = cameraStatuses.filter(cam => !cam?.status);
+    // const connected = cameraStatuses.filter(cam => cam?.status);
 
-    if(connected?.length != 3){
-      return (
-        <div className="inspection_main_cameras_not_connected">
-          {connected?.length > 0 && (
-            <p style={{ color: "green" }}>✅ Connected: {connected?.map(cam => cam.name).join(", ")}</p>
-          )}
-          {disconnected?.length > 0 && (
-            <p style={{ color: "red" }}>❌ Disconnected: {disconnected?.map(cam => cam.name).join(", ")}</p>
-          )}
-        </div>
-      );
-    }
+    // if(connected?.length != 3){
+    //   return (
+    //     <div className="inspection_main_cameras_not_connected">
+    //       {connected?.length > 0 && (
+    //         <p style={{ color: "green" }}>✅ Connected: {connected?.map(cam => cam.name).join(", ")}</p>
+    //       )}
+    //       {disconnected?.length > 0 && (
+    //         <p style={{ color: "red" }}>❌ Disconnected: {disconnected?.map(cam => cam.name).join(", ")}</p>
+    //       )}
+    //     </div>
+    //   );
+    // }
 
-    if(plc === "--" || plc.toLowerCase() === "not connected"){
-      return (
-        <div className="inspection_main_cameras_not_connected">
-          <p style={{color: "red"}}>❌ PLC not connected</p>
-        </div>
-      );
-    }
+    // if(plc === "--" || plc.toLowerCase() === "not connected"){
+    //   return (
+    //     <div className="inspection_main_cameras_not_connected">
+    //       <p style={{color: "red"}}>❌ PLC not connected</p>
+    //     </div>
+    //   );
+    // }
 
   const handleLogoutFunc = async() => {
     try {

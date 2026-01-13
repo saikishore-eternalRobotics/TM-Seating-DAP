@@ -14,6 +14,8 @@ const InspectionsData = lazy(() => import('./pages/InspectionsData/InspectionsDa
 
 import Layout from './layout/Layout.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import DataCollectionPage from './pages/DataCollectionPage.jsx';
+import DataCollectionCameraDetails from './pages/DataCollectionCameraDetails.jsx';
 const UserSelectionPage = lazy(() => import('./pages/UserSelection/UserSelectionPage.jsx'));
 const Login = lazy(() => import('./pages/Authentication/Login/Login.jsx'));
 
@@ -35,7 +37,9 @@ export default function App() {
             <Route path="/inspection/:type" element={<Inspection />} />
             <Route path="/" element={<UserSelectionPage />} />
             <Route path='/inspectionpagesoftware/:data' element={<InspectionPage />} />      
-            <Route path='/inspectionpagesoftware/data/:title/:paramsData' element={<InspectionsData />} />    
+            <Route path='/inspectionpagesoftware/data/:title/:paramsData' element={<InspectionsData />} />
+            <Route path="/data-collection-page" element={<DataCollectionPage/>}/> 
+            <Route path="/data-collection-camera-details/:id" element={<DataCollectionCameraDetails/>}/>  
           </Routes>
         </Suspense>
       </AuthProvider>

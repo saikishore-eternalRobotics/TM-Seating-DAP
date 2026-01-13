@@ -25,7 +25,7 @@ export default function UserSelectionPage() {
                 <div className='userselectionpage_main_right_line'></div>
                 <button className='userselectionpage_main_right_btn' onClick={() => navigate('/overview')}>Analytics Dashboard</button>
                 <div className='userselectionpage_main_right_line'></div>
-                <button className='userselectionpage_main_right_btn' onClick={() => navigate(`/inspection/${"Data Collection Mode"}`)}>Data Collection</button>
+                <button className='userselectionpage_main_right_btn' onClick={() => navigate(`/data-collection-page`)}>Data Collection</button>
             </div>
         </div>
     </div>

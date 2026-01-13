@@ -5,19 +5,37 @@
     align-items: center;
     min-height: 100vh;
     max-height: max-content;
-    padding: 90px 30px 20px 30px;
+    padding: 0px 20px 20px 30px;
     background-color: #f4f5f6;
     overflow-x: hidden;
     gap: 16px;
     z-index:10;
 }
 
+.cam_preview_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  font-weight: 600;
+}
+
+.view_all {
+  cursor: pointer;
+  color: #395dab;
+  font-size: 12px;
+}
+
+.view_all:hover {
+  text-decoration: underline;
+}
+
 .inspection_main_parent_div{
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    /* justify-content: center; */
     align-items: center;
-    width: calc(78% - 12px);
+    width: calc(76% - 5px);
     height: calc(100vh - 110px);
     gap:12px;
 }
@@ -28,8 +46,20 @@
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    gap:12px;
-    height: 70%;
+    gap:10px;
+    height: 49.5%;
+}
+.inspection_main_stats{
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    width: calc(35% - 3px);
+    height: 100%;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 10px;
+    background-color: #fff;
 }
 
 .inspection_main_cam{
@@ -48,13 +78,14 @@
 .inspection_main_analytics{
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    width: calc(50% - 12px);
-    height:100%;
-    background-color: #fff;
-    border-radius: 10px;
+    justify-content: flex-start;
+    align-items: stretch;
+    width: calc(33% - 3px);
+    height: 100%;
+    gap: 12px;
     padding: 16px;
-    overflow-y: auto;
+    border-radius: 10px;
+    background-color: #fff;
 }
 
 .inspection_main_analytics_head_text{
@@ -187,7 +218,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    width: calc(22% - 12px);
+    width: calc(24% - 12px);
     height: calc(100vh - 110px);
     background-color: #fff;
     border-radius: 10px;

@@ -11,17 +11,20 @@
   },
   "dependencies": {
     "@ant-design/v5-patch-for-react-19": "^1.0.3",
+    "@tailwindcss/vite": "^4.1.18",
     "antd": "^5.25.3",
     "axios": "^1.9.0",
     "dayjs": "^1.11.13",
     "echarts": "^5.6.0",
     "jspdf": "^2.5.2",
     "jspdf-autotable": "^3.8.4",
+    "nats.ws": "^1.30.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.1",
     "react-toastify": "^11.0.5",
-    "roslib": "^1.4.1"
+    "roslib": "^1.4.1",
+    "tailwindcss": "^4.1.18"
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",

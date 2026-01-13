@@ -10,5 +10,6 @@ router.post('/getmasterdata', inspectionController.getMasterData);
 router.post('/getmasterlist', inspectionController.getMasterList);
 router.post('/inspectionsdata', inspectionController.getInspectionsData);
 router.post('/lastinspectiontime', inspectionController.getLastInspectionTime);
+router.get('/get-inspection-count', inspectionController.getInspectionCount);
 
 module.exports = router;

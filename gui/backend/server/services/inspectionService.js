@@ -1,3 +1,4 @@
+const { get } = require('../app.js');
 const pool = require('../config/db.js');
 
 const getPastInspectionsData = (customerName, modelType, modelNumber) => {
@@ -83,6 +84,25 @@ const getInspectionsData = (title,customerName, modelType, modelNumber) => {
     });
   });
 };
+
+const getInspectionCount = () => {
+  return new Promise((resolve, reject) => {
+    const query = `SELECT COUNT(*) AS count FROM detections`;  
+    pool.getConnection((err, connection) => {
+      if (err) {
+        return reject(err);
+      }
+      connection.query(query, (err, result) => {
+        connection.release();
+        if (err) {
+          return reject(err);
+        }
+        return resolve(result[0].count);
+      });
+    });
+  });
+};
+
 
   const getPastInspectionsSummary = (customerName, modelType, modelNumber) => {
   return new Promise((resolve, reject) => {
@@ -411,5 +431,6 @@ module.exports = {
     getMasterData,
     getInspectionsData,
     getPastDataCollectedCount,
-    removeData
+    removeData,
+    getInspectionCount
 };

@@ -160,6 +160,15 @@ const getInspectionsData = asyncHandler(async (req, res,next) => {
     }
 });
 
+const getInspectionCount = asyncHandler(async (req, res, next) => {
+    try {
+        const count = await inspectionService.getInspectionCount();
+        return res.json({ count });
+    } catch (error) {
+        next([error?.message, error?.stack]);
+    }
+});
+
 module.exports = {
     getPastInspections,
     insertInspections,
@@ -167,5 +176,6 @@ module.exports = {
     getMasterData,
     getMasterList,
     getInspectionsData,
-    getLastInspectionTime
+    getLastInspectionTime,
+    getInspectionCount
 };

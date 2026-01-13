@@ -17,6 +17,28 @@
     width: 141px;
     height: 36px;
 }
+.navbar_dropdown {
+  padding: 10px 14px;
+  min-width: 220px;
+  background-color: #fff;
+  height: 50px;
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+
+}
+
+.navbar_dropdown_item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
 
 .navbar_main p{
   font-size: 24px;
